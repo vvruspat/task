@@ -222,6 +222,7 @@ const requestBody = {
 };
 
 const taskDetail = {
+  component: "Vocals",
   id: rootTaskId,
   workspaceId,
   projectId,

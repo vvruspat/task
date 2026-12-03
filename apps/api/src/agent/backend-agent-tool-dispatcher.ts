@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import type { IntegrationAgentToolDefinition } from "@task/integration-sdk";
+import { createTaskMutationHandlers, parseAttachmentCreateLinkToolInput } from "@task/mcp-server";
 import type { AttachmentsService } from "../attachments/attachments.service.js";
 import type { IntegrationAgentToolsService } from "../integrations/integration-agent-tools.service.js";
 import type { ProjectsService } from "../projects/projects.service.js";
@@ -9,6 +10,8 @@ import type { StatusesService } from "../statuses/statuses.service.js";
 import type { TaskSkillSummaryDto } from "../task-skills/task-skills.dto.js";
 import type { TaskSkillsService } from "../task-skills/task-skills.service.js";
 import { parseIssueIdentifier } from "../tasks/issue-identifier.js";
+import type { TaskSummary } from "../tasks/tasks.contracts.js";
+import type { TaskDetailDto } from "../tasks/tasks.dto.js";
 import type { TasksService } from "../tasks/tasks.service.js";
 import type { TelegramService } from "../telegram/telegram.service.js";
 import type { WorkspacesService } from "../workspaces/workspaces.service.js";
@@ -27,6 +30,7 @@ type AgentTasksService = Pick<TasksService, "addTaskSubtasks" | "createTask"> &
       | "getTaskById"
       | "getTaskByIdentifier"
       | "listActiveTasks"
+      | "moveTask"
       | "updateTask"
       | "updateTaskAssignee"
       | "updateTaskDueDate"
@@ -76,18 +80,8 @@ const embeddedUuidV4Pattern =
 const embeddedIssueIdentifierPattern =
   /(?:^|[^A-Z0-9])([A-Z][A-Z0-9]{1,7}-[1-9]\d*)(?:$|[^A-Z0-9])/iu;
 
-type ResolvedTask = {
-  id: string;
-  projectId: string;
-  number: number;
-  title: string;
-  description: string | null;
-  statusId: string | null;
-  workspaceId: string;
-};
-
 function extractIssueIdentifier(reference: string) {
-  const decoded = decodeTaskReference(reference);
+  const decoded = decodeTaskReference(reference).replace(embeddedUuidV4Pattern, " ");
   const match = embeddedIssueIdentifierPattern.exec(decoded);
   return match?.[1] === undefined ? null : parseIssueIdentifier(match[1]);
 }
@@ -108,7 +102,21 @@ function normalizeTaskReference(reference: string): string {
   return reference.trim().toLocaleLowerCase().replaceAll(/\s+/gu, " ");
 }
 
-function toResolvedTaskResult(task: ResolvedTask, reference: string): Record<string, unknown> {
+function editableTaskFields(task: TaskSummary): Record<string, unknown> {
+  return {
+    component: task.component ?? null,
+    title: task.title,
+    description: task.description,
+    metadata: task.metadata,
+    parentTaskId: task.parentTaskId,
+    position: task.position,
+    assigneeUserId: task.assigneeUserId,
+    statusId: task.statusId,
+    dueAt: task.dueAt?.toISOString() ?? null,
+  };
+}
+
+function toResolvedTaskResult(task: TaskSummary, reference: string): Record<string, unknown> {
   return {
     kind: "task_found",
     reference,
@@ -116,10 +124,8 @@ function toResolvedTaskResult(task: ResolvedTask, reference: string): Record<str
     taskId: task.id,
     projectId: task.projectId,
     number: task.number,
-    title: task.title,
-    description: task.description,
-    statusId: task.statusId,
     workspaceId: task.workspaceId,
+    ...editableTaskFields(task),
   };
 }
 
@@ -137,6 +143,24 @@ export class BackendAgentToolOperationDispatcher implements AgentToolOperationDi
     private readonly integrationToolsService?: AgentIntegrationToolsService,
     private readonly telegramService?: AgentTelegramService,
   ) {}
+
+  private readonly taskMutations = createTaskMutationHandlers<TaskDetailDto>({
+    addTaskSubtasks: ({ workspaceId, projectId, taskId, userId, body }) =>
+      this.tasksService.addTaskSubtasks(workspaceId, projectId, taskId, userId, body),
+    moveTask: ({ workspaceId, projectId, taskId, userId, body }) => {
+      if (!this.tasksService.moveTask)
+        throw new BadRequestException("Agent task move service is unavailable.");
+      return this.tasksService.moveTask(workspaceId, projectId, taskId, userId, body);
+    },
+    updateTask: ({ workspaceId, projectId, taskId, userId, body }) =>
+      this.requireUpdateTask()(workspaceId, projectId, taskId, userId, body),
+    updateTaskAssignee: ({ workspaceId, projectId, taskId, userId, body }) =>
+      this.requireUpdateTaskAssignee()(workspaceId, projectId, taskId, userId, body),
+    updateTaskDueDate: ({ workspaceId, projectId, taskId, userId, body }) =>
+      this.requireUpdateTaskDueDate()(workspaceId, projectId, taskId, userId, body),
+    updateTaskStatus: ({ workspaceId, projectId, taskId, userId, body }) =>
+      this.requireUpdateTaskStatus()(workspaceId, projectId, taskId, userId, body),
+  });
 
   async listToolDefinitions(
     context: TelegramAgentRuntimeContext,
@@ -174,6 +198,7 @@ export class BackendAgentToolOperationDispatcher implements AgentToolOperationDi
     call: AgentToolOperationCall,
     context: TelegramAgentRuntimeContext,
   ): Promise<Record<string, unknown>> {
+    const scope = { workspaceId: context.workspaceId, userId: context.userId };
     if (call.toolName === "telegram_history_read") {
       if (context.telegramChatId === undefined || this.telegramService === undefined) {
         return {
@@ -288,16 +313,11 @@ export class BackendAgentToolOperationDispatcher implements AgentToolOperationDi
         tasks: tasks.map((task) => ({
           id: task.id,
           number: task.number,
-          parentTaskId: task.parentTaskId,
-          title: task.title,
-          description: task.description,
-          statusId: task.statusId,
-          assigneeUserId: task.assigneeUserId,
+          ...editableTaskFields(task),
           assignee:
             task.assigneeUserId === null
               ? null
               : toAgentMemberIdentity(memberByUserId.get(task.assigneeUserId)),
-          dueAt: task.dueAt?.toISOString() ?? null,
         })),
       };
     }
@@ -436,14 +456,9 @@ export class BackendAgentToolOperationDispatcher implements AgentToolOperationDi
     }
 
     if (call.toolName === "task_add_subtasks" || call.toolName === "task.add_subtasks") {
-      const { projectId, taskId, subtasks } = parseAddTaskSubtasksArguments(call.arguments);
-      const createdSubtasks = await this.tasksService.addTaskSubtasks(
-        context.workspaceId,
-        projectId,
-        taskId,
-        context.userId,
-        { subtasks },
-      );
+      const projectId = readUuid(call.arguments, "projectId");
+      const taskId = readUuid(call.arguments, "taskId");
+      const createdSubtasks = await this.taskMutations.addSubtasks({ ...call.arguments, ...scope });
 
       return {
         createdCount: createdSubtasks.length,
@@ -455,23 +470,19 @@ export class BackendAgentToolOperationDispatcher implements AgentToolOperationDi
       };
     }
 
-    if (call.toolName === "task_update" || call.toolName === "task.update") {
-      const { projectId, taskId, ...input } = parseUpdateTaskArguments(call.arguments);
-      const task = await this.requireUpdateTask()(
-        context.workspaceId,
-        projectId,
-        taskId,
-        context.userId,
-        input,
-      );
+    if (["task_update", "task.update", "task_move", "task.move"].includes(call.toolName)) {
+      const input = { ...call.arguments, ...scope };
+      const task =
+        call.toolName === "task_move" || call.toolName === "task.move"
+          ? await this.taskMutations.move(input)
+          : await this.taskMutations.update(input);
       return {
         kind: "task_updated",
         id: task.id,
-        projectId: task.projectId,
         taskId: task.id,
-        title: task.title,
-        description: task.description,
+        projectId: task.projectId,
         workspaceId: task.workspaceId,
+        ...editableTaskFields(task),
       };
     }
 
@@ -517,13 +528,12 @@ export class BackendAgentToolOperationDispatcher implements AgentToolOperationDi
       if (status === undefined) {
         throw new BadRequestException("Project must have at least one status.");
       }
-      const task = await this.requireUpdateTaskStatus()(
-        context.workspaceId,
+      const task = await this.taskMutations.setStatus({
+        ...scope,
         projectId,
         taskId,
-        context.userId,
-        { statusId: status.id },
-      );
+        statusId: status.id,
+      });
       return {
         kind: "task_status_updated",
         id: task.id,
@@ -559,13 +569,12 @@ export class BackendAgentToolOperationDispatcher implements AgentToolOperationDi
         };
       }
       const member = matches[0] ?? null;
-      const task = await this.requireUpdateTaskAssignee()(
-        context.workspaceId,
+      const task = await this.taskMutations.setAssignee({
+        ...scope,
         projectId,
         taskId,
-        context.userId,
-        { assigneeUserId: member?.userId ?? null },
-      );
+        assigneeUserId: member?.userId ?? null,
+      });
       return {
         kind: "task_assignee_updated",
         id: task.id,
@@ -579,14 +588,7 @@ export class BackendAgentToolOperationDispatcher implements AgentToolOperationDi
     }
 
     if (call.toolName === "task_set_due_date" || call.toolName === "task.set_due_date") {
-      const { projectId, taskId, dueAt } = parseSetTaskDueDateArguments(call.arguments);
-      const task = await this.requireUpdateTaskDueDate()(
-        context.workspaceId,
-        projectId,
-        taskId,
-        context.userId,
-        { dueAt },
-      );
+      const task = await this.taskMutations.setDueDate({ ...call.arguments, ...scope });
       return {
         kind: "task_due_date_updated",
         id: task.id,
@@ -601,12 +603,13 @@ export class BackendAgentToolOperationDispatcher implements AgentToolOperationDi
       call.toolName === "task_add_link_attachment" ||
       call.toolName === "task.add_link_attachment"
     ) {
-      const { projectId, taskId, ...input } = parseAddLinkAttachmentArguments(call.arguments);
+      const { projectId, taskId, userId, workspaceId, ...input } =
+        parseAttachmentCreateLinkToolInput({ ...call.arguments, ...scope });
       const attachment = await this.requireAttachmentsService().createTaskLinkAttachment(
-        context.workspaceId,
+        workspaceId,
         projectId,
         taskId,
-        context.userId,
+        userId,
         input,
       );
       return {
@@ -964,33 +967,6 @@ function readResultIdentifier(result: Record<string, unknown>, key: string): str
   return typeof value === "string" && uuidV4Pattern.test(value) ? value : null;
 }
 
-function parseAddTaskSubtasksArguments(value: Record<string, unknown>): {
-  projectId: string;
-  taskId: string;
-  subtasks: Array<{ title: string; description?: string | null }>;
-} {
-  const projectId = readUuid(value, "projectId");
-  const taskId = readUuid(value, "taskId");
-  // biome-ignore lint/complexity/useLiteralKeys: strict index-signature access requires brackets.
-  const candidateSubtasks = value["subtasks"];
-
-  if (!Array.isArray(candidateSubtasks) || candidateSubtasks.length === 0) {
-    throw new BadRequestException("Agent tool subtasks must be a non-empty array.");
-  }
-
-  const subtasks = candidateSubtasks.map((candidate, index) => {
-    if (!isRecord(candidate)) {
-      throw new BadRequestException(`Agent tool subtasks[${index}] must be an object.`);
-    }
-
-    const title = readRequiredString(candidate, "title");
-    const description = readOptionalNullableString(candidate, "description");
-    return description === undefined ? { title } : { title, description };
-  });
-
-  return { projectId, taskId, subtasks };
-}
-
 function parseCreateProjectArguments(value: Record<string, unknown>): AgentCreateProjectInput {
   const title = readRequiredString(value, "title");
   const description = readOptionalNullableString(value, "description");
@@ -1077,27 +1053,6 @@ function parseCreateTaskArguments(value: Record<string, unknown>): {
   };
 }
 
-function parseUpdateTaskArguments(value: Record<string, unknown>): {
-  projectId: string;
-  taskId: string;
-  title?: string;
-  description?: string | null;
-} {
-  const projectId = readUuid(value, "projectId");
-  const taskId = readUuid(value, "taskId");
-  const title = readOptionalString(value, "title");
-  const description = readOptionalNullableString(value, "description");
-  if (title === undefined && description === undefined) {
-    throw new BadRequestException("Agent tool task_update must include title or description.");
-  }
-  return {
-    projectId,
-    taskId,
-    ...(title === undefined ? {} : { title }),
-    ...(description === undefined ? {} : { description }),
-  };
-}
-
 function parseSetTaskStatusArguments(value: Record<string, unknown>): {
   projectId: string;
   taskId: string;
@@ -1119,47 +1074,6 @@ function parseSetTaskAssigneeArguments(value: Record<string, unknown>): {
     projectId: readUuid(value, "projectId"),
     taskId: readUuid(value, "taskId"),
     assignee: readRequiredNullableString(value, "assignee"),
-  };
-}
-
-function parseSetTaskDueDateArguments(value: Record<string, unknown>): {
-  projectId: string;
-  taskId: string;
-  dueAt: string | null;
-} {
-  const dueAt = readRequiredNullableString(value, "dueAt");
-  if (dueAt !== null && Number.isNaN(Date.parse(dueAt))) {
-    throw new BadRequestException("Agent tool dueAt must be an ISO 8601 date-time or null.");
-  }
-  return {
-    projectId: readUuid(value, "projectId"),
-    taskId: readUuid(value, "taskId"),
-    dueAt,
-  };
-}
-
-function parseAddLinkAttachmentArguments(value: Record<string, unknown>): {
-  projectId: string;
-  taskId: string;
-  url: string;
-  title?: string | null;
-} {
-  const url = readRequiredString(value, "url");
-  let parsedUrl: URL;
-  try {
-    parsedUrl = new URL(url);
-  } catch {
-    throw new BadRequestException("Agent tool url must be a valid HTTP or HTTPS URL.");
-  }
-  if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
-    throw new BadRequestException("Agent tool url must use HTTP or HTTPS.");
-  }
-  const title = readOptionalNullableString(value, "title");
-  return {
-    projectId: readUuid(value, "projectId"),
-    taskId: readUuid(value, "taskId"),
-    url: parsedUrl.toString(),
-    ...(title === undefined ? {} : { title }),
   };
 }
 

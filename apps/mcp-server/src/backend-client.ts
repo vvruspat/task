@@ -1712,6 +1712,8 @@ function readTaskDetail(value: unknown): TaskDetailResponse {
     createdAt: readString(record, "createdAt"),
     updatedAt: readString(record, "updatedAt"),
   };
+  const component = readOptionalNullableString(record, "component");
+  if (component !== undefined) task.component = component;
   const parentTaskId = readOptionalNullableString(record, "parentTaskId");
   const description = readOptionalNullableString(record, "description");
   const statusId = readOptionalNullableString(record, "statusId");

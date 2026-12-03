@@ -153,7 +153,7 @@ function formatUpdatedFields(
   if (names.length === 1 && names[0] === "title") return context.t("activity.event.titleChanged");
   if (names.length === 1 && names[0] === "description")
     return context.t("activity.event.descriptionChanged");
-  if (names.length === 1 && names[0] === "metadata")
+  if (names.length === 1 && (names[0] === "metadata" || names[0] === "labels"))
     return context.t("activity.event.labelsChanged");
   return context.t("activity.event.propertiesChanged");
 }

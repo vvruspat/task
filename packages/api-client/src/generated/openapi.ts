@@ -2450,6 +2450,8 @@ export interface components {
       subtasks: components["schemas"]["AddTaskSubtaskDto"][];
     };
     UpdateTaskDto: {
+      /** @description Replace only the labels in task metadata. Takes precedence over metadata.labels. Send [] to clear. */
+      labels?: string[];
       /** @example Record bass */
       title?: string;
       description?: string | null;

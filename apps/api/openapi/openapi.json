@@ -9184,6 +9184,13 @@
       "UpdateTaskDto": {
         "type": "object",
         "properties": {
+          "labels": {
+            "description": "Replace only the labels in task metadata. Takes precedence over metadata.labels. Send [] to clear.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "title": {
             "type": "string",
             "example": "Record bass",

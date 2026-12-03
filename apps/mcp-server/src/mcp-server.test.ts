@@ -2042,6 +2042,55 @@ test("createTaskMcpServer publishes root task template instructions to MCP clien
   await server.close();
 });
 
+test("MCP advertises and forwards editable task properties without dropping component-only or clearing patches", async () => {
+  const scope = { projectId, taskId: rootTaskId, workspaceId, userId };
+  const requests: UpdateTaskRequest[] = [];
+  const server = createTaskMcpServer({
+    backendClient: {
+      ...createBackendClientStub(),
+      async updateTask(request) {
+        requests.push(request);
+        return { ...taskResponse, component: request.body.component ?? null };
+      },
+    },
+  });
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: "test-client", version: "1.0.0" });
+  try {
+    await server.connect(serverTransport);
+    await client.connect(clientTransport);
+    const { tools } = await client.listTools();
+    const update = tools.find((tool) => tool.name === "task.update");
+    assert.deepEqual(
+      Object.keys(update?.inputSchema.properties ?? {}).sort(),
+      [...Object.keys(scope), "title", "description", "component", "labels", "metadata"].sort(),
+    );
+    for (const patch of [
+      { component: "Vocal" },
+      { labels: ["Recording"] },
+      { component: null, labels: [] },
+    ]) {
+      const result = await client.callTool({
+        name: "task.update",
+        arguments: { ...scope, ...patch },
+      });
+      assert.ok(!result.isError);
+      assert.deepEqual(requests.at(-1), { ...scope, body: patch });
+    }
+    for (const invalid of [{ component: 4 }, { labels: [1] }, { labels: ["  "] }, {}]) {
+      const result = await client.callTool({
+        name: "task.update",
+        arguments: { ...scope, ...invalid },
+      });
+      assert.equal(result.isError, true);
+    }
+    assert.equal(requests.length, 3);
+  } finally {
+    await client.close();
+    await server.close();
+  }
+});
+
 type RegisteredToolCall = {
   name: string;
   config: Parameters<TaskMcpToolRegistrar["registerTool"]>[1];

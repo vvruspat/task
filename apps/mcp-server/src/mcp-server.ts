@@ -3,6 +3,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { IntegrationAgentToolDefinition } from "@task/integration-sdk";
 import * as z from "zod/v4";
+import { sharedMcpTools } from "./agent-tools.js";
 import { type AttachmentToolHandlers, createAttachmentToolHandlers } from "./attachment-tools.js";
 import type { TaskBackendClient, TaskBackendIntegrationClient } from "./backend-client.js";
 import { type CommentToolHandlers, createCommentToolHandlers } from "./comment-tools.js";
@@ -18,6 +19,13 @@ import { createSummaryToolHandlers, type SummaryToolHandlers } from "./summary-t
 import { createTaskSkillToolHandlers, type TaskSkillToolHandlers } from "./task-skill-tools.js";
 import { createTaskToolHandlers, type TaskToolHandlers } from "./task-tools.js";
 import { createWorkspaceToolHandlers, type WorkspaceToolHandlers } from "./workspace-tools.js";
+
+const taskUpdateInputSchema = sharedMcpTools.task_update.inputSchema;
+const taskMoveInputSchema = sharedMcpTools.task_move.inputSchema;
+const taskAddSubtasksInputSchema = sharedMcpTools.task_add_subtasks.inputSchema;
+const taskSetDueDateInputSchema = sharedMcpTools.task_set_due_date.inputSchema;
+const attachmentCreateLinkInputSchema = sharedMcpTools.task_add_link_attachment.inputSchema;
+const projectGetInputSchema = sharedMcpTools.project_get.inputSchema;
 
 const workspaceGetCurrentInputSchema = {
   userId: z.string().uuid(),
@@ -180,15 +188,6 @@ const userSummaryInputSchema = {
   targetUserId: z.string().uuid().optional(),
 };
 
-const attachmentCreateLinkInputSchema = {
-  workspaceId: z.string().uuid(),
-  projectId: z.string().uuid(),
-  taskId: z.string().uuid(),
-  userId: z.string().uuid(),
-  url: z.string().url(),
-  title: z.string().nullable().optional(),
-};
-
 const attachmentCreateFileInputSchema = {
   workspaceId: z.string().uuid(),
   projectId: z.string().uuid(),
@@ -209,12 +208,6 @@ const attachmentCreateTelegramFileInputSchema = {
   title: z.string().nullable().optional(),
   mimeType: z.string().nullable().optional(),
   sizeBytes: z.string().nullable().optional(),
-};
-
-const projectGetInputSchema = {
-  workspaceId: z.string().uuid(),
-  projectId: z.string().uuid(),
-  userId: z.string().uuid(),
 };
 
 const projectCreateInputSchema = {
@@ -257,51 +250,13 @@ const taskCreateInputSchema = {
   userId: z.string().uuid(),
   title: z.string().min(1),
   parentTaskId: z.string().uuid().nullable().optional(),
+  statusId: z.string().uuid().nullable().optional(),
+  assigneeUserId: z.string().uuid().nullable().optional(),
+  component: z.string().nullable().optional(),
   description: z.string().nullable().optional(),
   position: z.string().nullable().optional(),
   dueAt: z.string().datetime().nullable().optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
-};
-
-const taskUpdateInputSchema = {
-  workspaceId: z.string().uuid(),
-  projectId: z.string().uuid(),
-  taskId: z.string().uuid(),
-  userId: z.string().uuid(),
-  title: z.string().min(1).optional(),
-  description: z.string().nullable().optional(),
-  metadata: z.record(z.string(), z.unknown()).optional(),
-};
-
-const taskAddSubtasksInputSchema = {
-  workspaceId: z.string().uuid(),
-  projectId: z.string().uuid(),
-  taskId: z.string().uuid(),
-  userId: z.string().uuid(),
-  subtasks: z
-    .array(
-      z.object({
-        title: z.string().min(1),
-        description: z.string().nullable().optional(),
-        position: z
-          .string()
-          .regex(/^-?\d+(\.\d+)?$/)
-          .nullable()
-          .optional(),
-        dueAt: z.string().datetime().nullable().optional(),
-        metadata: z.record(z.string(), z.unknown()).optional(),
-      }),
-    )
-    .min(1),
-};
-
-const taskMoveInputSchema = {
-  workspaceId: z.string().uuid(),
-  projectId: z.string().uuid(),
-  taskId: z.string().uuid(),
-  userId: z.string().uuid(),
-  parentTaskId: z.string().uuid().nullable(),
-  position: z.string().regex(/^-?\d+(\.\d+)?$/),
 };
 
 const taskSetStatusInputSchema = {
@@ -310,6 +265,7 @@ const taskSetStatusInputSchema = {
   taskId: z.string().uuid(),
   userId: z.string().uuid(),
   statusId: z.string().uuid().nullable(),
+  position: taskMoveInputSchema.position.optional(),
 };
 
 const taskSetAssigneeInputSchema = {
@@ -318,14 +274,6 @@ const taskSetAssigneeInputSchema = {
   taskId: z.string().uuid(),
   userId: z.string().uuid(),
   assigneeUserId: z.string().uuid().nullable(),
-};
-
-const taskSetDueDateInputSchema = {
-  workspaceId: z.string().uuid(),
-  projectId: z.string().uuid(),
-  taskId: z.string().uuid(),
-  userId: z.string().uuid(),
-  dueAt: z.string().datetime().nullable(),
 };
 
 type TaskSkillApplyMcpArgs = z.output<z.ZodObject<typeof taskSkillApplyInputSchema>>;
@@ -540,12 +488,8 @@ export function registerAttachmentTools(
   handlers: AttachmentToolHandlers,
 ): void {
   registrar.registerTool(
-    "attachment.add_link",
-    {
-      title: "Add link attachment",
-      description: "Attach one http or https link to a writable task.",
-      inputSchema: attachmentCreateLinkInputSchema,
-    },
+    sharedMcpTools.task_add_link_attachment.name,
+    sharedMcpTools.task_add_link_attachment,
     async (input) => toToolResult(await handlers.createLink(input)),
   );
 
@@ -714,12 +658,8 @@ export function registerProjectTools(
   );
 
   registrar.registerTool(
-    "project.get",
-    {
-      title: "Get project",
-      description: "Get one visible project in a workspace.",
-      inputSchema: projectGetInputSchema,
-    },
+    sharedMcpTools.project_get.name,
+    sharedMcpTools.project_get,
     async (input) => toToolResult(await handlers.get(input)),
   );
 
@@ -780,34 +720,19 @@ export function registerTaskTools(
   );
 
   registrar.registerTool(
-    "task.update",
-    {
-      title: "Update task",
-      description: "Update one visible task title, description, or metadata.",
-      inputSchema: taskUpdateInputSchema,
-    },
+    sharedMcpTools.task_update.name,
+    sharedMcpTools.task_update,
     async (input) => toToolResult(await handlers.update(input)),
   );
 
   registrar.registerTool(
-    "task.add_subtasks",
-    {
-      title: "Add subtasks",
-      description:
-        "Create one or more explicitly requested component steps under an active task. Never invent subtasks because skill.search found no suitable template; in that case leave the new task without subtasks. Use skill.apply for stored template steps.",
-      inputSchema: taskAddSubtasksInputSchema,
-    },
+    sharedMcpTools.task_add_subtasks.name,
+    sharedMcpTools.task_add_subtasks,
     async (input) => toToolResult(await handlers.addSubtasks(input)),
   );
 
-  registrar.registerTool(
-    "task.move",
-    {
-      title: "Move task",
-      description: "Move one active task under a new parent and position.",
-      inputSchema: taskMoveInputSchema,
-    },
-    async (input) => toToolResult(await handlers.move(input)),
+  registrar.registerTool(sharedMcpTools.task_move.name, sharedMcpTools.task_move, async (input) =>
+    toToolResult(await handlers.move(input)),
   );
 
   registrar.registerTool(
@@ -831,12 +756,8 @@ export function registerTaskTools(
   );
 
   registrar.registerTool(
-    "task.set_due_date",
-    {
-      title: "Set task due date",
-      description: "Set or clear one visible task due date.",
-      inputSchema: taskSetDueDateInputSchema,
-    },
+    sharedMcpTools.task_set_due_date.name,
+    sharedMcpTools.task_set_due_date,
     async (input) => toToolResult(await handlers.setDueDate(input)),
   );
 

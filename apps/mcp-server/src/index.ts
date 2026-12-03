@@ -1,5 +1,6 @@
 export const mcpServerAppPackageName = "@task/mcp-server";
 
+export { sharedMcpTools } from "./agent-tools.js";
 export {
   type AttachmentCreateLinkToolInput,
   type AttachmentListToolInput,
@@ -9,7 +10,6 @@ export {
   parseAttachmentCreateLinkToolInput,
   parseAttachmentListToolInput,
 } from "./attachment-tools.js";
-
 export {
   type AddTaskSubtasksInput,
   type AddTaskSubtasksRequest,
@@ -129,6 +129,7 @@ export {
   parseConfirmationGetToolInput,
   parseConfirmationListPendingToolInput,
 } from "./confirmation-tools.js";
+export { toZodRawShape } from "./integration-mcp-tools.js";
 export {
   connectTaskMcpServerToStdio,
   createTaskMcpServer,
@@ -211,6 +212,7 @@ export {
   type TaskSkillUpdateMetadataToolInput,
 } from "./task-skill-tools.js";
 export {
+  createTaskMutationHandlers,
   createTaskToolHandlers,
   parseTaskAddSubtasksToolInput,
   parseTaskCreateToolInput,

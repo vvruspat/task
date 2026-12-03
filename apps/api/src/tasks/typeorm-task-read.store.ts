@@ -631,6 +631,9 @@ export class TypeOrmTaskReadStore implements TaskReadStore {
       if (input.metadata !== undefined) {
         task.metadata = input.metadata;
       }
+      if (input.labels !== undefined) {
+        task.metadata = { ...task.metadata, labels: input.labels };
+      }
 
       const updatedTask = await repository.save(task);
       const status =
@@ -1067,6 +1070,7 @@ async function promoteParentForAdvancedSubtask(
 function getUpdatedTaskFields(input: UpdateTaskInput): string[] {
   const fields: string[] = [];
   if (input.component !== undefined) fields.push("component");
+  if (input.labels !== undefined) fields.push("labels");
 
   if (input.title !== undefined) {
     fields.push("title");
