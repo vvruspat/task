@@ -57,6 +57,7 @@ export type ProjectRecord = {
 };
 
 export type TaskRecord = {
+  component: string | null;
   id: string;
   workspaceId: string;
   projectId: string;

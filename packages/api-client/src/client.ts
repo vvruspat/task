@@ -2224,12 +2224,36 @@ function isSavedView(value: unknown): value is SavedView {
     isSavedViewOrdering(readProperty(settings, "ordering")) &&
     (readProperty(settings, "orderDirection") === "asc" ||
       readProperty(settings, "orderDirection") === "desc") &&
+    hasValidMatrixSettings(settings) &&
     typeof readProperty(settings, "showSubtasks") === "boolean" &&
     typeof readProperty(settings, "showEmptyGroups") === "boolean" &&
     isArrayOf(readProperty(settings, "displayProperties"), isSavedViewDisplayProperty) &&
     hasString(value, "createdAt") &&
     hasString(value, "updatedAt")
   );
+}
+
+export function hasValidMatrixSettings(settings: Record<string, unknown>): boolean {
+  const primary = readProperty(settings, "matrixRowGrouping");
+  const secondary = readProperty(settings, "matrixSubGrouping");
+  const order = readProperty(settings, "matrixGroupOrder");
+  return (
+    (primary === undefined || isMatrixField(primary)) &&
+    (secondary === undefined || secondary === "none" || isMatrixField(secondary)) &&
+    (primary ?? "title") !== (secondary ?? "none") &&
+    (order === undefined ||
+      (isJsonObject(order) &&
+        Object.entries(order).every(
+          ([key, values]) =>
+            isMatrixField(key) &&
+            Array.isArray(values) &&
+            values.every((name: unknown) => typeof name === "string" && name.trim().length > 0),
+        )))
+  );
+}
+
+function isMatrixField(value: unknown): boolean {
+  return value === "title" || value === "component" || value === "label";
 }
 
 function isSavedViewGrouping(value: unknown): boolean {
@@ -2491,6 +2515,7 @@ function isTaskDetail(value: unknown): value is TaskDetail {
     hasString(value, "workspaceId") &&
     hasString(value, "projectId") &&
     isPositiveInteger(readProperty(value, "number")) &&
+    hasOptionalNullableString(value, "component") &&
     hasOptionalNullableString(value, "parentTaskId") &&
     hasString(value, "title") &&
     hasOptionalNullableString(value, "description") &&

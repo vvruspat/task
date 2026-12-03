@@ -1,6 +1,7 @@
 "use client";
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import type { SavedView, TaskSummary } from "@task/api-client";
 import {
   Avatar,
   Badge,
@@ -8,6 +9,7 @@ import {
   Card,
   Dialog,
   DropdownMenu,
+  Flex,
   IconButton,
   Popover,
   Select,
@@ -15,14 +17,15 @@ import {
   Text,
   TextArea,
   TextField,
-} from "@radix-ui/themes";
-import type { SavedView, TaskSummary } from "@task/api-client";
+} from "@task/ui";
 import {
   ArrowLeft,
   Box,
   CalendarDays,
   Check,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   Columns3,
   CopyPlus,
   ExternalLink,
@@ -59,13 +62,20 @@ import {
   resolveProjectStatusId,
 } from "../lib/logical-statuses";
 import {
+  activeViewFilters,
   changeSavedViewLayout,
   duplicateSavedViewDraft,
   type SavedViewDraft as ViewDraft,
 } from "../lib/saved-view-draft";
+import {
+  buildSubtaskMatrix,
+  type MatrixChoices,
+  type MatrixRowGrouping,
+  moveMatrixGroup,
+  type SubtaskMatrix,
+} from "../lib/subtask-matrix";
 import { filterTaskHierarchy, parentTaskSortTitle } from "../lib/task-hierarchy";
 import { isTaskSummary } from "../lib/task-summary";
-import { buildTemplateMatrix } from "../lib/template-matrix";
 import {
   updateWorkspaceData,
   updateWorkspaceTask,
@@ -116,6 +126,17 @@ const defaultSettings: ViewSettings = {
   displayProperties: ["status", "project", "due_at"],
   filters: [],
 };
+const matrixFieldLabels: Record<MatrixRowGrouping, MessageKey> = {
+  title: "views.subtaskTitle",
+  component: "task.component",
+  label: "task.label",
+};
+
+const matrixRowOptions = (["title", "component", "label"] as const).map((value) => ({
+  value,
+  label: matrixFieldLabels[value],
+}));
+
 const groupingOptions: ReadonlyArray<{ value: ViewGrouping; label: MessageKey }> = [
   { value: "none", label: "views.group.none" },
   { value: "status", label: "common.status" },
@@ -203,6 +224,24 @@ export function SavedViewsPage({ viewSlug }: Readonly<{ viewSlug?: string }>): R
     data?.views.find((view) => view.id === queryViewId) ??
     data?.views.find((view) => view.id === selectedId) ??
     data?.views.at(0);
+  const matrix = useMemo(() => {
+    if (draft?.layout !== "matrix" || data === null) return null;
+    const allTasks = collectWorkspaceTasks(data, draft.projectId ?? null, taskOverrides);
+    const filters = activeViewFilters(draft);
+    const matchingHierarchy = filterTaskHierarchy(allTasks, (task) =>
+      matchesFilters(task, filters, data),
+    );
+    const roots = sortTasks(
+      matchingHierarchy.filter(
+        (task) => task.parentTaskId === null || task.parentTaskId === undefined,
+      ),
+      draft.settings,
+      data,
+    );
+    const subtasks = matchingHierarchy.filter((task) => task.parentTaskId != null);
+    return buildSubtaskMatrix([...roots, ...subtasks], draft.settings);
+  }, [data, draft, taskOverrides]);
+
   const previewTask = useMemo(() => {
     if (data === null || previewTaskId === null) return null;
     return (
@@ -458,20 +497,31 @@ export function SavedViewsPage({ viewSlug }: Readonly<{ viewSlug?: string }>): R
             </Text>
           )}
           <ViewToolbar
+            matrixChoices={matrix?.choices}
             data={data}
             draft={draft}
             canManageView={canManageSelected}
             setDraft={setDraft}
           />
-          <ViewContent
-            data={data}
-            draft={draft}
-            taskOverrides={taskOverrides}
-            movingTaskId={movingTaskId}
-            onMoveTask={moveBoardTask}
-            onOpenTask={(task) => setPreviewTaskId(task.id)}
-            onUpdateTask={updateCardTask}
-          />
+          {matrix !== null ? (
+            <MatrixView
+              data={data}
+              draft={draft}
+              matrix={matrix}
+              onOpenTask={(task) => setPreviewTaskId(task.id)}
+              onUpdateTask={updateCardTask}
+            />
+          ) : (
+            <ViewContent
+              data={data}
+              draft={draft}
+              taskOverrides={taskOverrides}
+              movingTaskId={movingTaskId}
+              onMoveTask={moveBoardTask}
+              onOpenTask={(task) => setPreviewTaskId(task.id)}
+              onUpdateTask={updateCardTask}
+            />
+          )}
         </section>
       )}
       <CreateViewDialog
@@ -569,11 +619,13 @@ function ViewsEmpty({ onCreate }: Readonly<{ onCreate: () => void }>): ReactNode
 }
 
 function ViewToolbar({
+  matrixChoices,
   data,
   draft,
   canManageView,
   setDraft,
 }: Readonly<{
+  matrixChoices: MatrixChoices | undefined;
   data: WorkspaceBootstrap;
   draft: ViewDraft;
   canManageView: boolean;
@@ -581,17 +633,18 @@ function ViewToolbar({
 }>): ReactNode {
   const { t } = useI18n();
   const filters = draft.settings.filters ?? [];
+  const activeFilters = activeViewFilters(draft);
   const addFilter = (filter: ViewFilter): void =>
     setDraft({
       ...draft,
       settings: { ...draft.settings, filters: [...filters, filter] },
     });
-  const removeFilter = (index: number): void =>
+  const removeFilter = (filter: ViewFilter): void =>
     setDraft({
       ...draft,
       settings: {
         ...draft.settings,
-        filters: filters.filter((_, filterIndex) => filterIndex !== index),
+        filters: filters.filter((item) => item !== filter),
       },
     });
   return (
@@ -624,19 +677,29 @@ function ViewToolbar({
           </Button>
         </div>
         <div className="view-toolbar-actions">
-          <ViewFiltersPopover data={data} onAdd={addFilter} />
-          <ViewSettingsPopover draft={draft} canManageView={canManageView} setDraft={setDraft} />
+          <ViewFiltersPopover
+            key={draft.layout}
+            layout={draft.layout}
+            data={data}
+            onAdd={addFilter}
+          />
+          <ViewSettingsPopover
+            matrixChoices={matrixChoices}
+            draft={draft}
+            canManageView={canManageView}
+            setDraft={setDraft}
+          />
         </div>
       </div>
-      {filters.length > 0 && (
+      {activeFilters.length > 0 && (
         <div className="view-filter-chips">
-          {filters.map((filter, index) => (
+          {activeFilters.map((filter) => (
             <span key={`${filter.field}-${filter.operator}-${filter.value ?? "none"}`}>
               {filterLabel(filter, data, t)}
               <button
                 type="button"
                 aria-label={t("views.removeFilter", { filter: filterLabel(filter, data, t) })}
-                onClick={() => removeFilter(index)}
+                onClick={() => removeFilter(filter)}
               >
                 <X size={12} />
               </button>
@@ -649,10 +712,12 @@ function ViewToolbar({
 }
 
 function ViewFiltersPopover({
+  layout,
   data,
   onAdd,
 }: Readonly<{
   data: WorkspaceBootstrap;
+  layout: SavedView["layout"];
   onAdd: (filter: ViewFilter) => void;
 }>): ReactNode {
   const { locale, t } = useI18n();
@@ -674,8 +739,10 @@ function ViewFiltersPopover({
   const canAdd =
     field !== null &&
     (operator === "is_empty" || operator === "is_not_empty" || value.trim().length > 0);
-  const visibleFields = filterFields.filter((item) =>
-    t(item.label).toLocaleLowerCase(locale).includes(search.toLocaleLowerCase(locale)),
+  const visibleFields = filterFields.filter(
+    (item) =>
+      (layout !== "matrix" || item.field !== "template") &&
+      t(item.label).toLocaleLowerCase(locale).includes(search.toLocaleLowerCase(locale)),
   );
   return (
     <Popover.Root
@@ -841,10 +908,12 @@ function FilterEditor({
 }
 
 function ViewSettingsPopover({
+  matrixChoices,
   draft,
   canManageView,
   setDraft,
 }: Readonly<{
+  matrixChoices: MatrixChoices | undefined;
   draft: ViewDraft;
   canManageView: boolean;
   setDraft: (draft: ViewDraft) => void;
@@ -896,7 +965,83 @@ function ViewSettingsPopover({
             <Grid3X3 size={14} /> {t("views.matrix")}
           </Button>
         </div>
-        {draft.layout !== "matrix" && (
+        {draft.layout === "matrix" ? (
+          <>
+            <SettingSelect<MatrixRowGrouping>
+              label="views.groupBy"
+              value={settings.matrixRowGrouping ?? "title"}
+              options={matrixRowOptions}
+              onChange={(matrixRowGrouping) =>
+                update({
+                  matrixRowGrouping,
+                  ...(matrixRowGrouping === settings.matrixSubGrouping
+                    ? { matrixSubGrouping: settings.matrixRowGrouping ?? "title" }
+                    : {}),
+                })
+              }
+            />
+            <SettingSelect<MatrixRowGrouping | "none">
+              label="views.thenBy"
+              value={settings.matrixSubGrouping ?? "none"}
+              options={[
+                { value: "none", label: "views.group.none" },
+                ...matrixRowOptions.filter(
+                  (option) => option.value !== (settings.matrixRowGrouping ?? "title"),
+                ),
+              ]}
+              onChange={(matrixSubGrouping) => update({ matrixSubGrouping })}
+            />
+            {matrixChoices !== undefined &&
+              matrixRowOptions.map(({ value: field }) => {
+                const choices = matrixChoices[field];
+                if (choices.length < 2) return null;
+                return (
+                  <details key={field}>
+                    <summary>
+                      {t("views.groupOrder", { field: t(matrixFieldLabels[field]) })}
+                    </summary>
+                    <Flex direction="column" gap="1" my="2" maxHeight="200px" overflowY="auto">
+                      {choices.map((choice, index) => (
+                        <Flex key={choice.key} align="center" justify="between" gap="2">
+                          <Text size="2">{choice.title}</Text>
+                          <Flex gap="1">
+                            {([-1, 1] as const).map((offset) => (
+                              <IconButton
+                                key={offset}
+                                type="button"
+                                size="1"
+                                variant="ghost"
+                                disabled={index + offset < 0 || index + offset >= choices.length}
+                                aria-label={t(
+                                  offset < 0 ? "views.moveGroupUp" : "views.moveGroupDown",
+                                  { group: choice.title ?? "" },
+                                )}
+                                onClick={() =>
+                                  update({
+                                    matrixGroupOrder: {
+                                      ...settings.matrixGroupOrder,
+                                      [field]: moveMatrixGroup(
+                                        choices,
+                                        settings.matrixGroupOrder?.[field] ?? [],
+                                        index,
+                                        offset,
+                                      ),
+                                    },
+                                  })
+                                }
+                              >
+                                {offset < 0 ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                              </IconButton>
+                            ))}
+                          </Flex>
+                        </Flex>
+                      ))}
+                    </Flex>
+                  </details>
+                );
+              })}
+          </>
+        ) : (
           <>
             <SettingSelect
               label={draft.layout === "board" ? "views.columns" : "views.grouping"}
@@ -994,7 +1139,7 @@ function SettingSelect<TValue extends string>({
     <div className="setting-row">
       <Text size="2">{t(label)}</Text>
       <Select.Root value={value} onValueChange={onChange}>
-        <Select.Trigger />
+        <Select.Trigger aria-label={t(label)} />
         <Select.Content className="view-nested-select-content">
           {options.map((option) => (
             <Select.Item key={option.value} value={option.value}>
@@ -1050,17 +1195,6 @@ function ViewContent({
     () => groupTasks(tasks, draft.settings.grouping, data, draft.settings.showEmptyGroups, t),
     [tasks, draft.settings.grouping, draft.settings.showEmptyGroups, data, t],
   );
-  if (draft.layout === "matrix") {
-    return (
-      <MatrixView
-        data={data}
-        draft={draft}
-        taskOverrides={taskOverrides}
-        onOpenTask={onOpenTask}
-        onUpdateTask={onUpdateTask}
-      />
-    );
-  }
   if (tasks.length === 0)
     return (
       <div className="view-no-tasks">
@@ -1090,83 +1224,26 @@ function ViewContent({
 function MatrixView({
   data,
   draft,
-  taskOverrides,
+  matrix,
   onOpenTask,
   onUpdateTask,
 }: Readonly<{
   data: WorkspaceBootstrap;
   draft: ViewDraft;
-  taskOverrides: Record<string, TaskBoardOverride>;
+  matrix: SubtaskMatrix<TaskWithProject>;
   onOpenTask: OpenTaskPreview;
   onUpdateTask: UpdateCardTask;
 }>): ReactNode {
   const { t } = useI18n();
-  const matrix = useMemo(() => {
-    const allTasks = collectWorkspaceTasks(data, draft.projectId ?? null, taskOverrides);
-    const filters = draft.settings.filters ?? [];
-    const templateFilter = filters.find(
-      (filter) => filter.field === "template" && filter.operator === "is",
-    );
-    const nonTemplateFilters = filters.filter((filter) => filter.field !== "template");
-    const rootCandidates = filterTaskHierarchy(allTasks, (task) =>
-      matchesFilters(task, nonTemplateFilters, data),
-    ).filter((task) => task.parentTaskId === null || task.parentTaskId === undefined);
-    const inferredTemplateIds = [
-      ...new Set(
-        rootCandidates.flatMap((task) =>
-          task.sourceSkillId === null || task.sourceSkillId === undefined
-            ? []
-            : [task.sourceSkillId],
-        ),
-      ),
-    ];
-    const templateId =
-      templateFilter?.value === "none" || templateFilter?.value === null
-        ? null
-        : (templateFilter?.value ??
-          (inferredTemplateIds.length === 1 ? inferredTemplateIds[0] : null));
-    if (templateId === null || templateId === undefined) return null;
-
-    const matchingHierarchy = filterTaskHierarchy(
-      allTasks.filter((task) => task.sourceSkillId === templateId),
-      (task) => matchesFilters(task, filters, data),
-    );
-    const roots = sortTasks(
-      matchingHierarchy.filter(
-        (task) => task.parentTaskId === null || task.parentTaskId === undefined,
-      ),
-      draft.settings,
-      data,
-    );
-    const rootIds = new Set(roots.map((task) => task.id));
-    const subtasks = matchingHierarchy.filter(
-      (task) =>
-        task.parentTaskId !== null &&
-        task.parentTaskId !== undefined &&
-        rootIds.has(task.parentTaskId),
-    );
-    return buildTemplateMatrix([...roots, ...subtasks], templateId);
-  }, [data, draft, taskOverrides]);
-
-  if (matrix === null) {
-    return (
-      <div className="view-no-tasks">
-        <Workflow size={24} />
-        <strong>{t("views.selectTemplateTitle")}</strong>
-        <Text size="2" color="gray">
-          {t("views.selectTemplateText")}
-        </Text>
-      </div>
-    );
-  }
+  const primary = draft.settings.matrixRowGrouping ?? "title";
+  const secondary = draft.settings.matrixSubGrouping ?? "none";
+  const emptyLabel = (field: MatrixRowGrouping): string =>
+    t(field === "component" ? "task.noComponent" : "views.ungrouped");
   if (matrix.columns.length === 0) {
     return (
       <div className="view-no-tasks">
         <Grid3X3 size={24} />
-        <strong>{t("views.noTemplateTasksTitle")}</strong>
-        <Text size="2" color="gray">
-          {t("views.noTemplateTasksText")}
-        </Text>
+        <strong>{t("views.noTasksTitle")}</strong>
       </div>
     );
   }
@@ -1176,7 +1253,14 @@ function MatrixView({
       <table className="template-matrix">
         <thead>
           <tr>
-            <th scope="col">{t("task.subtask")}</th>
+            <th className="matrix-primary-heading" scope="col">
+              {t(matrixFieldLabels[primary])}
+            </th>
+            {secondary !== "none" && (
+              <th className="matrix-secondary-heading" scope="col">
+                {t(matrixFieldLabels[secondary])}
+              </th>
+            )}
             {matrix.columns.map((task) => (
               <th scope="col" key={task.id} title={task.title}>
                 <button
@@ -1191,79 +1275,120 @@ function MatrixView({
             ))}
           </tr>
         </thead>
-        <tbody>
-          {matrix.rows.map((row) => (
-            <tr key={row.key}>
-              <th scope="row">{row.title}</th>
-              {row.cells.map((task, index) => {
-                const column = matrix.columns[index];
-                if (task === null) {
+        {matrix.groups.map((group) => (
+          <tbody key={group.key}>
+            {group.rows.map((row, rowIndex) => (
+              <tr key={row.key}>
+                {rowIndex === 0 && (
+                  <th
+                    className="matrix-primary-heading"
+                    scope={secondary === "none" ? "row" : "rowgroup"}
+                    rowSpan={group.rows.length}
+                  >
+                    {group.title ?? emptyLabel(primary)}
+                  </th>
+                )}
+                {secondary !== "none" && (
+                  <th className="matrix-secondary-heading" scope="row">
+                    {row.title ?? emptyLabel(secondary)}
+                  </th>
+                )}
+                {row.cells.map((tasks, index) => {
+                  const column = matrix.columns[index];
+                  if (column === undefined) return null;
+                  if (tasks.length === 0) {
+                    return (
+                      <td key={column.id}>
+                        <button
+                          type="button"
+                          className="template-matrix-cell missing"
+                          disabled
+                          aria-label={t("views.missingSubtask", {
+                            column: column.title,
+                            task:
+                              secondary === "none"
+                                ? (group.title ?? emptyLabel(primary))
+                                : (row.title ?? emptyLabel(secondary)),
+                          })}
+                        >
+                          —
+                        </button>
+                      </td>
+                    );
+                  }
                   return (
-                    <td key={column?.id ?? `${row.key}-${index}`}>
-                      <button
-                        type="button"
-                        className="template-matrix-cell missing"
-                        disabled
-                        aria-label={t("views.missingSubtask", {
-                          column: column?.title ?? t("common.task"),
-                          task: row.title,
-                        })}
-                      >
-                        —
-                      </button>
+                    <td key={column.id}>
+                      {tasks.map((task) => (
+                        <MatrixTaskCell
+                          key={task.id}
+                          task={task}
+                          data={data}
+                          showTitle={primary !== "title" && secondary !== "title"}
+                          onOpenTask={onOpenTask}
+                          onUpdateTask={onUpdateTask}
+                        />
+                      ))}
                     </td>
                   );
-                }
-                const status = data.statuses.find((item) => item.id === task.statusId);
-                const assignee = data.workspace.members.find(
-                  (member) => member.userId === task.assigneeUserId,
-                );
-                const statusColor = status?.color ?? "#A1A1AA";
-                return (
-                  <td key={task.id}>
-                    <div
-                      className="template-matrix-cell"
-                      style={
-                        {
-                          "--matrix-status-color": statusColor,
-                        } as CSSProperties
-                      }
-                    >
-                      <button
-                        type="button"
-                        className="template-matrix-preview"
-                        aria-label={t("views.openTask", { task: task.title })}
-                        onClick={() => onOpenTask(task)}
-                      />
-                      <div className="template-matrix-cell-head">
-                        <TaskStatusPicker
-                          status={status}
-                          statuses={data.statuses.filter(
-                            (item) => item.projectId === task.projectId,
-                          )}
-                          onChange={(statusId) =>
-                            onUpdateTask(task, { operation: "status", statusId })
-                          }
-                        />
-                        <strong>{issueIdentifier(task.projectKey, task.number)}</strong>
-                        <TaskAssigneePicker
-                          task={task}
-                          assignee={assignee}
-                          members={data.workspace.members}
-                          onChange={(assigneeUserId) =>
-                            onUpdateTask(task, { operation: "assignee", assigneeUserId })
-                          }
-                        />
-                      </div>
-                      <TaskCommentCount task={task} />
-                    </div>
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
+                })}
+              </tr>
+            ))}
+          </tbody>
+        ))}
       </table>
+    </div>
+  );
+}
+
+function MatrixTaskCell({
+  task,
+  data,
+  showTitle,
+  onOpenTask,
+  onUpdateTask,
+}: Readonly<{
+  task: TaskWithProject;
+  data: WorkspaceBootstrap;
+  showTitle: boolean;
+  onOpenTask: OpenTaskPreview;
+  onUpdateTask: UpdateCardTask;
+}>): ReactNode {
+  const { t } = useI18n();
+  const status = data.statuses.find((item) => item.id === task.statusId);
+  const assignee = data.workspace.members.find((member) => member.userId === task.assigneeUserId);
+  const style: CSSProperties & { "--matrix-status-color": string } = {
+    "--matrix-status-color": status?.color ?? "#A1A1AA",
+  };
+  return (
+    <div className="template-matrix-cell" style={style}>
+      <button
+        type="button"
+        className="template-matrix-preview"
+        aria-label={t("views.openTask", { task: task.title })}
+        onClick={() => onOpenTask(task)}
+      />
+      <div className="template-matrix-cell-head">
+        <TaskStatusPicker
+          status={status}
+          statuses={data.statuses.filter((item) => item.projectId === task.projectId)}
+          onChange={(statusId) => onUpdateTask(task, { operation: "status", statusId })}
+        />
+        <strong>{issueIdentifier(task.projectKey, task.number)}</strong>
+        <TaskAssigneePicker
+          task={task}
+          assignee={assignee}
+          members={data.workspace.members}
+          onChange={(assigneeUserId) =>
+            onUpdateTask(task, { operation: "assignee", assigneeUserId })
+          }
+        />
+      </div>
+      {showTitle && (
+        <Text as="div" size="1">
+          {task.title}
+        </Text>
+      )}
+      <TaskCommentCount task={task} />
     </div>
   );
 }
@@ -2277,9 +2402,10 @@ function collectTasks(
   draft: ViewDraft,
   taskOverrides: Record<string, TaskBoardOverride>,
 ): TaskWithProject[] {
+  const activeFilters = activeViewFilters(draft);
   const tasks = filterTaskHierarchy(
     collectWorkspaceTasks(data, draft.projectId ?? null, taskOverrides),
-    (task) => matchesFilters(task, draft.settings.filters ?? [], data),
+    (task) => matchesFilters(task, activeFilters, data),
   ).filter(
     (task) =>
       draft.settings.showSubtasks || task.parentTaskId === null || task.parentTaskId === undefined,
@@ -2542,6 +2668,13 @@ function viewDraftEquals(draft: ViewDraft, view: SavedView): boolean {
     (draft.projectId ?? null) === (view.projectId ?? null) &&
     draft.visibility === view.visibility &&
     draft.layout === view.layout &&
+    (draft.settings.matrixSubGrouping ?? "none") === (settings.matrixSubGrouping ?? "none") &&
+    matrixRowOptions.every(({ value: field }) => {
+      const current = draft.settings.matrixGroupOrder?.[field] ?? [];
+      const saved = settings.matrixGroupOrder?.[field] ?? [];
+      return current.length === saved.length && current.every((key, index) => key === saved[index]);
+    }) &&
+    (draft.settings.matrixRowGrouping ?? "title") === (settings.matrixRowGrouping ?? "title") &&
     draft.settings.grouping === settings.grouping &&
     draft.settings.subGrouping === settings.subGrouping &&
     draft.settings.ordering === settings.ordering &&

@@ -2,6 +2,7 @@ import { BadRequestException, type PipeTransform } from "@nestjs/common";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import type {
   CreateSavedViewInput,
+  MatrixRowGrouping,
   SavedView,
   SavedViewDisplayProperty,
   SavedViewFilter,
@@ -15,6 +16,7 @@ import type {
   UpdateSavedViewInput,
 } from "./views.contracts.js";
 import {
+  matrixRowGroupings,
   savedViewDisplayProperties,
   savedViewFilterFields,
   savedViewFilterOperators,
@@ -44,7 +46,25 @@ export class SavedViewFilterDto implements SavedViewFilter {
   }
 }
 
+type MatrixGroupOrder = NonNullable<SavedViewSettings["matrixGroupOrder"]>;
+const secondaryGroupings = ["none", ...matrixRowGroupings] as const;
+
+export class MatrixGroupOrderDto implements MatrixGroupOrder {
+  @ApiPropertyOptional({ type: [String] }) readonly title?: string[];
+  @ApiPropertyOptional({ type: [String] }) readonly component?: string[];
+  @ApiPropertyOptional({ type: [String] }) readonly label?: string[];
+}
+
 export class SavedViewSettingsDto implements SavedViewSettings {
+  @ApiPropertyOptional({ enum: matrixRowGroupings })
+  readonly matrixRowGrouping?: MatrixRowGrouping;
+
+  @ApiPropertyOptional({ enum: secondaryGroupings })
+  readonly matrixSubGrouping?: MatrixRowGrouping | "none";
+
+  @ApiPropertyOptional({ type: MatrixGroupOrderDto })
+  readonly matrixGroupOrder?: MatrixGroupOrder;
+
   @ApiProperty({ enum: savedViewGroupings })
   readonly grouping: SavedViewGrouping;
 
@@ -70,6 +90,9 @@ export class SavedViewSettingsDto implements SavedViewSettings {
   readonly filters: SavedViewFilterDto[];
 
   constructor(settings: SavedViewSettings) {
+    this.matrixRowGrouping = settings.matrixRowGrouping ?? "title";
+    this.matrixSubGrouping = settings.matrixSubGrouping ?? "none";
+    if (settings.matrixGroupOrder !== undefined) this.matrixGroupOrder = settings.matrixGroupOrder;
     this.grouping = settings.grouping;
     this.subGrouping = settings.subGrouping;
     this.ordering = settings.ordering;
@@ -225,7 +248,22 @@ function parseSettings(value: unknown): SavedViewSettings {
   }
   const filters = (filtersValue ?? []).map(parseFilter);
   if (filters.length > 20) throw new BadRequestException("View filters cannot exceed 20 items.");
+  const primary =
+    record["matrixRowGrouping"] === undefined
+      ? "title"
+      : readEnum(record["matrixRowGrouping"], matrixRowGroupings, "matrixRowGrouping");
+  const secondary =
+    record["matrixSubGrouping"] === undefined
+      ? "none"
+      : readEnum(record["matrixSubGrouping"], secondaryGroupings, "matrixSubGrouping");
+  if (primary === secondary)
+    throw new BadRequestException("Matrix grouping fields must be different.");
   return {
+    ...(record["matrixRowGrouping"] === undefined ? {} : { matrixRowGrouping: primary }),
+    ...(record["matrixSubGrouping"] === undefined ? {} : { matrixSubGrouping: secondary }),
+    ...(record["matrixGroupOrder"] === undefined
+      ? {}
+      : { matrixGroupOrder: parseMatrixGroupOrder(record["matrixGroupOrder"]) }),
     grouping: readEnum(record["grouping"], savedViewGroupings, "grouping"),
     subGrouping: readEnum(record["subGrouping"], savedViewGroupings, "subGrouping"),
     ordering: readEnum(record["ordering"], savedViewOrderings, "ordering"),
@@ -235,6 +273,30 @@ function parseSettings(value: unknown): SavedViewSettings {
     displayProperties: [...new Set(displayProperties)],
     filters,
   };
+}
+
+function parseMatrixGroupOrder(value: unknown): MatrixGroupOrder {
+  const order = readRecord(value, "Matrix group order must be an object.");
+  const result: MatrixGroupOrder = {};
+  for (const [field, values] of Object.entries(order)) {
+    const grouping = readEnum(field, matrixRowGroupings, "matrix order field");
+    if (
+      !Array.isArray(values) ||
+      !values.every(
+        (item: unknown): item is string => typeof item === "string" && item.trim().length > 0,
+      )
+    ) {
+      throw new BadRequestException("Matrix group order must contain group names.");
+    }
+    result[grouping] = [
+      ...new Set(
+        values.map((item) =>
+          item.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("ru"),
+        ),
+      ),
+    ];
+  }
+  return result;
 }
 
 function parseFilter(value: unknown): SavedViewFilter {

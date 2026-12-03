@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  activeViewFilters,
   changeSavedViewLayout,
   duplicateSavedViewDraft,
   type SavedViewDraft,
@@ -13,6 +14,7 @@ const draft: SavedViewDraft = {
   visibility: "workspace",
   layout: "matrix",
   settings: {
+    matrixGroupOrder: { label: ["composing", "mixing"] },
     grouping: "status",
     subGrouping: "none",
     ordering: "manual",
@@ -53,7 +55,16 @@ test("duplicating a view preserves the current draft without sharing mutable set
     visibility: "private",
   });
   assert.notEqual(duplicate.settings, draft.settings);
+  assert.notEqual(
+    duplicate.settings.matrixGroupOrder?.label,
+    draft.settings.matrixGroupOrder?.label,
+  );
   assert.notEqual(duplicate.settings.displayProperties, draft.settings.displayProperties);
   assert.notEqual(duplicate.settings.filters, draft.settings.filters);
   assert.notEqual(duplicate.settings.filters[0], draft.settings.filters[0]);
+});
+
+test("Matrix ignores saved template filters while other layouts retain them", () => {
+  assert.deepEqual(activeViewFilters(draft), [draft.settings.filters[1]]);
+  assert.deepEqual(activeViewFilters(changeSavedViewLayout(draft, "list")), draft.settings.filters);
 });

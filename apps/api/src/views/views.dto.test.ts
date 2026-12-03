@@ -120,3 +120,42 @@ test("saved view pipes reject malformed settings and empty updates", () => {
   });
   assert.throws(() => updatePipe.transform({ visibility: "organization" }), BadRequestException);
 });
+
+test("Matrix row grouping survives save and accepts existing views without a setting", () => {
+  const pipe = new ParseUpdateSavedViewBodyPipe();
+  assert.equal(
+    pipe.transform({ settings: { ...settings, matrixRowGrouping: "component" } }).settings
+      ?.matrixRowGrouping,
+    "component",
+  );
+  assert.doesNotThrow(() => pipe.transform({ settings }));
+  assert.throws(
+    () => pipe.transform({ settings: { ...settings, matrixRowGrouping: "template" } }),
+    BadRequestException,
+  );
+});
+
+test("two distinct matrix dimensions and their manual orders are validated on save", () => {
+  const pipe = new ParseUpdateSavedViewBodyPipe();
+  const matrixSettings = {
+    ...settings,
+    matrixRowGrouping: "component",
+    matrixSubGrouping: "label",
+    matrixGroupOrder: { label: ["  Composing ", "composing", "Mixing"] },
+  };
+  assert.deepEqual(pipe.transform({ settings: matrixSettings }).settings?.matrixGroupOrder, {
+    label: ["composing", "mixing"],
+  });
+  for (const invalid of [
+    { matrixSubGrouping: "component" },
+    { matrixSubGrouping: "status" },
+    { matrixGroupOrder: { bad: [] } },
+    { matrixGroupOrder: { label: "mixing" } },
+    { matrixGroupOrder: { label: [""] } },
+  ]) {
+    assert.throws(
+      () => pipe.transform({ settings: { ...matrixSettings, ...invalid } }),
+      BadRequestException,
+    );
+  }
+});

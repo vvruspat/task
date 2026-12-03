@@ -1,4 +1,5 @@
 export type TaskSummary = {
+  component?: string | null;
   id: string;
   workspaceId: string;
   projectId: string;
@@ -27,6 +28,7 @@ export type ListActiveTasksInput = {
 };
 
 export type CreateTaskInput = {
+  component?: string | null;
   title: string;
   assigneeUserId?: string | null;
   statusId?: string | null;
@@ -38,6 +40,7 @@ export type CreateTaskInput = {
 };
 
 export type AddTaskSubtaskInput = {
+  component?: string | null;
   title: string;
   description?: string | null;
   position?: string | null;
@@ -50,6 +53,7 @@ export type AddTaskSubtasksInput = {
 };
 
 export type UpdateTaskInput = {
+  component?: string | null;
   title?: string;
   description?: string | null;
   metadata?: Record<string, unknown>;

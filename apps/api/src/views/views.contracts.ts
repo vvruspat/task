@@ -57,7 +57,13 @@ export type SavedViewFilter = {
   value: string | null;
 };
 
+export const matrixRowGroupings = ["title", "component", "label"] as const;
+export type MatrixRowGrouping = (typeof matrixRowGroupings)[number];
+
 export type SavedViewSettings = {
+  matrixRowGrouping?: MatrixRowGrouping;
+  matrixSubGrouping?: MatrixRowGrouping | "none";
+  matrixGroupOrder?: Partial<Record<MatrixRowGrouping, string[]>>;
   grouping: SavedViewGrouping;
   subGrouping: SavedViewGrouping;
   ordering: SavedViewOrdering;

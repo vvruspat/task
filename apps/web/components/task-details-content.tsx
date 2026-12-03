@@ -1,5 +1,6 @@
 "use client";
 
+import type { TaskSummary, UpdateTaskInput } from "@task/api-client";
 import {
   AlertDialog,
   Badge,
@@ -13,9 +14,9 @@ import {
   Separator,
   Text,
   TextField,
-} from "@radix-ui/themes";
-import type { TaskSummary } from "@task/api-client";
+} from "@task/ui";
 import {
+  Boxes,
   CalendarDays,
   Check,
   FolderKanban,
@@ -32,10 +33,12 @@ import type { KeyboardEvent, ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useI18n } from "../lib/i18n/i18n";
 import { issueIdentifier } from "../lib/issue-url";
+import { readTaskLabels } from "../lib/task-labels";
 import { isTaskSummary } from "../lib/task-summary";
 import { removeWorkspaceTask, updateWorkspaceTask } from "../lib/use-workspace-data";
 import { canManageWorkspaceSettings, type WorkspaceBootstrap } from "../lib/workspace-contracts";
 import { workspaceIssueHref } from "../lib/workspace-url";
+import { AddSubtaskButton } from "./add-subtask-button";
 import { GoogleDriveFolderAssignmentControl } from "./google-drive-folder-assignment";
 import { MarkdownDescriptionEditor } from "./markdown-description-editor";
 import { TaskActivity } from "./task-activity";
@@ -43,15 +46,10 @@ import { TaskFiles } from "./task-files";
 import { TaskStatusIndicator } from "./task-status-indicator";
 import { YandexDiskFolderAssignmentControl } from "./yandex-disk-folder-assignment";
 
-type EditableTextField = "due-date" | "title";
+type EditableTextField = "component" | "due-date" | "title";
 
 type TaskMutation =
-  | {
-      operation: "details";
-      title?: string;
-      description?: string | null;
-      metadata?: Record<string, unknown>;
-    }
+  | (UpdateTaskInput & { operation: "details" })
   | { operation: "status"; statusId: string | null }
   | { operation: "assignee"; assigneeUserId: string | null }
   | { operation: "due-date"; dueAt: string | null };
@@ -99,6 +97,8 @@ export function TaskDetailsContent({
     () => data?.projectData.find((item) => item.projectId === currentTask.projectId)?.tasks ?? [],
     [currentTask.projectId, data?.projectData],
   );
+  const projectKey = project?.key ?? projectContext?.projectKey;
+  const canEdit = data !== null && data.currentMember.role !== "guest";
   const parentTask = projectTasks.find((item) => item.id === currentTask.parentTaskId);
   const subtasks = projectTasks.filter((item) => item.parentTaskId === currentTask.id);
   const descendantCount = countTaskDescendants(projectTasks, currentTask.id);
@@ -240,14 +240,23 @@ export function TaskDetailsContent({
               }
             />
 
-            {subtasks.length > 0 && data !== null && project !== undefined && (
+            {(canEdit || subtasks.length > 0) && data !== null && projectKey !== undefined && (
               <Box className="issue-subtasks">
                 <Separator size="4" />
                 <Flex align="center" justify="between">
                   <Text size="2" weight="bold">
                     {t("task.subtasks")}
                   </Text>
-                  <Badge color="gray">{subtasks.length}</Badge>
+                  <Flex gap="2" align="center">
+                    <Badge color="gray">{subtasks.length}</Badge>
+                    {canEdit && (
+                      <AddSubtaskButton
+                        key={currentTask.id}
+                        parent={currentTask}
+                        portalContainer={portalContainer ?? null}
+                      />
+                    )}
+                  </Flex>
                 </Flex>
                 <Flex direction="column" gap="1">
                   {subtasks.map((subtask) => {
@@ -259,7 +268,7 @@ export function TaskDetailsContent({
                         className="issue-subtask-link"
                         href={workspaceIssueHref(
                           data.workspace.slug,
-                          project.key,
+                          projectKey,
                           subtask.number,
                           subtask.title,
                         )}
@@ -267,7 +276,7 @@ export function TaskDetailsContent({
                       >
                         <TaskStatusIndicator color={subtaskStatus?.color} size="sm" />
                         <span className="issue-subtask-title">{subtask.title}</span>
-                        <small>{issueIdentifier(project.key, subtask.number)}</small>
+                        <small>{issueIdentifier(projectKey, subtask.number)}</small>
                       </Link>
                     );
                   })}
@@ -348,6 +357,32 @@ export function TaskDetailsContent({
                   onClick={() => setEditing("due-date")}
                 >
                   {formatDateLabel(currentTask.dueAt, locale, t("task.addDueDate"))}
+                </button>
+              )}
+            </Property>
+            <Property icon={<Boxes size={15} />} label={t("task.component")}>
+              {editing === "component" ? (
+                <TextField.Root
+                  autoFocus
+                  aria-label={t("task.component")}
+                  defaultValue={currentTask.component ?? ""}
+                  disabled={saving}
+                  onKeyDown={blurOnEnter}
+                  onBlur={(event) => {
+                    const component = event.currentTarget.value.trim() || null;
+                    setEditing(null);
+                    if (component !== (currentTask.component ?? null))
+                      void mutate({ operation: "details", component });
+                  }}
+                />
+              ) : (
+                <button
+                  className="inline-edit inline-property-trigger"
+                  type="button"
+                  disabled={!canEdit || saving}
+                  onClick={() => setEditing("component")}
+                >
+                  {currentTask.component ?? t("task.noComponent")}
                 </button>
               )}
             </Property>
@@ -550,14 +585,6 @@ function Property({
       <Box className="issue-property-value">{children}</Box>
     </Flex>
   );
-}
-
-function readTaskLabels(task: TaskSummary): string[] {
-  // biome-ignore lint/complexity/useLiteralKeys: noPropertyAccessFromIndexSignature requires bracket access.
-  const labels = task.metadata["labels"];
-  return Array.isArray(labels)
-    ? labels.filter((label): label is string => typeof label === "string")
-    : [];
 }
 
 function collectWorkspaceLabels(data: WorkspaceBootstrap | null, locale: "en" | "ru"): string[] {

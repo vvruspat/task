@@ -86,6 +86,7 @@ import { AddTelegramChatHistoryAccess1783298400000 } from "./persistence/migrati
 import { CreateTelegramChatMessages1783298460000 } from "./persistence/migrations/1783298460000-create-telegram-chat-messages.js";
 import { CreateTelegramConnectIntents1783298520000 } from "./persistence/migrations/1783298520000-create-telegram-connect-intents.js";
 import { AddProjectIntegrationResourceLinks1783298580000 } from "./persistence/migrations/1783298580000-add-project-integration-resource-links.js";
+import { AddTaskComponent1783298640000 } from "./persistence/migrations/1783298640000-add-task-component.js";
 
 const databaseUrl = "postgresql://task_user:task_password@localhost:5432/task_db";
 
@@ -189,6 +190,7 @@ test("createTypeOrmDataSourceOptions builds a PostgreSQL shell without schema sy
     CreateTelegramChatMessages1783298460000,
     CreateTelegramConnectIntents1783298520000,
     AddProjectIntegrationResourceLinks1783298580000,
+    AddTaskComponent1783298640000,
   ]);
 });
 

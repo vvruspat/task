@@ -1,4 +1,5 @@
 import type { CreateSavedViewInput, UpdateSavedViewInput } from "@task/api-client";
+import { hasValidMatrixSettings } from "@task/api-client";
 
 export function isCreateSavedViewInput(value: unknown): value is CreateSavedViewInput {
   return (
@@ -35,6 +36,7 @@ function isSettings(value: unknown): boolean {
     isGrouping(value["subGrouping"]) &&
     isOrdering(value["ordering"]) &&
     (value["orderDirection"] === "asc" || value["orderDirection"] === "desc") &&
+    hasValidMatrixSettings(value) &&
     typeof value["showSubtasks"] === "boolean" &&
     typeof value["showEmptyGroups"] === "boolean" &&
     Array.isArray(value["displayProperties"]) &&

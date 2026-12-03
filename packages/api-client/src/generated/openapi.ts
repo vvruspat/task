@@ -1921,6 +1921,7 @@ export interface components {
       /** @example Record bass */
       title: string;
       description?: string | null;
+      component?: string | null;
       /** Format: uuid */
       statusId?: string | null;
       /** Format: uuid */
@@ -2388,6 +2389,7 @@ export interface components {
       /** @example Record bass */
       title: string;
       description?: string | null;
+      component?: string | null;
       /** Format: uuid */
       statusId?: string | null;
       /** Format: uuid */
@@ -2424,6 +2426,7 @@ export interface components {
       /** Format: uuid */
       parentTaskId?: string | null;
       description?: string | null;
+      component?: string | null;
       position?: string | null;
       /** Format: date-time */
       dueAt?: string | null;
@@ -2435,6 +2438,7 @@ export interface components {
       /** @example Record bass */
       title: string;
       description?: string | null;
+      component?: string | null;
       position?: string | null;
       /** Format: date-time */
       dueAt?: string | null;
@@ -2449,6 +2453,7 @@ export interface components {
       /** @example Record bass */
       title?: string;
       description?: string | null;
+      component?: string | null;
       metadata?: {
         [key: string]: unknown;
       };
@@ -3072,6 +3077,11 @@ export interface components {
       /** Format: uuid */
       userId: string;
     };
+    MatrixGroupOrderDto: {
+      title?: string[];
+      component?: string[];
+      label?: string[];
+    };
     SavedViewFilterDto: {
       /** @enum {string} */
       field: "status" | "assignee" | "creator" | "project" | "template" | "due_date" | "content";
@@ -3088,6 +3098,11 @@ export interface components {
       value: string | null;
     };
     SavedViewSettingsDto: {
+      /** @enum {string} */
+      matrixRowGrouping?: "title" | "component" | "label";
+      /** @enum {string} */
+      matrixSubGrouping?: "none" | "title" | "component" | "label";
+      matrixGroupOrder?: components["schemas"]["MatrixGroupOrderDto"];
       /** @enum {string} */
       grouping: "none" | "status" | "project" | "parent_task";
       /** @enum {string} */

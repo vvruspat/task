@@ -952,6 +952,7 @@ function toTaskDetail(task: TaskEntity): TaskDetail {
     createdByUserId: task.createdByUserId,
     position: task.position,
     dueAt: task.dueAt,
+    component: task.component,
     sourceSkillId: task.sourceSkillId,
     sourceSkillVersionId: task.sourceSkillVersionId,
     metadata: task.metadata,

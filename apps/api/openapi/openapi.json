@@ -7647,6 +7647,10 @@
             "type": "string",
             "nullable": true
           },
+          "component": {
+            "type": "string",
+            "nullable": true
+          },
           "statusId": {
             "type": "string",
             "format": "uuid",
@@ -9010,6 +9014,10 @@
             "type": "string",
             "nullable": true
           },
+          "component": {
+            "type": "string",
+            "nullable": true
+          },
           "statusId": {
             "type": "string",
             "format": "uuid",
@@ -9106,6 +9114,10 @@
             "type": "string",
             "nullable": true
           },
+          "component": {
+            "type": "string",
+            "nullable": true
+          },
           "position": {
             "type": "string",
             "nullable": true,
@@ -9132,6 +9144,10 @@
             "minLength": 1
           },
           "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "component": {
             "type": "string",
             "nullable": true
           },
@@ -9174,6 +9190,10 @@
             "minLength": 1
           },
           "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "component": {
             "type": "string",
             "nullable": true
           },
@@ -10891,6 +10911,29 @@
         },
         "required": ["telegramId", "userId"]
       },
+      "MatrixGroupOrderDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "component": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "label": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "SavedViewFilterDto": {
         "type": "object",
         "properties": {
@@ -10921,6 +10964,17 @@
       "SavedViewSettingsDto": {
         "type": "object",
         "properties": {
+          "matrixRowGrouping": {
+            "type": "string",
+            "enum": ["title", "component", "label"]
+          },
+          "matrixSubGrouping": {
+            "type": "string",
+            "enum": ["none", "title", "component", "label"]
+          },
+          "matrixGroupOrder": {
+            "$ref": "#/components/schemas/MatrixGroupOrderDto"
+          },
           "grouping": {
             "type": "string",
             "enum": ["none", "status", "project", "parent_task"]
