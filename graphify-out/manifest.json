@@ -140,8 +140,8 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/index.ts": {
-    "mtime": 1796328412.340963,
-    "ast_hash": "e000a3a7fb0b3fb00699e25f4bd5dab1",
+    "mtime": 1796332504.1697702,
+    "ast_hash": "29312de5195ec6504b7c831aea835b05",
     "semantic_hash": ""
   },
   "packages/api-client/tsconfig.json": {
@@ -245,8 +245,8 @@
     "semantic_hash": ""
   },
   "apps/api/openapi/openapi.json": {
-    "mtime": 1796331352.8342364,
-    "ast_hash": "73ec7cd05ed8d59a238137f3b65c5dff",
+    "mtime": 1796332402.10265,
+    "ast_hash": "67c61580ef3b4c3723165856f7357122",
     "semantic_hash": ""
   },
   "apps/api/src/app.contracts.ts": {
@@ -675,8 +675,8 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/generated/openapi.ts": {
-    "mtime": 1796331353.3890293,
-    "ast_hash": "36e3fd1d59676a776500d14303eb38f3",
+    "mtime": 1796332402.5691888,
+    "ast_hash": "ffc6de98391440e84484a2809593f897",
     "semantic_hash": ""
   },
   "apps/api/src/comments/comments.contracts.ts": {
@@ -1195,8 +1195,8 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/client.ts": {
-    "mtime": 1796328555.8076255,
-    "ast_hash": "0050cc659c3d26129be55f3df0ec8404",
+    "mtime": 1796332504.2015045,
+    "ast_hash": "6843a2dfceb3a75b1e64773808b754dd",
     "semantic_hash": ""
   },
   "apps/api/src/agent/agent-runs.controller.ts": {
@@ -1730,8 +1730,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/views/views.contracts.ts": {
-    "mtime": 1796328277.2870529,
-    "ast_hash": "caf0fe13bb811bc98d66b881716d3212",
+    "mtime": 1796332504.1695602,
+    "ast_hash": "c1d6bbb7bd35072b86cd5218091a80e8",
     "semantic_hash": ""
   },
   "apps/api/src/views/views.controller.ts": {
@@ -1740,8 +1740,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/views/views.dto.test.ts": {
-    "mtime": 1796328412.341467,
-    "ast_hash": "ac02b655e8a0dcbb104815180feca41f",
+    "mtime": 1796332504.1703937,
+    "ast_hash": "89eb234662e706d4345897eea5233967",
     "semantic_hash": ""
   },
   "apps/api/src/views/views.dto.ts": {
@@ -1780,13 +1780,13 @@
     "semantic_hash": ""
   },
   "apps/web/components/saved-views-page.tsx": {
-    "mtime": 1796328555.815688,
-    "ast_hash": "705b8c309dec28fddf979cf90b44bef6",
+    "mtime": 1796332504.2183042,
+    "ast_hash": "d666cac3e9fb4ce9c066b94244440ee7",
     "semantic_hash": ""
   },
   "apps/web/lib/saved-view-input.ts": {
-    "mtime": 1796328412.3490918,
-    "ast_hash": "db29106474ad5399bea3b38ddeae44df",
+    "mtime": 1796332504.1237044,
+    "ast_hash": "bcac5fd206ccadf11b53ec3405ed055b",
     "semantic_hash": ""
   },
   "apps/web/app/api/task-skills/[taskSkillId]/route.ts": {
@@ -2150,13 +2150,13 @@
     "semantic_hash": ""
   },
   "apps/web/lib/saved-view-draft.test.ts": {
-    "mtime": 1796328555.787236,
-    "ast_hash": "db1e48c3f308aca67cfd11560ae4c427",
+    "mtime": 1796332599.3813581,
+    "ast_hash": "c46cbc452a48b1ffded4bfbd8b602077",
     "semantic_hash": ""
   },
   "apps/web/lib/saved-view-draft.ts": {
-    "mtime": 1796328555.6879916,
-    "ast_hash": "af09dcc511892b071c8b5b5ee2a665f3",
+    "mtime": 1796332599.3813243,
+    "ast_hash": "df2bb6d7206c056d094062ace42a26fb",
     "semantic_hash": ""
   },
   "apps/web/lib/workspace-breadcrumbs.test.ts": {
@@ -2555,8 +2555,8 @@
     "semantic_hash": ""
   },
   "apps/web/lib/i18n/messages.ts": {
-    "mtime": 1796328378.3263423,
-    "ast_hash": "fde5e3bec2a48d0295442420089e3171",
+    "mtime": 1796332400.1859,
+    "ast_hash": "43eb844d4e4fdf3940a6918c3bb99eae",
     "semantic_hash": ""
   },
   "apps/web/lib/i18n/ui-copy.test.ts": {
@@ -4105,8 +4105,8 @@
     "semantic_hash": ""
   },
   "apps/web/lib/subtask-matrix.ts": {
-    "mtime": 1796328412.3483078,
-    "ast_hash": "c3d07f09173c130548f1dc4301b6a9df",
+    "mtime": 1796332504.1718721,
+    "ast_hash": "e164bd034bafda8d09a91a53faa02ea3",
     "semantic_hash": ""
   },
   "apps/web/lib/task-labels.ts": {
@@ -4127,6 +4127,16 @@
   "apps/mcp-server/src/agent-tools.ts": {
     "mtime": 1796332186.797758,
     "ast_hash": "76e8dc7a3863ffc6cc5b8efc5cf60bae",
+    "semantic_hash": ""
+  },
+  "apps/web/lib/task-value-groups.test.ts": {
+    "mtime": 1796332504.1699736,
+    "ast_hash": "6b23c5e37915a52a5dd11d1b8ae4040f",
+    "semantic_hash": ""
+  },
+  "apps/web/lib/task-value-groups.ts": {
+    "mtime": 1796332504.17009,
+    "ast_hash": "9b7bb81fcf556b1160bf4cfa83cc686b",
     "semantic_hash": ""
   }
 }

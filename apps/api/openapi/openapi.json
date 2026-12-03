@@ -10984,11 +10984,11 @@
           },
           "grouping": {
             "type": "string",
-            "enum": ["none", "status", "project", "parent_task"]
+            "enum": ["none", "status", "project", "parent_task", "title", "component", "label"]
           },
           "subGrouping": {
             "type": "string",
-            "enum": ["none", "status", "project", "parent_task"]
+            "enum": ["none", "status", "project", "parent_task", "title", "component", "label"]
           },
           "ordering": {
             "type": "string",

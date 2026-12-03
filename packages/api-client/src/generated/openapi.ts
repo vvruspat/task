@@ -3106,9 +3106,9 @@ export interface components {
       matrixSubGrouping?: "none" | "title" | "component" | "label";
       matrixGroupOrder?: components["schemas"]["MatrixGroupOrderDto"];
       /** @enum {string} */
-      grouping: "none" | "status" | "project" | "parent_task";
+      grouping: "none" | "status" | "project" | "parent_task" | "title" | "component" | "label";
       /** @enum {string} */
-      subGrouping: "none" | "status" | "project" | "parent_task";
+      subGrouping: "none" | "status" | "project" | "parent_task" | "title" | "component" | "label";
       /** @enum {string} */
       ordering:
         | "manual"

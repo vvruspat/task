@@ -1,5 +1,5 @@
 import type { CreateSavedViewInput, UpdateSavedViewInput } from "@task/api-client";
-import { hasValidMatrixSettings } from "@task/api-client";
+import { hasValidMatrixSettings, isSavedViewGrouping } from "@task/api-client";
 
 export function isCreateSavedViewInput(value: unknown): value is CreateSavedViewInput {
   return (
@@ -32,8 +32,8 @@ export function isUpdateSavedViewInput(value: unknown): value is UpdateSavedView
 function isSettings(value: unknown): boolean {
   return (
     isRecord(value) &&
-    isGrouping(value["grouping"]) &&
-    isGrouping(value["subGrouping"]) &&
+    isSavedViewGrouping(value["grouping"]) &&
+    isSavedViewGrouping(value["subGrouping"]) &&
     isOrdering(value["ordering"]) &&
     (value["orderDirection"] === "asc" || value["orderDirection"] === "desc") &&
     hasValidMatrixSettings(value) &&
@@ -54,9 +54,6 @@ function isLayout(value: unknown): boolean {
 }
 function isVisibility(value: unknown): boolean {
   return value === "private" || value === "workspace";
-}
-function isGrouping(value: unknown): boolean {
-  return value === "none" || value === "status" || value === "project" || value === "parent_task";
 }
 function isOrdering(value: unknown): boolean {
   return (

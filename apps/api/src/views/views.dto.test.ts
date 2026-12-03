@@ -159,3 +159,20 @@ test("two distinct matrix dimensions and their manual orders are validated on sa
     );
   }
 });
+
+test("list and board accept and preserve task fields on either grouping level", () => {
+  for (const layout of ["list", "board"]) {
+    for (const [grouping, subGrouping] of [
+      ["component", "label"],
+      ["label", "title"],
+      ["title", "project"],
+    ]) {
+      const result = new ParseUpdateSavedViewBodyPipe().transform({
+        layout,
+        settings: { ...settings, grouping, subGrouping },
+      });
+      assert.equal(result.settings?.grouping, grouping);
+      assert.equal(result.settings?.subGrouping, subGrouping);
+    }
+  }
+});

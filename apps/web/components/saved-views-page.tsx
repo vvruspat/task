@@ -1,7 +1,7 @@
 "use client";
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import type { SavedView, TaskSummary } from "@task/api-client";
+import { isValueGrouping, type SavedView, type TaskSummary } from "@task/api-client";
 import {
   Avatar,
   Badge,
@@ -48,7 +48,7 @@ import {
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { CSSProperties, DragEvent, ReactNode } from "react";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useId, useMemo, useState } from "react";
 import { localizeWorkspaceError } from "../lib/i18n/errors";
 import { useI18n } from "../lib/i18n/i18n";
 import type { MessageKey } from "../lib/i18n/messages";
@@ -64,6 +64,7 @@ import {
 import {
   activeViewFilters,
   changeSavedViewLayout,
+  changeViewGrouping,
   duplicateSavedViewDraft,
   type SavedViewDraft as ViewDraft,
 } from "../lib/saved-view-draft";
@@ -76,6 +77,7 @@ import {
 } from "../lib/subtask-matrix";
 import { filterTaskHierarchy, parentTaskSortTitle } from "../lib/task-hierarchy";
 import { isTaskSummary } from "../lib/task-summary";
+import { groupTasksByValue } from "../lib/task-value-groups";
 import {
   updateWorkspaceData,
   updateWorkspaceTask,
@@ -142,6 +144,9 @@ const groupingOptions: ReadonlyArray<{ value: ViewGrouping; label: MessageKey }>
   { value: "status", label: "common.status" },
   { value: "project", label: "common.project" },
   { value: "parent_task", label: "views.parentTask" },
+  { value: "title", label: "common.name" },
+  { value: "component", label: "task.component" },
+  { value: "label", label: "task.label" },
 ];
 const orderingOptions: ReadonlyArray<{
   value: ViewSettings["ordering"];
@@ -241,6 +246,28 @@ export function SavedViewsPage({ viewSlug }: Readonly<{ viewSlug?: string }>): R
     const subtasks = matchingHierarchy.filter((task) => task.parentTaskId != null);
     return buildSubtaskMatrix([...roots, ...subtasks], draft.settings);
   }, [data, draft, taskOverrides]);
+
+  const visibleTasks = useMemo(
+    () =>
+      data === null || draft === null || draft.layout === "matrix"
+        ? []
+        : collectTasks(data, draft, taskOverrides),
+    [data, draft, taskOverrides],
+  );
+  const groupChoices = useMemo((): MatrixChoices => {
+    if (matrix !== null) return matrix.choices;
+    const choices: MatrixChoices = { component: [], label: [], title: [] };
+    if (draft === null) return choices;
+    for (const field of new Set([draft.settings.grouping, draft.settings.subGrouping])) {
+      if (isValueGrouping(field))
+        choices[field] = groupTasksByValue(
+          visibleTasks,
+          field,
+          draft.settings.matrixGroupOrder?.[field],
+        ).filter((group) => group.title !== null);
+    }
+    return choices;
+  }, [matrix, draft, visibleTasks]);
 
   const previewTask = useMemo(() => {
     if (data === null || previewTaskId === null) return null;
@@ -497,7 +524,7 @@ export function SavedViewsPage({ viewSlug }: Readonly<{ viewSlug?: string }>): R
             </Text>
           )}
           <ViewToolbar
-            matrixChoices={matrix?.choices}
+            groupChoices={groupChoices}
             data={data}
             draft={draft}
             canManageView={canManageSelected}
@@ -515,7 +542,7 @@ export function SavedViewsPage({ viewSlug }: Readonly<{ viewSlug?: string }>): R
             <ViewContent
               data={data}
               draft={draft}
-              taskOverrides={taskOverrides}
+              tasks={visibleTasks}
               movingTaskId={movingTaskId}
               onMoveTask={moveBoardTask}
               onOpenTask={(task) => setPreviewTaskId(task.id)}
@@ -619,13 +646,13 @@ function ViewsEmpty({ onCreate }: Readonly<{ onCreate: () => void }>): ReactNode
 }
 
 function ViewToolbar({
-  matrixChoices,
+  groupChoices,
   data,
   draft,
   canManageView,
   setDraft,
 }: Readonly<{
-  matrixChoices: MatrixChoices | undefined;
+  groupChoices: MatrixChoices;
   data: WorkspaceBootstrap;
   draft: ViewDraft;
   canManageView: boolean;
@@ -684,7 +711,7 @@ function ViewToolbar({
             onAdd={addFilter}
           />
           <ViewSettingsPopover
-            matrixChoices={matrixChoices}
+            groupChoices={groupChoices}
             draft={draft}
             canManageView={canManageView}
             setDraft={setDraft}
@@ -908,12 +935,12 @@ function FilterEditor({
 }
 
 function ViewSettingsPopover({
-  matrixChoices,
+  groupChoices,
   draft,
   canManageView,
   setDraft,
 }: Readonly<{
-  matrixChoices: MatrixChoices | undefined;
+  groupChoices: MatrixChoices;
   draft: ViewDraft;
   canManageView: boolean;
   setDraft: (draft: ViewDraft) => void;
@@ -922,6 +949,13 @@ function ViewSettingsPopover({
   const settings = draft.settings;
   const update = (next: Partial<ViewSettings>): void =>
     setDraft({ ...draft, settings: { ...settings, ...next } });
+  const matrix = draft.layout === "matrix";
+  const first = matrix ? (settings.matrixRowGrouping ?? "title") : settings.grouping;
+  const second = matrix ? (settings.matrixSubGrouping ?? "none") : settings.subGrouping;
+  const firstOptions = matrix ? matrixRowOptions : groupingOptions;
+  const secondOptions = matrix
+    ? [{ value: "none", label: "views.group.none" } as const, ...matrixRowOptions]
+    : groupingOptions;
   return (
     <Popover.Root>
       <Popover.Trigger>
@@ -965,98 +999,72 @@ function ViewSettingsPopover({
             <Grid3X3 size={14} /> {t("views.matrix")}
           </Button>
         </div>
-        {draft.layout === "matrix" ? (
-          <>
-            <SettingSelect<MatrixRowGrouping>
-              label="views.groupBy"
-              value={settings.matrixRowGrouping ?? "title"}
-              options={matrixRowOptions}
-              onChange={(matrixRowGrouping) =>
-                update({
-                  matrixRowGrouping,
-                  ...(matrixRowGrouping === settings.matrixSubGrouping
-                    ? { matrixSubGrouping: settings.matrixRowGrouping ?? "title" }
-                    : {}),
-                })
-              }
-            />
-            <SettingSelect<MatrixRowGrouping | "none">
-              label="views.thenBy"
-              value={settings.matrixSubGrouping ?? "none"}
-              options={[
-                { value: "none", label: "views.group.none" },
-                ...matrixRowOptions.filter(
-                  (option) => option.value !== (settings.matrixRowGrouping ?? "title"),
-                ),
-              ]}
-              onChange={(matrixSubGrouping) => update({ matrixSubGrouping })}
-            />
-            {matrixChoices !== undefined &&
-              matrixRowOptions.map(({ value: field }) => {
-                const choices = matrixChoices[field];
-                if (choices.length < 2) return null;
-                return (
-                  <details key={field}>
-                    <summary>
-                      {t("views.groupOrder", { field: t(matrixFieldLabels[field]) })}
-                    </summary>
-                    <Flex direction="column" gap="1" my="2" maxHeight="200px" overflowY="auto">
-                      {choices.map((choice, index) => (
-                        <Flex key={choice.key} align="center" justify="between" gap="2">
-                          <Text size="2">{choice.title}</Text>
-                          <Flex gap="1">
-                            {([-1, 1] as const).map((offset) => (
-                              <IconButton
-                                key={offset}
-                                type="button"
-                                size="1"
-                                variant="ghost"
-                                disabled={index + offset < 0 || index + offset >= choices.length}
-                                aria-label={t(
-                                  offset < 0 ? "views.moveGroupUp" : "views.moveGroupDown",
-                                  { group: choice.title ?? "" },
-                                )}
-                                onClick={() =>
-                                  update({
-                                    matrixGroupOrder: {
-                                      ...settings.matrixGroupOrder,
-                                      [field]: moveMatrixGroup(
-                                        choices,
-                                        settings.matrixGroupOrder?.[field] ?? [],
-                                        index,
-                                        offset,
-                                      ),
-                                    },
-                                  })
-                                }
-                              >
-                                {offset < 0 ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                              </IconButton>
-                            ))}
-                          </Flex>
-                        </Flex>
+        <SettingSelect<ViewGrouping>
+          label="views.groupBy"
+          description="views.level1"
+          value={first}
+          options={firstOptions}
+          onChange={(field) => setDraft(changeViewGrouping(draft, 1, field))}
+        />
+        <SettingSelect<ViewGrouping>
+          label="views.groupBy"
+          description="views.level2"
+          value={second}
+          options={secondOptions.filter(
+            (option) =>
+              option.value === "none" || option.value !== first || option.value === second,
+          )}
+          onChange={(field) => setDraft(changeViewGrouping(draft, 2, field))}
+        />
+        {matrixRowOptions.map(({ value: field }) => {
+          const choices = groupChoices[field];
+          if (choices.length < 2) return null;
+          return (
+            <details key={field}>
+              <summary>
+                {t("views.groupOrder", {
+                  field: t(field === "title" && !matrix ? "common.name" : matrixFieldLabels[field]),
+                })}
+              </summary>
+              <Flex direction="column" gap="1" my="2" maxHeight="200px" overflowY="auto">
+                {choices.map((choice, index) => (
+                  <Flex key={choice.key} align="center" justify="between" gap="2">
+                    <Text size="2">{choice.title}</Text>
+                    <Flex gap="1">
+                      {([-1, 1] as const).map((offset) => (
+                        <IconButton
+                          key={offset}
+                          type="button"
+                          size="1"
+                          variant="ghost"
+                          disabled={index + offset < 0 || index + offset >= choices.length}
+                          aria-label={t(offset < 0 ? "views.moveGroupUp" : "views.moveGroupDown", {
+                            group: choice.title ?? "",
+                          })}
+                          onClick={() =>
+                            update({
+                              matrixGroupOrder: {
+                                ...settings.matrixGroupOrder,
+                                [field]: moveMatrixGroup(
+                                  choices,
+                                  settings.matrixGroupOrder?.[field] ?? [],
+                                  index,
+                                  offset,
+                                ),
+                              },
+                            })
+                          }
+                        >
+                          {offset < 0 ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                        </IconButton>
                       ))}
                     </Flex>
-                  </details>
-                );
-              })}
-          </>
-        ) : (
-          <>
-            <SettingSelect
-              label={draft.layout === "board" ? "views.columns" : "views.grouping"}
-              value={settings.grouping}
-              options={groupingOptions}
-              onChange={(value) => update({ grouping: value })}
-            />
-            <SettingSelect
-              label={draft.layout === "board" ? "views.rows" : "views.subgrouping"}
-              value={settings.subGrouping}
-              options={groupingOptions}
-              onChange={(value) => update({ subGrouping: value })}
-            />
-          </>
-        )}
+                  </Flex>
+                ))}
+              </Flex>
+            </details>
+          );
+        })}
         <SettingSelect
           label="views.sorting"
           value={settings.ordering}
@@ -1125,21 +1133,34 @@ function ViewSettingsPopover({
 
 function SettingSelect<TValue extends string>({
   label,
+  description,
   value,
   options,
   onChange,
 }: Readonly<{
   label: MessageKey;
+  description?: MessageKey;
   value: TValue;
   options: ReadonlyArray<{ value: TValue; label: MessageKey }>;
   onChange: (value: TValue) => void;
 }>): ReactNode {
   const { t } = useI18n();
+  const descriptionId = useId();
   return (
     <div className="setting-row">
-      <Text size="2">{t(label)}</Text>
+      <Flex direction="column">
+        <Text size="2">{t(label)}</Text>
+        {description && (
+          <Text id={descriptionId} size="1" color="gray">
+            {t(description)}
+          </Text>
+        )}
+      </Flex>
       <Select.Root value={value} onValueChange={onChange}>
-        <Select.Trigger aria-label={t(label)} />
+        <Select.Trigger
+          aria-label={t(label)}
+          aria-describedby={description ? descriptionId : undefined}
+        />
         <Select.Content className="view-nested-select-content">
           {options.map((option) => (
             <Select.Item key={option.value} value={option.value}>
@@ -1172,7 +1193,7 @@ function SettingSwitch({
 function ViewContent({
   data,
   draft,
-  taskOverrides,
+  tasks,
   movingTaskId,
   onMoveTask,
   onOpenTask,
@@ -1180,20 +1201,31 @@ function ViewContent({
 }: Readonly<{
   data: WorkspaceBootstrap;
   draft: ViewDraft;
-  taskOverrides: Record<string, TaskBoardOverride>;
+  tasks: TaskWithProject[];
   movingTaskId: string | null;
   onMoveTask: MoveBoardTask;
   onOpenTask: OpenTaskPreview;
   onUpdateTask: UpdateCardTask;
 }>): ReactNode {
   const { t } = useI18n();
-  const tasks = useMemo(
-    () => collectTasks(data, draft, taskOverrides),
-    [data, draft, taskOverrides],
-  );
   const groups = useMemo(
-    () => groupTasks(tasks, draft.settings.grouping, data, draft.settings.showEmptyGroups, t),
-    [tasks, draft.settings.grouping, draft.settings.showEmptyGroups, data, t],
+    () =>
+      groupTasks(
+        tasks,
+        draft.settings.grouping,
+        data,
+        draft.settings.showEmptyGroups,
+        t,
+        draft.settings.matrixGroupOrder,
+      ),
+    [
+      tasks,
+      draft.settings.grouping,
+      draft.settings.showEmptyGroups,
+      draft.settings.matrixGroupOrder,
+      data,
+      t,
+    ],
   );
   if (tasks.length === 0)
     return (
@@ -1421,8 +1453,15 @@ function BoardView({
     () =>
       draft.settings.subGrouping === "none"
         ? []
-        : groupTasks(tasks, draft.settings.subGrouping, data, false, t),
-    [data, draft.settings.subGrouping, tasks, t],
+        : groupTasks(
+            tasks,
+            draft.settings.subGrouping,
+            data,
+            false,
+            t,
+            draft.settings.matrixGroupOrder,
+          ),
+    [data, draft.settings.subGrouping, draft.settings.matrixGroupOrder, tasks, t],
   );
   const statusColorsByGroupId = useMemo(() => {
     if (draft.settings.grouping !== "status") return new Map<string, string>();
@@ -1568,11 +1607,7 @@ function BoardView({
               statusColor={statusColorsByGroupId.get(group.id)}
             />
           </div>
-          {renderSubgroups(group.tasks, "none", data, t).map((subgroup) => (
-            <div key={subgroup.id} className="saved-subgroup">
-              {subgroup.tasks.map(renderTask)}
-            </div>
-          ))}
+          <div className="saved-subgroup">{group.tasks.map(renderTask)}</div>
         </section>
       ))}
     </div>
@@ -1614,7 +1649,14 @@ function ListView({
             <strong>{group.title}</strong>
             <Badge color="gray">{group.tasks.length}</Badge>
           </div>
-          {renderSubgroups(group.tasks, draft.settings.subGrouping, data, t).map((subgroup) => (
+          {groupTasks(
+            group.tasks,
+            draft.settings.subGrouping,
+            data,
+            false,
+            t,
+            draft.settings.matrixGroupOrder,
+          ).map((subgroup) => (
             <div key={subgroup.id}>
               {draft.settings.subGrouping !== "none" && (
                 <div className="saved-list-subgroup">{subgroup.title}</div>
@@ -2519,8 +2561,17 @@ function groupTasks(
   data: WorkspaceBootstrap,
   showEmpty: boolean,
   t: ReturnType<typeof useI18n>["t"],
+  groupOrder: ViewSettings["matrixGroupOrder"],
 ): TaskGroup[] {
   if (grouping === "none") return [{ id: "all", title: t("views.allTasks"), tasks }];
+  if (isValueGrouping(grouping)) {
+    const emptyTitle = t(grouping === "component" ? "task.noComponent" : "views.ungrouped");
+    return groupTasksByValue(tasks, grouping, groupOrder?.[grouping]).map((group) => ({
+      id: grouping + ":" + group.key,
+      title: group.title ?? emptyTitle,
+      tasks: group.tasks,
+    }));
+  }
   const definitions = groupingDefinitions(grouping, tasks, data, t);
   const parentTaskIds = new Set(
     tasks.flatMap((task) =>
@@ -2542,14 +2593,6 @@ function groupTasks(
       return { ...definition, tasks: groupedTasks };
     })
     .filter((group) => showEmpty || group.tasks.length > 0);
-}
-function renderSubgroups(
-  tasks: TaskWithProject[],
-  grouping: ViewGrouping,
-  data: WorkspaceBootstrap,
-  t: ReturnType<typeof useI18n>["t"],
-): TaskGroup[] {
-  return groupTasks(tasks, grouping, data, false, t);
 }
 function groupingDefinitions(
   grouping: ViewGrouping,

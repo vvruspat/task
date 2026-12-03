@@ -2238,26 +2238,34 @@ export function hasValidMatrixSettings(settings: Record<string, unknown>): boole
   const secondary = readProperty(settings, "matrixSubGrouping");
   const order = readProperty(settings, "matrixGroupOrder");
   return (
-    (primary === undefined || isMatrixField(primary)) &&
-    (secondary === undefined || secondary === "none" || isMatrixField(secondary)) &&
+    (primary === undefined || isValueGrouping(primary)) &&
+    (secondary === undefined || secondary === "none" || isValueGrouping(secondary)) &&
     (primary ?? "title") !== (secondary ?? "none") &&
     (order === undefined ||
       (isJsonObject(order) &&
         Object.entries(order).every(
           ([key, values]) =>
-            isMatrixField(key) &&
+            isValueGrouping(key) &&
             Array.isArray(values) &&
             values.every((name: unknown) => typeof name === "string" && name.trim().length > 0),
         )))
   );
 }
 
-function isMatrixField(value: unknown): boolean {
+export function isValueGrouping(
+  value: unknown,
+): value is NonNullable<SavedView["settings"]["matrixRowGrouping"]> {
   return value === "title" || value === "component" || value === "label";
 }
 
-function isSavedViewGrouping(value: unknown): boolean {
-  return value === "none" || value === "status" || value === "project" || value === "parent_task";
+export function isSavedViewGrouping(value: unknown): value is SavedView["settings"]["grouping"] {
+  return (
+    value === "none" ||
+    value === "status" ||
+    value === "project" ||
+    value === "parent_task" ||
+    isValueGrouping(value)
+  );
 }
 function isSavedViewOrdering(value: unknown): boolean {
   return (
