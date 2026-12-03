@@ -85,6 +85,7 @@ export {
   type GoogleDrivePickerSession,
   type GoogleDriveRootFolder,
   type HealthResponse,
+  hasValidMatrixSettings,
   type InstallWorkspaceIntegrationRequestInput,
   type InstallWorkspaceIntegrationResponse,
   type IntegrationCatalogItem,

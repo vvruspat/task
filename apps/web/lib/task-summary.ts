@@ -15,6 +15,7 @@ export function isTaskSummary(value: unknown): value is TaskSummary {
     isRecord(readProperty(value, "metadata")) &&
     hasString(value, "createdAt") &&
     hasString(value, "updatedAt") &&
+    hasOptionalNullableString(value, "component") &&
     hasOptionalNullableString(value, "parentTaskId") &&
     hasOptionalNullableString(value, "description") &&
     hasOptionalNullableString(value, "statusId") &&

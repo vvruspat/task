@@ -589,3 +589,21 @@ function createReadStore(options: {
       options.bulkUpdateResult ?? { status: "invalid_task" },
   };
 }
+
+test("task components can be set on creation, changed and cleared independently", () => {
+  assert.equal(
+    new ParseCreateTaskBodyPipe().transform({ title: "Compose", component: " Audio " }).component,
+    "Audio",
+  );
+  assert.deepEqual(
+    new ParseAddTaskSubtasksBodyPipe().transform({
+      subtasks: [{ title: "Edit", component: " Vocals " }],
+    }),
+    { subtasks: [{ title: "Edit", component: "Vocals" }] },
+  );
+  const update = new ParseUpdateTaskBodyPipe();
+  assert.deepEqual(update.transform({ component: "Mix" }), { component: "Mix" });
+  assert.deepEqual(update.transform({ component: "  " }), { component: null });
+  assert.deepEqual(update.transform({ component: null }), { component: null });
+  assert.throws(() => update.transform({ component: 42 }), BadRequestException);
+});

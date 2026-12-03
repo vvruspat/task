@@ -1,4 +1,4 @@
-import { createTaskApiClient, TaskApiClientError } from "@task/api-client";
+import { createTaskApiClient, TaskApiClientError, type UpdateTaskInput } from "@task/api-client";
 import { NextResponse } from "next/server";
 import { readAuthenticatedUserId } from "../../../../../lib/auth";
 
@@ -7,12 +7,7 @@ type TaskMutationContext = {
   workspaceId: string;
 };
 
-type UpdateTaskDetailsBody = TaskMutationContext & {
-  operation: "details";
-  title?: string;
-  description?: string | null;
-  metadata?: Record<string, unknown>;
-};
+type UpdateTaskDetailsBody = TaskMutationContext & UpdateTaskInput & { operation: "details" };
 
 type UpdateTaskStatusBody = TaskMutationContext & {
   operation: "status";
@@ -95,6 +90,8 @@ function parseTaskMutationBody(value: unknown): TaskMutationBody | null {
 
   const title = readOptionalString(value, "title");
   const metadata = readOptionalObject(value, "metadata");
+  const component = readNullableString(value, "component");
+  if ("component" in value && component === undefined) return null;
   const hasDescription = "description" in value;
   // biome-ignore lint/complexity/useLiteralKeys: noPropertyAccessFromIndexSignature requires bracket access.
   const description = value["description"];
@@ -104,12 +101,14 @@ function parseTaskMutationBody(value: unknown): TaskMutationBody | null {
     (hasDescription && typeof description !== "string" && description !== null)
   )
     return null;
-  if (title === undefined && !hasDescription && metadata === undefined) return null;
+  if (title === undefined && !hasDescription && component === undefined && metadata === undefined)
+    return null;
 
   return {
     operation,
     projectId,
     workspaceId,
+    ...(component === undefined ? {} : { component }),
     ...(title === undefined ? {} : { title }),
     ...(hasDescription && (typeof description === "string" || description === null)
       ? { description }
@@ -149,6 +148,7 @@ export async function PATCH(
         await api.updateTask({
           ...taskContext,
           body: {
+            ...(payload.component === undefined ? {} : { component: payload.component }),
             ...(payload.title === undefined ? {} : { title: payload.title }),
             ...(payload.description === undefined ? {} : { description: payload.description }),
             ...(payload.metadata === undefined ? {} : { metadata: payload.metadata }),

@@ -38,6 +38,9 @@ export class TaskEntity implements TaskRecord {
   @Column({ nullable: true, type: "text" })
   description: string | null = null;
 
+  @Column({ nullable: true, type: "text" })
+  component: string | null = null;
+
   @Column({ name: "status_id", type: "uuid" })
   statusId: string | null = null;
 

@@ -46,6 +46,9 @@ export class CreateTaskDto implements CreateTaskInput {
   @ApiPropertyOptional({ nullable: true, type: String })
   readonly description?: string | null;
 
+  @ApiPropertyOptional({ nullable: true, type: String })
+  readonly component?: string | null;
+
   @ApiPropertyOptional({
     nullable: true,
     pattern: numericStringPattern.source,
@@ -72,6 +75,9 @@ export class AddTaskSubtaskDto implements AddTaskSubtaskInput {
 
   @ApiPropertyOptional({ nullable: true, type: String })
   readonly description?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, type: String })
+  readonly component?: string | null;
 
   @ApiPropertyOptional({
     nullable: true,
@@ -104,6 +110,9 @@ export class UpdateTaskDto implements UpdateTaskInput {
 
   @ApiPropertyOptional({ nullable: true, type: String })
   readonly description?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, type: String })
+  readonly component?: string | null;
 
   @ApiPropertyOptional({ additionalProperties: true, type: "object" })
   readonly metadata?: Record<string, unknown>;
@@ -342,6 +351,9 @@ export class TaskSummaryDto implements TaskSummary {
   @ApiPropertyOptional({ nullable: true, type: String })
   readonly description: string | null;
 
+  @ApiPropertyOptional({ nullable: true, type: String })
+  readonly component: string | null;
+
   @ApiPropertyOptional({ format: "uuid", nullable: true, type: String })
   readonly statusId: string | null;
 
@@ -384,6 +396,7 @@ export class TaskSummaryDto implements TaskSummary {
     this.projectId = task.projectId;
     this.number = task.number;
     this.parentTaskId = task.parentTaskId;
+    this.component = task.component ?? null;
     this.title = task.title;
     this.description = task.description;
     this.statusId = task.statusId;
@@ -449,6 +462,9 @@ function parseCreateTaskInput(value: unknown): CreateTaskInput {
     input.parentTaskId = parentTaskId;
   }
 
+  const component = readOptionalNullableString(value, "component");
+  if (component !== undefined) input.component = component;
+
   if (description !== undefined) {
     input.description = description;
   }
@@ -501,6 +517,9 @@ function parseAddTaskSubtaskInput(value: unknown): AddTaskSubtaskInput {
 
   const input: AddTaskSubtaskInput = { title };
 
+  const component = readOptionalNullableString(value, "component");
+  if (component !== undefined) input.component = component;
+
   if (description !== undefined) {
     input.description = description;
   }
@@ -533,6 +552,9 @@ function parseUpdateTaskInput(value: unknown): UpdateTaskInput {
   if (title !== undefined) {
     input.title = title;
   }
+
+  const component = readOptionalNullableString(value, "component");
+  if (component !== undefined) input.component = component;
 
   if (description !== undefined) {
     input.description = description;

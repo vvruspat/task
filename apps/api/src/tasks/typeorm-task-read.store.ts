@@ -400,6 +400,7 @@ export class TypeOrmTaskReadStore implements TaskReadStore {
           parentTaskId: input.parentTaskId ?? null,
           title: input.title,
           description: input.description ?? null,
+          component: input.component ?? null,
           statusId,
           assigneeUserId: input.assigneeUserId ?? null,
           createdByUserId: userId,
@@ -456,15 +457,14 @@ export class TypeOrmTaskReadStore implements TaskReadStore {
       return { status: "forbidden" };
     }
 
-    const parentTask = await this.getVisibleTask(dataSource, workspaceId, projectId, taskId);
-
-    if (parentTask === null) {
-      return { status: "task_not_found" };
-    }
-
     const savedTasks = await dataSource.transaction(
       async (manager): Promise<TaskEntity[] | null> => {
         const taskRepository = manager.getRepository(TaskEntity);
+        const parentTask = await taskRepository.findOne({
+          where: { id: taskId, workspaceId, projectId, archivedAt: IsNull() },
+          lock: { mode: "pessimistic_read" },
+        });
+        if (parentTask === null) return null;
         const numbers = await reserveProjectTaskNumbers(
           manager,
           workspaceId,
@@ -489,6 +489,7 @@ export class TypeOrmTaskReadStore implements TaskReadStore {
             parentTaskId: parentTask.id,
             title: subtask.title,
             description: subtask.description ?? null,
+            component: subtask.component ?? null,
             statusId: defaultStatusId,
             createdByUserId: userId,
             position: subtask.position ?? "0",
@@ -609,14 +610,14 @@ export class TypeOrmTaskReadStore implements TaskReadStore {
       return { status: "forbidden" };
     }
 
-    const task = await this.getVisibleTask(dataSource, workspaceId, projectId, taskId);
-
-    if (task === null) {
-      return { status: "task_not_found" };
-    }
-
     const updatedFields = getUpdatedTaskFields(input);
-    const savedTask = await dataSource.transaction(async (manager): Promise<TaskEntity> => {
+    const savedTask = await dataSource.transaction(async (manager): Promise<TaskEntity | null> => {
+      const repository = manager.getRepository(TaskEntity);
+      const task = await repository.findOne({
+        where: { id: taskId, workspaceId, projectId, archivedAt: IsNull() },
+        lock: { mode: "pessimistic_write" },
+      });
+      if (task === null) return null;
       if (input.title !== undefined) {
         task.title = input.title;
       }
@@ -625,11 +626,13 @@ export class TypeOrmTaskReadStore implements TaskReadStore {
         task.description = input.description;
       }
 
+      if (input.component !== undefined) task.component = input.component;
+
       if (input.metadata !== undefined) {
         task.metadata = input.metadata;
       }
 
-      const updatedTask = await manager.getRepository(TaskEntity).save(task);
+      const updatedTask = await repository.save(task);
       const status =
         updatedTask.statusId === null
           ? null
@@ -659,6 +662,7 @@ export class TypeOrmTaskReadStore implements TaskReadStore {
       return updatedTask;
     });
 
+    if (savedTask === null) return { status: "task_not_found" };
     return { status: "updated", task: toTaskSummary(savedTask) };
   }
 
@@ -1062,6 +1066,7 @@ async function promoteParentForAdvancedSubtask(
 
 function getUpdatedTaskFields(input: UpdateTaskInput): string[] {
   const fields: string[] = [];
+  if (input.component !== undefined) fields.push("component");
 
   if (input.title !== undefined) {
     fields.push("title");
@@ -1118,6 +1123,7 @@ function toTaskSummary(task: TaskEntity, commentCount?: number): TaskSummary {
     createdByUserId: task.createdByUserId,
     position: task.position,
     dueAt: task.dueAt,
+    component: task.component,
     sourceSkillId: task.sourceSkillId,
     sourceSkillVersionId: task.sourceSkillVersionId,
     metadata: task.metadata,

@@ -5,6 +5,13 @@ export type SavedViewDraft = Pick<
   "name" | "description" | "projectId" | "visibility" | "layout" | "settings"
 >;
 
+export function activeViewFilters(draft: SavedViewDraft): SavedView["settings"]["filters"] {
+  const filters = draft.settings.filters ?? [];
+  return draft.layout === "matrix"
+    ? filters.filter((filter) => filter.field !== "template")
+    : filters;
+}
+
 export function changeSavedViewLayout(
   draft: SavedViewDraft,
   layout: SavedView["layout"],
@@ -32,10 +39,6 @@ export function duplicateSavedViewDraft(
     ...draft,
     name,
     visibility,
-    settings: {
-      ...draft.settings,
-      displayProperties: [...draft.settings.displayProperties],
-      filters: draft.settings.filters.map((filter) => ({ ...filter })),
-    },
+    settings: structuredClone(draft.settings),
   };
 }
