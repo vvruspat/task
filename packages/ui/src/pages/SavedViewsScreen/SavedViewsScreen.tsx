@@ -10,7 +10,7 @@ import type {
   SavedViewDraft as ViewDraft,
 } from "../../views/index.js";
 import { ViewIdentityEditor, ViewsEmpty, ViewToolbar } from "./controls.js";
-import { CreateViewDialog, SaveViewAsDialog } from "./dialogs.js";
+import { ViewDialog } from "./dialogs.js";
 import { MatrixView, ViewContent } from "./display.js";
 import { IssueLinkContext } from "./issue-link.js";
 import type { MoveBoardTask, TaskWithProject, UpdateCardTask } from "./types.js";
@@ -149,14 +149,14 @@ export function SavedViewsScreen({
             )}
           </section>
         )}
-        <CreateViewDialog
+        <ViewDialog
           open={createOpen}
           setOpen={setCreateOpen}
           saving={saving}
           onCreate={createView}
         />
         {saveAsOpen && draft !== null && (
-          <SaveViewAsDialog
+          <ViewDialog
             key={selected?.id}
             open={saveAsOpen}
             setOpen={setSaveAsOpen}

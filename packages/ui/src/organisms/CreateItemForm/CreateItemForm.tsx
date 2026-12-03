@@ -152,66 +152,60 @@ export function CreateItemForm({
         )}
         {kind === "task" && (
           <div className="create-property-row">
-            <Select.Root value={resolvedStatusValue} onValueChange={setStatusValue}>
-              <Select.Trigger className="create-property-trigger" variant="soft">
+            <CreatePropertySelect
+              label={t("common.status")}
+              value={resolvedStatusValue}
+              onChange={setStatusValue}
+              options={(statusOptions.length
+                ? statusOptions
+                : [{ id: defaultStatusValue, color: null, name: t("common.backlog") }]
+              ).map((status) => ({
+                value: status.id,
+                label: status.name,
+                icon: <TaskStatusIndicator color={status.color} size="sm" />,
+              }))}
+              trigger={
                 <span className="create-select-option">
                   <TaskStatusIndicator color={selectedStatus?.color} size="sm" />
                   <span>{selectedStatus?.name ?? t("common.backlog")}</span>
                 </span>
-              </Select.Trigger>
-              <Select.Content className="create-dialog-select-content">
-                {statusOptions.length === 0 ? (
-                  <Select.Item value={defaultStatusValue}>
-                    <span className="create-select-option">
-                      <TaskStatusIndicator size="sm" /> <span>{t("common.backlog")}</span>
-                    </span>
-                  </Select.Item>
-                ) : (
-                  statusOptions.map((status) => (
-                    <Select.Item key={status.id} value={status.id}>
-                      <span className="create-select-option">
-                        <TaskStatusIndicator color={status.color} size="sm" />
-                        <span>{status.name}</span>
-                      </span>
-                    </Select.Item>
-                  ))
-                )}
-              </Select.Content>
-            </Select.Root>
-            <Select.Root value={projectValue} onValueChange={changeProject}>
-              <Select.Trigger className="create-project-trigger" variant="soft" />
-              <Select.Content className="create-dialog-select-content">
-                <Select.Item value={noProjectValue}>
-                  <span className="create-select-option">
-                    <Layers3 size={14} /> <span>{t("create.noProject")}</span>
-                  </span>
-                </Select.Item>
-                {projects.map((project) => (
-                  <Select.Item key={project.id} value={project.id}>
-                    <span className="create-select-option">
-                      <FolderKanban size={14} /> <span>{project.title}</span>
-                    </span>
-                  </Select.Item>
-                ))}
-              </Select.Content>
-            </Select.Root>
-            <Select.Root value={assigneeValue} onValueChange={setAssigneeValue}>
-              <Select.Trigger className="create-property-trigger" variant="soft" />
-              <Select.Content className="create-dialog-select-content">
-                <Select.Item value={unassignedValue}>
-                  <span className="create-select-option">
-                    <UserRound size={14} /> <span>{t("common.notAssigned")}</span>
-                  </span>
-                </Select.Item>
-                {members.map((member) => (
-                  <Select.Item key={member.userId} value={member.userId}>
-                    <span className="create-select-option">
-                      <UserRound size={14} /> <span>{member.displayName}</span>
-                    </span>
-                  </Select.Item>
-                ))}
-              </Select.Content>
-            </Select.Root>
+              }
+            />
+            <CreatePropertySelect
+              label={t("common.project")}
+              value={projectValue}
+              onChange={changeProject}
+              className="create-project-trigger"
+              options={[
+                {
+                  value: noProjectValue,
+                  label: t("create.noProject"),
+                  icon: <Layers3 size={14} />,
+                },
+                ...projects.map((project) => ({
+                  value: project.id,
+                  label: project.title,
+                  icon: <FolderKanban size={14} />,
+                })),
+              ]}
+            />
+            <CreatePropertySelect
+              label={t("task.assignee")}
+              value={assigneeValue}
+              onChange={setAssigneeValue}
+              options={[
+                {
+                  value: unassignedValue,
+                  label: t("common.notAssigned"),
+                  icon: <UserRound size={14} />,
+                },
+                ...members.map((member) => ({
+                  value: member.userId,
+                  label: member.displayName,
+                  icon: <UserRound size={14} />,
+                })),
+              ]}
+            />
             <LabelPicker compact selected={labels} options={workspaceLabels} onChange={setLabels} />
           </div>
         )}
@@ -256,4 +250,38 @@ function createDialogCopy(kind: CreateKind): {
     contextLabel: "create.newIssue",
     titlePlaceholder: "create.newIssue",
   };
+}
+
+function CreatePropertySelect({
+  label,
+  value,
+  onChange,
+  options,
+  className = "create-property-trigger",
+  trigger,
+}: Readonly<{
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: readonly { value: string; label: string; icon: ReactNode }[];
+  className?: string;
+  trigger?: ReactNode;
+}>): ReactNode {
+  return (
+    <Select.Root value={value} onValueChange={onChange}>
+      <Select.Trigger aria-label={label} className={className} variant="soft">
+        {trigger}
+      </Select.Trigger>
+      <Select.Content className="create-dialog-select-content">
+        {options.map((option) => (
+          <Select.Item key={option.value} value={option.value}>
+            <span className="create-select-option">
+              {option.icon}
+              <span>{option.label}</span>
+            </span>
+          </Select.Item>
+        ))}
+      </Select.Content>
+    </Select.Root>
+  );
 }

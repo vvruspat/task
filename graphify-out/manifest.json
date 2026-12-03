@@ -4395,8 +4395,8 @@
     "semantic_hash": ""
   },
   "packages/ui/src/organisms/CreateItemForm/CreateItemForm.tsx": {
-    "mtime": 1796339847.725338,
-    "ast_hash": "d2bbcbd96a0192aab4377b14b5475e41",
+    "mtime": 1796340211.9722774,
+    "ast_hash": "53d8029ab31d304cb9ada205511d6ac5",
     "semantic_hash": ""
   },
   "packages/ui/src/organisms/CreateTemplateDialog/CreateTemplateDialog.stories.tsx": {
@@ -4695,8 +4695,8 @@
     "semantic_hash": ""
   },
   "packages/ui/src/pages/SavedViewsScreen/SavedViewsScreen.tsx": {
-    "mtime": 1796339847.743083,
-    "ast_hash": "e259d66cd3725835a4827f1c45d67bd3",
+    "mtime": 1796340211.887364,
+    "ast_hash": "74452eea6b8bdd4ab7e1b4d2fc2c762f",
     "semantic_hash": ""
   },
   "packages/ui/src/pages/SavedViewsScreen/config.ts": {
@@ -4710,8 +4710,8 @@
     "semantic_hash": ""
   },
   "packages/ui/src/pages/SavedViewsScreen/dialogs.tsx": {
-    "mtime": 1796339847.7459395,
-    "ast_hash": "d97fc4abe507fef54e510ebc829093da",
+    "mtime": 1796340211.9721124,
+    "ast_hash": "70d37f84076f6ce42c61fe4cbbec7d2a",
     "semantic_hash": ""
   },
   "packages/ui/src/pages/SavedViewsScreen/display.tsx": {
@@ -4905,8 +4905,8 @@
     "semantic_hash": ""
   },
   "packages/ui/tests/storybook.spec.ts": {
-    "mtime": 1796339877.9132707,
-    "ast_hash": "7a20b79fe53ffd68e116b56b5e665fe2",
+    "mtime": 1796340211.9721274,
+    "ast_hash": "e7ff1caf31fc2a66adea1d12e0f3c86c",
     "semantic_hash": ""
   },
   "packages/ui/tsconfig.stories.json": {

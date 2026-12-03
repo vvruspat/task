@@ -108,3 +108,27 @@ test("Russian toolbar labels follow the active locale", async ({ page }) => {
   await expect(page.getByRole("toolbar", { name: "Форматирование Markdown" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Жирный" })).toBeVisible();
 });
+
+test("creating a view offers a layout and blocks an empty name", async ({ page }) => {
+  await openStory(page, "pages-savedviewsscreen--empty");
+  await page.getByRole("button", { name: "Create view" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("combobox", { name: "Display type" })).toBeVisible();
+  const name = dialog.getByRole("textbox", { name: "View name" });
+  await name.fill(" ");
+  await expect(dialog.getByRole("button", { name: "Create", exact: true })).toBeDisabled();
+  await name.fill("Triage");
+  await dialog.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(dialog).toBeHidden();
+});
+
+test("saving a copy keeps the source layout and suggests an independent name", async ({ page }) => {
+  await openStory(page, "pages-savedviewsscreen--default");
+  await page.getByRole("button", { name: "View actions" }).click();
+  await page.getByRole("menuitem", { name: /Save as/ }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("textbox", { name: "View name" })).toHaveValue("Review queue copy");
+  await expect(dialog.getByRole("combobox", { name: "Display type" })).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+});
