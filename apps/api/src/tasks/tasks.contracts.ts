@@ -53,6 +53,7 @@ export type AddTaskSubtasksInput = {
 };
 
 export type UpdateTaskInput = {
+  labels?: string[];
   component?: string | null;
   title?: string;
   description?: string | null;

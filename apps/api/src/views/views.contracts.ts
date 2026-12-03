@@ -4,7 +4,14 @@ export type SavedViewLayout = (typeof savedViewLayouts)[number];
 export const savedViewVisibilities = ["private", "workspace"] as const;
 export type SavedViewVisibility = (typeof savedViewVisibilities)[number];
 
-export const savedViewGroupings = ["none", "status", "project", "parent_task"] as const;
+export const matrixRowGroupings = ["title", "component", "label"] as const;
+export const savedViewGroupings = [
+  "none",
+  "status",
+  "project",
+  "parent_task",
+  ...matrixRowGroupings,
+] as const;
 export type SavedViewGrouping = (typeof savedViewGroupings)[number];
 
 export const savedViewOrderings = [
@@ -57,7 +64,6 @@ export type SavedViewFilter = {
   value: string | null;
 };
 
-export const matrixRowGroupings = ["title", "component", "label"] as const;
 export type MatrixRowGrouping = (typeof matrixRowGroupings)[number];
 
 export type SavedViewSettings = {

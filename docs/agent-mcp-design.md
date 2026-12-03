@@ -20,6 +20,12 @@ The agent must not:
 - silently perform destructive or ambiguous actions;
 - trust Telegram username as identity.
 
+## MCP in the Web and Telegram agent
+
+Each OpenRouter run opens a scoped MCP session inside the API using the SDK's in-memory transport. The runtime discovers tools with `tools/list` and executes them with `tools/call`. External MCP clients connect to the standalone server over stdio. Both entry points use the same task mutation handlers and task field schemas.
+
+The embedded server takes its workspace and user from the authenticated run. It also registers workflows that need conversation context, such as resolving an assignee by name, applying a task template, or reading an enabled Telegram chat's history. Workspace integrations are discovered for the current actor. Tool results retain their call IDs for progress and audit.
+
 ## Example flow: create a song from a skill
 
 Input:

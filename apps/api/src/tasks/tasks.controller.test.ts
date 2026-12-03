@@ -607,3 +607,17 @@ test("task components can be set on creation, changed and cleared independently"
   assert.deepEqual(update.transform({ component: null }), { component: null });
   assert.throws(() => update.transform({ component: 42 }), BadRequestException);
 });
+
+test("task label patches preserve omission, support clearing, and reject malformed lists", () => {
+  const update = new ParseUpdateTaskBodyPipe();
+  assert.deepEqual(update.transform({ labels: [" Recording ", "Recording"] }), {
+    labels: ["Recording"],
+  });
+  assert.deepEqual(update.transform({ labels: [] }), { labels: [] });
+  assert.deepEqual(update.transform({ metadata: { custom: true } }), {
+    metadata: { custom: true },
+  });
+  for (const labels of [null, 1, [1], ["  "], "Vocals"]) {
+    assert.throws(() => update.transform({ labels }), BadRequestException);
+  }
+});

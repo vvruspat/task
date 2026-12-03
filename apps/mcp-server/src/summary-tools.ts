@@ -147,6 +147,7 @@ export type ProjectSummaryToolResponse = {
 };
 
 export type TaskSummaryTask = {
+  component?: string | null;
   id: string;
   workspaceId: string;
   projectId: string;
@@ -518,6 +519,7 @@ function buildTaskSummary(
       parentTaskId: task.parentTaskId ?? null,
       title: task.title,
       description: task.description ?? null,
+      ...(task.component === undefined ? {} : { component: task.component }),
       statusId: task.statusId ?? null,
       assigneeUserId: task.assigneeUserId ?? null,
       dueAt: task.dueAt ?? null,

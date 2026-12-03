@@ -2450,6 +2450,8 @@ export interface components {
       subtasks: components["schemas"]["AddTaskSubtaskDto"][];
     };
     UpdateTaskDto: {
+      /** @description Replace only the labels in task metadata. Takes precedence over metadata.labels. Send [] to clear. */
+      labels?: string[];
       /** @example Record bass */
       title?: string;
       description?: string | null;
@@ -3104,9 +3106,9 @@ export interface components {
       matrixSubGrouping?: "none" | "title" | "component" | "label";
       matrixGroupOrder?: components["schemas"]["MatrixGroupOrderDto"];
       /** @enum {string} */
-      grouping: "none" | "status" | "project" | "parent_task";
+      grouping: "none" | "status" | "project" | "parent_task" | "title" | "component" | "label";
       /** @enum {string} */
-      subGrouping: "none" | "status" | "project" | "parent_task";
+      subGrouping: "none" | "status" | "project" | "parent_task" | "title" | "component" | "label";
       /** @enum {string} */
       ordering:
         | "manual"

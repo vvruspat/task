@@ -1,5 +1,5 @@
 import type { SavedView, TaskSummary } from "@task/api-client";
-import { readTaskLabels } from "./task-labels.ts";
+import { groupingValues, type NamedGroup, orderValueGroups } from "./task-value-groups.ts";
 
 type MatrixTask = Pick<TaskSummary, "id" | "parentTaskId" | "title" | "component"> &
   Partial<Pick<TaskSummary, "metadata">>;
@@ -9,7 +9,6 @@ type MatrixSettings = Pick<
 >;
 export type MatrixRowGrouping = NonNullable<MatrixSettings["matrixRowGrouping"]>;
 
-type NamedGroup = { key: string; title: string | null };
 type MatrixRow<TTask> = NamedGroup & { cells: TTask[][] };
 type Group<TTask> = NamedGroup & { rows: MatrixRow<TTask>[] };
 export type MatrixChoices = Record<MatrixRowGrouping, NamedGroup[]>;
@@ -18,19 +17,6 @@ export type SubtaskMatrix<TTask> = {
   groups: Group<TTask>[];
   choices: MatrixChoices;
 };
-
-function groupingValues(task: MatrixTask, field: MatrixRowGrouping): NamedGroup[] {
-  const values =
-    field === "label" ? readTaskLabels(task) : [field === "title" ? task.title : task.component];
-  const unique = new Map<string, NamedGroup>();
-  for (const value of values) {
-    const title = value?.normalize("NFKC").trim().replace(/\s+/g, " ");
-    if (!title) continue;
-    const key = title.toLocaleLowerCase("ru");
-    if (!unique.has(key)) unique.set(key, { key, title });
-  }
-  return unique.size ? [...unique.values()] : [{ key: "", title: null }];
-}
 
 export function buildSubtaskMatrix<TTask extends MatrixTask>(
   tasks: readonly TTask[],
@@ -75,12 +61,10 @@ export function buildSubtaskMatrix<TTask extends MatrixTask>(
   const choices: MatrixChoices = { title: [], component: [], label: [] };
   const ranks = (field: MatrixRowGrouping): Map<string, number> => {
     const observed = names[field];
-    const keys = new Set([...(settings.matrixGroupOrder?.[field] ?? []), ...observed.keys()]);
     const rank = new Map<string, number>();
-    for (const key of keys) {
-      const entry = observed.get(key);
-      if (entry === undefined || entry.title === null) continue;
-      rank.set(key, rank.size);
+    for (const entry of orderValueGroups(observed.values(), settings.matrixGroupOrder?.[field])) {
+      if (entry.title === null) continue;
+      rank.set(entry.key, rank.size);
       choices[field].push(entry);
     }
     return rank;

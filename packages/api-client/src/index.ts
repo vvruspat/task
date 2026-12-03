@@ -91,6 +91,8 @@ export {
   type IntegrationCatalogItem,
   type InvitationPreview,
   type InvitationTokenInput,
+  isSavedViewGrouping,
+  isValueGrouping,
   type LinkedTelegramIdentity,
   type LinkTelegramMiniAppIdentityRequestInput,
   type ListAgentChatsRequestInput,

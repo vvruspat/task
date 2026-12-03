@@ -1,11 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import type {
-  IntegrationAgentToolDefinition,
-  IntegrationAgentToolInputSchema,
-} from "@task/integration-sdk";
 import type { ApiOpenRouterConfig } from "../config.js";
 import type { AgentRunStatus } from "../persistence/types/core-persistence.types.js";
 import type { CreateTelegramAgentRunInput, WebAgentChatMessage } from "./agent.contracts.js";
+import { type AgentMcpSession, openAgentMcpSession } from "./agent-mcp-session.js";
 import {
   type AgentToolOperationCall,
   type AgentToolOperationDispatcher,
@@ -17,366 +14,6 @@ export const agentRuntimeNotConnectedResponse =
   "Request recorded. Agent execution is not connected yet.";
 export const agentRuntimeToken = Symbol("AgentRuntime");
 export const openRouterChatCompletionsEndpoint = "https://openrouter.ai/api/v1/chat/completions";
-
-type OpenRouterAgentToolDefinition = {
-  function: {
-    description: string;
-    name: string;
-    parameters: IntegrationAgentToolInputSchema;
-  };
-  type: "function";
-};
-
-const openRouterAgentTools = [
-  {
-    type: "function",
-    function: {
-      name: "project_list",
-      description:
-        "List the real active projects visible to the current user in the current workspace. Use this instead of guessing project names or ids.",
-      parameters: {
-        type: "object",
-        additionalProperties: false,
-        properties: {},
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "project_get",
-      description:
-        "Get one real project visible to the current user by its id. Use project_list first when the user supplied only a project name.",
-      parameters: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          projectId: { type: "string", format: "uuid" },
-        },
-        required: ["projectId"],
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "member_list",
-      description:
-        "List every member of the current workspace with the internal userId plus human-readable display name, email, and Telegram username. Use this whenever the user asks about workspace members or refers to a person by name, email, or Telegram username and another tool needs that person's internal userId. Match the person using the human-readable fields, use userId only in later tool calls, and never show internal ids to the user.",
-      parameters: {
-        type: "object",
-        additionalProperties: false,
-        properties: {},
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "task_list",
-      description:
-        "List active tasks in a real project visible to the current user, optionally filtered by an internal assigneeUserId. For a named person, call member_list first, select the matching member by display name, email, or Telegram username, then pass that member's exact userId as assigneeUserId so the backend returns only their tasks. Never show internal ids to the user. Omit projectId only when the server supplied a selected project.",
-      parameters: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          assigneeUserId: {
-            type: "string",
-            format: "uuid",
-            description:
-              "Exact internal userId selected from member_list. Required when the user asks for tasks assigned to a named person.",
-          },
-          projectId: { type: "string", format: "uuid" },
-        },
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "status_list",
-      description:
-        "List the exact statuses configured for a real project, including the id used by tasks and its human-readable name. Use this to map task statusId values before reporting task statuses.",
-      parameters: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          projectId: { type: "string", format: "uuid" },
-        },
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "telegram_history_read",
-      description:
-        "Read recent text messages saved from the current Telegram chat and topic. This tool is the only source of Telegram chat history. You MUST call it before answering whenever the request cannot be answered from the current message alone and depends on earlier messages, including requests to summarize a discussion, extract decisions or action items, continue something discussed earlier, or resolve references to prior conversation. Apply this rule semantically in every language; do not rely on particular keywords. Never claim that chat history is empty or unavailable unless this tool returned that result. If access is disabled, clearly tell the user to enable 'Доступ к истории переписки' in this chat's tAsk settings; only messages received after enabling can be read.",
-      parameters: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          limit: {
-            type: "integer",
-            minimum: 1,
-            maximum: 50,
-            description: "Maximum number of recent messages to return. Defaults to 30.",
-          },
-        },
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "task_skill_create",
-      description:
-        "Create a reusable task template in the current workspace. Each subtask describes a step that will be created whenever the template is applied to a root task.",
-      parameters: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          name: { type: "string", minLength: 1 },
-          description: { type: ["string", "null"] },
-          aliases: {
-            type: "array",
-            maxItems: 50,
-            items: { type: "string", minLength: 1 },
-          },
-          subtasks: {
-            type: "array",
-            minItems: 1,
-            maxItems: 50,
-            items: {
-              type: "object",
-              additionalProperties: false,
-              properties: {
-                title: { type: "string", minLength: 1 },
-                description: { type: ["string", "null"] },
-                labels: {
-                  type: "array",
-                  maxItems: 50,
-                  items: { type: "string", minLength: 1 },
-                },
-              },
-              required: ["title"],
-            },
-          },
-        },
-        required: ["name", "subtasks"],
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "project_create",
-      description:
-        "Create a real project in the current workspace. When the user asks for a project with a named list of peer tasks (for example 8 songs), include every item in tasks so each becomes an independent root task. Never create a container task named after the project.",
-      parameters: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          title: { type: "string", minLength: 1 },
-          description: { type: ["string", "null"] },
-          taskTypeHint: {
-            type: "string",
-            minLength: 1,
-            description:
-              "The shared type of every listed task, for example 'песня'. Used to resolve a task template independently for each task.",
-          },
-          taskSkillId: { type: "string", format: "uuid" },
-          tasks: {
-            type: "array",
-            minItems: 0,
-            maxItems: 100,
-            description:
-              "Every independent root task requested inside the new project. Use an empty array only when the user requested no tasks.",
-            items: {
-              type: "object",
-              additionalProperties: false,
-              properties: {
-                title: { type: "string", minLength: 1 },
-                description: { type: ["string", "null"] },
-              },
-              required: ["title"],
-            },
-          },
-        },
-        required: ["title", "tasks"],
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "task_create",
-      description:
-        "Create a real task in a project. The backend automatically checks matching task templates: it creates a plain task without subtasks when none match, applies the only match, and returns candidates without creating anything when several match. If the user is choosing from candidates previously offered by the agent, pass the chosen taskSkillId.",
-      parameters: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          projectId: { type: "string", format: "uuid" },
-          title: { type: "string", minLength: 1 },
-          description: { type: ["string", "null"] },
-          taskSkillId: { type: "string", format: "uuid" },
-        },
-        required: ["projectId", "title"],
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "task_add_subtasks",
-      description:
-        "Create component steps under one existing parent task. Use only when the user explicitly describes subtasks or steps of that one task. Never use this for peer items in a project, such as a list of songs, issues, or deliverables.",
-      parameters: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          projectId: { type: "string", format: "uuid" },
-          taskId: { type: "string", format: "uuid" },
-          subtasks: {
-            type: "array",
-            minItems: 1,
-            items: {
-              type: "object",
-              additionalProperties: false,
-              properties: {
-                title: { type: "string", minLength: 1 },
-                description: { type: ["string", "null"] },
-              },
-              required: ["title"],
-            },
-          },
-        },
-        required: ["projectId", "taskId", "subtasks"],
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "task_lookup",
-      description:
-        "Resolve a task reference to the real projectId and taskId required by mutation tools. The reference may be a task URL, UUID, issue identifier such as ZNA-26, or task title. If candidates are returned, use their context to choose one and call task_lookup again with its taskId. If no task is found, ask the user for a more precise reference.",
-      parameters: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          reference: { type: "string", minLength: 1 },
-        },
-        required: ["reference"],
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "task_update",
-      description:
-        "Update the title and/or Markdown description of an existing task. Pass only fields the user explicitly asked to change.",
-      parameters: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          projectId: { type: "string", format: "uuid" },
-          taskId: { type: "string", format: "uuid" },
-          title: { type: "string", minLength: 1 },
-          description: { type: ["string", "null"] },
-        },
-        required: ["projectId", "taskId"],
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "task_set_status",
-      description:
-        "Set a task status by its human-readable project status name. Pass null to remove the status. The backend resolves the name only among statuses of the selected project.",
-      parameters: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          projectId: { type: "string", format: "uuid" },
-          taskId: { type: "string", format: "uuid" },
-          statusName: { type: ["string", "null"] },
-        },
-        required: ["projectId", "taskId", "statusName"],
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "task_set_assignee",
-      description:
-        "Assign a task to a workspace member by human-readable name, email, or Telegram username. Pass null to unassign. The backend resolves the member inside the current workspace and refuses ambiguous matches.",
-      parameters: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          projectId: { type: "string", format: "uuid" },
-          taskId: { type: "string", format: "uuid" },
-          assignee: { type: ["string", "null"] },
-        },
-        required: ["projectId", "taskId", "assignee"],
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "task_set_due_date",
-      description:
-        "Set a task due date as an ISO 8601 timestamp. Pass null to remove the due date.",
-      parameters: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          projectId: { type: "string", format: "uuid" },
-          taskId: { type: "string", format: "uuid" },
-          dueAt: { type: ["string", "null"], format: "date-time" },
-        },
-        required: ["projectId", "taskId", "dueAt"],
-      },
-    },
-  },
-  {
-    type: "function",
-    function: {
-      name: "task_add_link_attachment",
-      description:
-        "Attach an HTTP or HTTPS link to an existing task. This tool attaches links; binary files must already be uploaded through the product UI or another upload-capable integration.",
-      parameters: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          projectId: { type: "string", format: "uuid" },
-          taskId: { type: "string", format: "uuid" },
-          url: { type: "string", format: "uri" },
-          title: { type: ["string", "null"] },
-        },
-        required: ["projectId", "taskId", "url"],
-      },
-    },
-  },
-] as const satisfies readonly OpenRouterAgentToolDefinition[];
-
-const coreMutationToolNames = new Set([
-  "project_create",
-  "task_add_link_attachment",
-  "task_add_subtasks",
-  "task_create",
-  "task_set_assignee",
-  "task_set_due_date",
-  "task_set_status",
-  "task_skill_create",
-  "task_update",
-]);
 
 const agentSystemPrompt = [
   "You are tAsk's backend task agent.",
@@ -402,7 +39,7 @@ const agentSystemPrompt = [
   "When task_create finds no matching template, accept the plain task it creates. Do not invent subtasks, create a new template, or call task_add_subtasks unless the user explicitly supplied those component steps.",
   "Continue calling tools until every requested project, task, and subtask has been created.",
   "After task_create returns an id, use that id with task_add_subtasks when subtasks were requested.",
-  "For changes to an existing task, use task_update, task_set_status, task_set_assignee, task_set_due_date, or task_add_link_attachment as appropriate. Never claim that a task property changed unless the corresponding tool succeeded.",
+  "For changes to an existing task, use task_update, task_move, task_set_status, task_set_assignee, task_set_due_date, or task_add_link_attachment as appropriate. Never claim that a task property changed unless the corresponding tool succeeded.",
   "When an existing task is referenced by a URL, UUID, issue identifier such as ZNA-26, or title, call task_lookup first with that reference, then use the returned projectId and taskId in the requested mutation tool. If task_lookup returns task_candidates, choose only when the candidates and user context make the intended task clear, call task_lookup again with the chosen taskId, and otherwise ask the user to clarify. Never invent UUIDs.",
   "Before answering which tasks belong to a named person, call member_list. Inspect every member's displayName, email, and telegramUsername, choose the best human-readable match, then pass that member's exact userId to task_list as assigneeUserId so the backend returns only their tasks. Never show that id, a shortened form of it, or ask the user to identify an id. Resolve assignees for mutations by passing the user's human-readable name, email, or Telegram username to task_set_assignee; never invent a user id.",
   "Resolve statuses by passing the user's human-readable status name to task_set_status; never invent a status id.",
@@ -597,14 +234,13 @@ export class OpenRouterAgentRuntime implements AgentRuntime {
     request: TelegramAgentRuntimeRequest,
     model: string,
   ): Promise<AgentRuntimeResult> {
+    let session: AgentMcpSession | undefined;
     try {
-      const integrationToolDefinitions =
-        (await this.toolDispatcher.listToolDefinitions?.(request.context)) ?? [];
-      const mergedAgentTools = mergeAgentToolDefinitions(integrationToolDefinitions);
-      const mutationToolNames = new Set([
-        ...coreMutationToolNames,
-        ...integrationToolDefinitions.filter((tool) => !tool.readOnly).map((tool) => tool.name),
-      ]);
+      session = await openAgentMcpSession(this.toolDispatcher, {
+        ...request.context,
+        inputText: request.input.inputText,
+      });
+      const { tools: mergedAgentTools, mutationToolNames } = session;
       const messages: OpenRouterConversationMessage[] = [
         { role: "system", content: formatAgentSystemPrompt(request.context.projectId) },
         ...(request.conversation ?? [{ role: "user" as const, content: request.input.inputText }]),
@@ -730,10 +366,7 @@ export class OpenRouterAgentRuntime implements AgentRuntime {
 
         const dispatchedToolCalls = await this.dispatchToolCalls(
           parsedToolCalls.toolCalls,
-          {
-            ...request.context,
-            inputText: request.input.inputText,
-          },
+          session,
           request.onProgress,
         );
         allToolCalls.push(...dispatchedToolCalls);
@@ -807,12 +440,14 @@ export class OpenRouterAgentRuntime implements AgentRuntime {
       );
     } catch (error: unknown) {
       return buildFailedRuntimeResult(model, readRuntimeErrorMessage(error));
+    } finally {
+      await session?.close();
     }
   }
 
   private async dispatchToolCalls(
     toolCalls: AgentToolOperationCall[],
-    context: TelegramAgentRuntimeContext,
+    session: AgentMcpSession,
     onProgress?: AgentRuntimeProgressReporter,
   ): Promise<AgentRuntimeToolCall[]> {
     const dispatchedToolCalls: AgentRuntimeToolCall[] = [];
@@ -820,7 +455,7 @@ export class OpenRouterAgentRuntime implements AgentRuntime {
     for (const toolCall of toolCalls) {
       const label = describeToolCall(toolCall);
       onProgress?.({ id: toolCall.callId, label, state: "running" });
-      const result = await this.dispatchToolCall(toolCall, context);
+      const result = await this.dispatchToolCall(toolCall, session);
       dispatchedToolCalls.push(result);
       onProgress?.({
         id: toolCall.callId,
@@ -834,10 +469,10 @@ export class OpenRouterAgentRuntime implements AgentRuntime {
 
   private async dispatchToolCall(
     toolCall: AgentToolOperationCall,
-    context: TelegramAgentRuntimeContext,
+    session: AgentMcpSession,
   ): Promise<AgentRuntimeToolCall> {
     try {
-      return await this.toolDispatcher.dispatchToolCall(toolCall, context);
+      return await session.call(toolCall);
     } catch (error: unknown) {
       return {
         toolName: toolCall.toolName,
@@ -873,6 +508,7 @@ function describeToolCall(call: AgentToolOperationCall): string {
     return "Добавляю подзадачи";
   }
   if (call.toolName === "task_lookup") return "Ищу задачу";
+  if (["task_move", "task.move"].includes(call.toolName)) return "Перемещаю задачу";
   if (["task_update", "task.update"].includes(call.toolName)) return "Обновляю задачу";
   if (["task_set_status", "task.set_status"].includes(call.toolName)) {
     return "Меняю статус задачи";
@@ -889,26 +525,6 @@ function describeToolCall(call: AgentToolOperationCall): string {
   if (call.toolName.endsWith("_search")) return "Ищу во внешнем сервисе";
   if (call.toolName.endsWith("_get")) return "Получаю данные из внешнего сервиса";
   return "Выполняю действие";
-}
-
-export function mergeAgentToolDefinitions(
-  integrationTools: readonly IntegrationAgentToolDefinition[],
-): readonly OpenRouterAgentToolDefinition[] {
-  const tools: OpenRouterAgentToolDefinition[] = [...openRouterAgentTools];
-  const names = new Set(tools.map((tool) => tool.function.name));
-  for (const tool of integrationTools) {
-    if (names.has(tool.name)) throw new Error(`Duplicate agent tool definition ${tool.name}.`);
-    tools.push({
-      function: {
-        description: tool.description,
-        name: tool.name,
-        parameters: tool.inputSchema,
-      },
-      type: "function",
-    });
-    names.add(tool.name);
-  }
-  return tools;
 }
 
 function readToolArgumentLabel(

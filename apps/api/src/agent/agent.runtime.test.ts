@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { IntegrationAgentToolDefinition } from "@task/integration-sdk";
+import { z } from "zod/v4";
 import {
   type AgentRuntimeProgressEvent,
   type AgentRuntimeToolCall,
@@ -101,7 +102,14 @@ test("OpenRouterAgentRuntime sends chat completions and maps assistant content",
   assert.match(JSON.stringify(requestBody.tools), /task_skill_create/);
   assert.match(JSON.stringify(requestBody.tools), /task_create/);
   assert.match(JSON.stringify(requestBody.tools), /task_lookup/);
-  assert.match(JSON.stringify(requestBody.tools), /task_update/);
+  assert.match(
+    JSON.stringify(requestBody.tools),
+    /"name":"task_update".*?"component".*?"labels".*?"metadata"/u,
+  );
+  assert.match(
+    JSON.stringify(requestBody.tools),
+    /"name":"task_move".*?"parentTaskId".*?"position"/u,
+  );
   assert.match(JSON.stringify(requestBody.tools), /task_set_status/);
   assert.match(JSON.stringify(requestBody.tools), /task_set_assignee/);
   assert.match(JSON.stringify(requestBody.tools), /task_set_due_date/);
@@ -645,27 +653,6 @@ test("OpenRouterAgentRuntime exposes connected workspace integration tools", asy
 test("OpenRouterAgentRuntime creates a template before a project that uses it", async () => {
   const taskSkillId = "77777777-7777-4777-8777-777777777777";
   const projectId = "44444444-4444-4444-8444-444444444444";
-  const toolResponse = (
-    id: string,
-    name: string,
-    argumentsValue: Record<string, unknown>,
-  ): OpenRouterFetchResponse =>
-    jsonResponse(200, {
-      choices: [
-        {
-          message: {
-            content: null,
-            tool_calls: [
-              {
-                id,
-                type: "function",
-                function: { name, arguments: JSON.stringify(argumentsValue) },
-              },
-            ],
-          },
-        },
-      ],
-    });
   const fetcher = new RecordingOpenRouterFetch([
     toolResponse("call-template", "task_skill_create", {
       name: "Песня",
@@ -1138,9 +1125,8 @@ test("OpenRouterAgentRuntime parses assistant tool calls and dispatches typed op
   assert.deepEqual(dispatcher.calls, [
     {
       callId: "call-create-task",
-      toolName: "tasks.create",
+      toolName: "task_create",
       arguments: {
-        workspaceId: "22222222-2222-4222-8222-222222222222",
         projectId: "44444444-4444-4444-8444-444444444444",
         title: "Follow up with Marina",
       },
@@ -1217,27 +1203,6 @@ test("OpenRouterAgentRuntime asks the user to choose when several task templates
 test("OpenRouterAgentRuntime continues through project, task, and subtask tool rounds", async () => {
   const projectId = "44444444-4444-4444-8444-444444444444";
   const taskId = "55555555-5555-4555-8555-555555555555";
-  const toolResponse = (
-    id: string,
-    name: string,
-    argumentsValue: Record<string, unknown>,
-  ): OpenRouterFetchResponse =>
-    jsonResponse(200, {
-      choices: [
-        {
-          message: {
-            content: null,
-            tool_calls: [
-              {
-                id,
-                type: "function",
-                function: { name, arguments: JSON.stringify(argumentsValue) },
-              },
-            ],
-          },
-        },
-      ],
-    });
   const fetcher = new RecordingOpenRouterFetch([
     toolResponse("call-project", "project_create", { title: "Isekai" }),
     toolResponse("call-task", "task_create", { projectId, title: "Song 1" }),
@@ -1351,7 +1316,10 @@ test("OpenRouterAgentRuntime logs dispatcher errors as failed tool calls", async
                 type: "function",
                 function: {
                   name: "tasks.create",
-                  arguments: JSON.stringify({ title: "Follow up" }),
+                  arguments: JSON.stringify({
+                    projectId: "44444444-4444-4444-8444-444444444444",
+                    title: "Follow up",
+                  }),
                 },
               },
             ],
@@ -1371,11 +1339,56 @@ test("OpenRouterAgentRuntime logs dispatcher errors as failed tool calls", async
   assert.equal(result.error, "backend unavailable");
   assert.equal(result.toolCalls.length, 1);
   assert.deepEqual(result.toolCalls[0]?.toolName, "tasks.create");
-  assert.deepEqual(result.toolCalls[0]?.arguments, { title: "Follow up" });
+  assert.deepEqual(result.toolCalls[0]?.arguments, {
+    projectId: "44444444-4444-4444-8444-444444444444",
+    title: "Follow up",
+  });
   assert.deepEqual(result.toolCalls[0]?.result, null);
   assert.deepEqual(result.toolCalls[0]?.status, "error");
   assert.deepEqual(result.toolCalls[0]?.error, "backend unavailable");
   assert.ok(result.toolCalls[0]?.completedAt instanceof Date);
+});
+
+test("OpenRouterAgentRuntime advertises scoped MCP task fields and rejects a different workspace before dispatch", async () => {
+  const projectId = "44444444-4444-4444-8444-444444444444";
+  const taskId = "55555555-5555-4555-8555-555555555555";
+  const fetcher = new RecordingOpenRouterFetch(
+    toolResponse("change", "task_update", {
+      projectId,
+      taskId,
+      workspaceId: projectId,
+      component: "Vocal",
+    }),
+  );
+  const dispatcher = new RecordingAgentToolOperationDispatcher([]);
+  const runtime = new OpenRouterAgentRuntime(config, fetcher.fetch, dispatcher);
+  const result = await runtime.handleTelegramRequest(request);
+  assert.equal(result.status, "failed");
+  assert.match(result.error ?? "", /current user and workspace/u);
+  assert.deepEqual(dispatcher.calls, []);
+  const body = z
+    .object({
+      tools: z.array(
+        z.object({
+          function: z.object({
+            name: z.string(),
+            parameters: z.object({ properties: z.record(z.string(), z.unknown()) }),
+          }),
+        }),
+      ),
+    })
+    .parse(parseRequestBody(getOnlyCall(fetcher).init.body));
+  const update = body.tools.find((tool) => tool.function.name === "task_update");
+  assert.ok(update);
+  assert.deepEqual(Object.keys(update.function.parameters.properties).sort(), [
+    "component",
+    "description",
+    "labels",
+    "metadata",
+    "projectId",
+    "taskId",
+    "title",
+  ]);
 });
 
 test("OpenRouterAgentRuntime rejects malformed assistant tool call arguments", async () => {
@@ -1809,6 +1822,28 @@ class ThrowingAgentToolOperationDispatcher implements AgentToolOperationDispatch
     throw new Error(this.message);
   }
 }
+
+const toolResponse = (
+  id: string,
+  name: string,
+  argumentsValue: Record<string, unknown>,
+): OpenRouterFetchResponse =>
+  jsonResponse(200, {
+    choices: [
+      {
+        message: {
+          content: null,
+          tool_calls: [
+            {
+              id,
+              type: "function",
+              function: { name, arguments: JSON.stringify(argumentsValue) },
+            },
+          ],
+        },
+      },
+    ],
+  });
 
 function jsonResponse(status: number, body: unknown): OpenRouterFetchResponse {
   return {

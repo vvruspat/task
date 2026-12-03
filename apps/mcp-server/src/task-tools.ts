@@ -1,14 +1,21 @@
+import { taskUpdateBody } from "./agent-tools.js";
 import type {
   AddTaskSubtasksInput,
+  AddTaskSubtasksRequest,
   CreateTaskInput,
   MoveTaskInput,
+  MoveTaskRequest,
   TaskBackendClient,
   TaskDetailResponse,
   TaskSummaryResponse,
   UpdateTaskAssigneeInput,
+  UpdateTaskAssigneeRequest,
   UpdateTaskDueDateInput,
+  UpdateTaskDueDateRequest,
   UpdateTaskInput,
+  UpdateTaskRequest,
   UpdateTaskStatusInput,
+  UpdateTaskStatusRequest,
 } from "./backend-client.js";
 
 const uuidV4Pattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -32,64 +39,14 @@ export type TaskGetToolInput = {
 
 export type TaskArchiveToolInput = TaskGetToolInput;
 
-export type TaskUpdateToolInput = TaskGetToolInput & {
-  title?: string;
-  description?: string | null;
-  metadata?: Record<string, unknown>;
-};
-
-export type TaskMoveToolInput = TaskGetToolInput & {
-  parentTaskId: string | null;
-  position: string;
-};
-
-export type TaskAddSubtaskToolInput = {
-  title: string;
-  description?: string | null;
-  position?: string | null;
-  dueAt?: string | null;
-  metadata?: Record<string, unknown>;
-};
-
-export type TaskAddSubtasksToolInput = TaskGetToolInput & {
-  subtasks: TaskAddSubtaskToolInput[];
-};
-
-export type TaskCreateToolInput = {
-  workspaceId: string;
-  projectId: string;
-  userId: string;
-  title: string;
-  parentTaskId?: string | null;
-  description?: string | null;
-  position?: string | null;
-  dueAt?: string | null;
-  metadata?: Record<string, unknown>;
-};
-
-export type TaskSetStatusToolInput = {
-  workspaceId: string;
-  projectId: string;
-  taskId: string;
-  userId: string;
-  statusId: string | null;
-};
-
-export type TaskSetAssigneeToolInput = {
-  workspaceId: string;
-  projectId: string;
-  taskId: string;
-  userId: string;
-  assigneeUserId: string | null;
-};
-
-export type TaskSetDueDateToolInput = {
-  workspaceId: string;
-  projectId: string;
-  taskId: string;
-  userId: string;
-  dueAt: string | null;
-};
+export type TaskUpdateToolInput = TaskGetToolInput & UpdateTaskInput;
+export type TaskMoveToolInput = TaskGetToolInput & MoveTaskInput;
+export type TaskAddSubtaskToolInput = AddTaskSubtasksInput["subtasks"][number];
+export type TaskAddSubtasksToolInput = TaskGetToolInput & AddTaskSubtasksInput;
+export type TaskCreateToolInput = Omit<TaskGetToolInput, "taskId"> & CreateTaskInput;
+export type TaskSetStatusToolInput = TaskGetToolInput & UpdateTaskStatusInput;
+export type TaskSetAssigneeToolInput = TaskGetToolInput & UpdateTaskAssigneeInput;
+export type TaskSetDueDateToolInput = TaskGetToolInput & UpdateTaskDueDateInput;
 
 export type TaskToolHandlers = {
   archive(input: unknown): Promise<TaskDetailResponse>;
@@ -111,49 +68,36 @@ export class TaskToolInputError extends Error {
   }
 }
 
-export function createTaskToolHandlers(client: TaskBackendClient): TaskToolHandlers {
+type TaskMutationClient<T> = {
+  addTaskSubtasks(request: AddTaskSubtasksRequest): Promise<T[]>;
+  moveTask(request: MoveTaskRequest): Promise<T>;
+  updateTask(request: UpdateTaskRequest): Promise<T>;
+  updateTaskAssignee(request: UpdateTaskAssigneeRequest): Promise<T>;
+  updateTaskDueDate(request: UpdateTaskDueDateRequest): Promise<T>;
+  updateTaskStatus(request: UpdateTaskStatusRequest): Promise<T>;
+};
+
+type TaskMutationHandlers<T> = {
+  addSubtasks(input: unknown): Promise<T[]>;
+  move(input: unknown): Promise<T>;
+  update(input: unknown): Promise<T>;
+  setStatus(input: unknown): Promise<T>;
+  setAssignee(input: unknown): Promise<T>;
+  setDueDate(input: unknown): Promise<T>;
+};
+
+export function createTaskMutationHandlers<T>(
+  client: TaskMutationClient<T>,
+): TaskMutationHandlers<T> {
   return {
-    archive: (input) => {
-      const parsedInput = parseTaskArchiveToolInput(input);
-
-      return client.archiveTask({
-        workspaceId: parsedInput.workspaceId,
-        projectId: parsedInput.projectId,
-        taskId: parsedInput.taskId,
-        userId: parsedInput.userId,
-      });
-    },
-    create: (input) => {
-      const parsedInput = parseTaskCreateToolInput(input);
-
-      return client.createTask({
-        workspaceId: parsedInput.workspaceId,
-        projectId: parsedInput.projectId,
-        userId: parsedInput.userId,
-        body: toCreateTaskInput(parsedInput),
-      });
-    },
     addSubtasks: (input) => {
-      const parsedInput = parseTaskAddSubtasksToolInput(input);
-
-      return client.addTaskSubtasks({
-        workspaceId: parsedInput.workspaceId,
-        projectId: parsedInput.projectId,
-        taskId: parsedInput.taskId,
-        userId: parsedInput.userId,
-        body: toAddTaskSubtasksInput(parsedInput),
-      });
+      const { workspaceId, projectId, taskId, userId, ...body } =
+        parseTaskAddSubtasksToolInput(input);
+      return client.addTaskSubtasks({ workspaceId, projectId, taskId, userId, body });
     },
     update: (input) => {
-      const parsedInput = parseTaskUpdateToolInput(input);
-
-      return client.updateTask({
-        workspaceId: parsedInput.workspaceId,
-        projectId: parsedInput.projectId,
-        taskId: parsedInput.taskId,
-        userId: parsedInput.userId,
-        body: toUpdateTaskInput(parsedInput),
-      });
+      const { workspaceId, projectId, taskId, userId, ...body } = parseTaskUpdateToolInput(input);
+      return client.updateTask({ workspaceId, projectId, taskId, userId, body });
     },
     move: (input) => {
       const parsedInput = parseTaskMoveToolInput(input);
@@ -167,15 +111,9 @@ export function createTaskToolHandlers(client: TaskBackendClient): TaskToolHandl
       });
     },
     setStatus: (input) => {
-      const parsedInput = parseTaskSetStatusToolInput(input);
-
-      return client.updateTaskStatus({
-        workspaceId: parsedInput.workspaceId,
-        projectId: parsedInput.projectId,
-        taskId: parsedInput.taskId,
-        userId: parsedInput.userId,
-        body: toUpdateTaskStatusInput(parsedInput),
-      });
+      const { workspaceId, projectId, taskId, userId, ...body } =
+        parseTaskSetStatusToolInput(input);
+      return client.updateTaskStatus({ workspaceId, projectId, taskId, userId, body });
     },
     setAssignee: (input) => {
       const parsedInput = parseTaskSetAssigneeToolInput(input);
@@ -199,6 +137,26 @@ export function createTaskToolHandlers(client: TaskBackendClient): TaskToolHandl
         body: toUpdateTaskDueDateInput(parsedInput),
       });
     },
+  };
+}
+
+export function createTaskToolHandlers(client: TaskBackendClient): TaskToolHandlers {
+  return {
+    archive: (input) => {
+      const parsedInput = parseTaskArchiveToolInput(input);
+
+      return client.archiveTask({
+        workspaceId: parsedInput.workspaceId,
+        projectId: parsedInput.projectId,
+        taskId: parsedInput.taskId,
+        userId: parsedInput.userId,
+      });
+    },
+    create: (input) => {
+      const { workspaceId, projectId, userId, ...body } = parseTaskCreateToolInput(input);
+      return client.createTask({ workspaceId, projectId, userId, body });
+    },
+    ...createTaskMutationHandlers(client),
     get: (input) => {
       const parsedInput = parseTaskGetToolInput(input);
 
@@ -229,6 +187,7 @@ export function createTaskToolHandlers(client: TaskBackendClient): TaskToolHandl
 
 export function parseTaskSetStatusToolInput(input: unknown): TaskSetStatusToolInput {
   const record = readRecord(input, "task set status tool input");
+  const position = "position" in record ? readRequiredNumericString(record, "position") : undefined;
 
   return {
     workspaceId: readRequiredUuid(record, "workspaceId"),
@@ -236,6 +195,7 @@ export function parseTaskSetStatusToolInput(input: unknown): TaskSetStatusToolIn
     taskId: readRequiredUuid(record, "taskId"),
     userId: readRequiredUuid(record, "userId"),
     statusId: readRequiredNullableUuid(record, "statusId"),
+    ...(position === undefined ? {} : { position }),
   };
 }
 
@@ -298,6 +258,8 @@ function parseTaskAddSubtaskToolInput(input: unknown): TaskAddSubtaskToolInput {
   const parsedInput: TaskAddSubtaskToolInput = {
     title: readRequiredNonEmptyString(record, "title"),
   };
+  const component = readOptionalNullableString(record, "component");
+  if (component !== undefined) parsedInput.component = component;
   const description = readOptionalNullableString(record, "description");
   const position = readOptionalNullableNumericString(record, "position");
   const dueAt = readOptionalNullableDateTime(record, "dueAt");
@@ -330,7 +292,13 @@ export function parseTaskCreateToolInput(input: unknown): TaskCreateToolInput {
     userId: readRequiredUuid(record, "userId"),
     title: readRequiredNonEmptyString(record, "title"),
   };
+  const statusId = readOptionalNullableUuid(record, "statusId");
+  const assigneeUserId = readOptionalNullableUuid(record, "assigneeUserId");
+  if (statusId !== undefined) parsedInput.statusId = statusId;
+  if (assigneeUserId !== undefined) parsedInput.assigneeUserId = assigneeUserId;
   const parentTaskId = readOptionalNullableUuid(record, "parentTaskId");
+  const component = readOptionalNullableString(record, "component");
+  if (component !== undefined) parsedInput.component = component;
   const description = readOptionalNullableString(record, "description");
   const position = readOptionalNullableNumericString(record, "position");
   const dueAt = readOptionalNullableDateTime(record, "dueAt");
@@ -361,33 +329,18 @@ export function parseTaskCreateToolInput(input: unknown): TaskCreateToolInput {
 
 export function parseTaskUpdateToolInput(input: unknown): TaskUpdateToolInput {
   const record = readRecord(input, "task update tool input");
-  const parsedInput: TaskUpdateToolInput = {
-    workspaceId: readRequiredUuid(record, "workspaceId"),
-    projectId: readRequiredUuid(record, "projectId"),
-    taskId: readRequiredUuid(record, "taskId"),
-    userId: readRequiredUuid(record, "userId"),
-  };
-  const title = readOptionalNonEmptyString(record, "title");
-  const description = readOptionalNullableString(record, "description");
-  const metadata = readOptionalRecord(record, "metadata");
-
-  if (title !== undefined) {
-    parsedInput.title = title;
-  }
-
-  if (description !== undefined) {
-    parsedInput.description = description;
-  }
-
-  if (metadata !== undefined) {
-    parsedInput.metadata = metadata;
-  }
-
-  if (title === undefined && description === undefined && metadata === undefined) {
+  const scope = parseTaskGetToolInput(record);
+  const parsed = taskUpdateBody.safeParse(record);
+  if (!parsed.success) throw new TaskToolInputError(parsed.error.message);
+  const patch = parsed.data;
+  if (Object.keys(patch).length === 0) {
     throw new TaskToolInputError("task update tool input must include at least one field.");
   }
+  if (patch.component === "") patch.component = null;
+  if (patch.description === "") patch.description = null;
+  if (patch.labels !== undefined) patch.labels = [...new Set(patch.labels)];
 
-  return parsedInput;
+  return { ...scope, ...patch };
 }
 
 export function parseTaskGetToolInput(input: unknown): TaskGetToolInput {
@@ -433,90 +386,10 @@ export function parseTaskSearchToolInput(input: unknown): TaskSearchToolInput {
   return parsedInput;
 }
 
-function toCreateTaskInput(input: TaskCreateToolInput): CreateTaskInput {
-  const body: CreateTaskInput = {
-    title: input.title,
-  };
-
-  if (input.parentTaskId !== undefined) {
-    body.parentTaskId = input.parentTaskId;
-  }
-
-  if (input.description !== undefined) {
-    body.description = input.description;
-  }
-
-  if (input.position !== undefined) {
-    body.position = input.position;
-  }
-
-  if (input.dueAt !== undefined) {
-    body.dueAt = input.dueAt;
-  }
-
-  if (input.metadata !== undefined) {
-    body.metadata = input.metadata;
-  }
-
-  return body;
-}
-
-function toAddTaskSubtasksInput(input: TaskAddSubtasksToolInput): AddTaskSubtasksInput {
-  return {
-    subtasks: input.subtasks.map((subtask) => {
-      const bodySubtask: AddTaskSubtasksInput["subtasks"][number] = {
-        title: subtask.title,
-      };
-
-      if (subtask.description !== undefined) {
-        bodySubtask.description = subtask.description;
-      }
-
-      if (subtask.position !== undefined) {
-        bodySubtask.position = subtask.position;
-      }
-
-      if (subtask.dueAt !== undefined) {
-        bodySubtask.dueAt = subtask.dueAt;
-      }
-
-      if (subtask.metadata !== undefined) {
-        bodySubtask.metadata = subtask.metadata;
-      }
-
-      return bodySubtask;
-    }),
-  };
-}
-
-function toUpdateTaskInput(input: TaskUpdateToolInput): UpdateTaskInput {
-  const body: UpdateTaskInput = {};
-
-  if (input.title !== undefined) {
-    body.title = input.title;
-  }
-
-  if (input.description !== undefined) {
-    body.description = input.description;
-  }
-
-  if (input.metadata !== undefined) {
-    body.metadata = input.metadata;
-  }
-
-  return body;
-}
-
 function toMoveTaskInput(input: TaskMoveToolInput): MoveTaskInput {
   return {
     parentTaskId: input.parentTaskId,
     position: input.position,
-  };
-}
-
-function toUpdateTaskStatusInput(input: TaskSetStatusToolInput): UpdateTaskStatusInput {
-  return {
-    statusId: input.statusId,
   };
 }
 

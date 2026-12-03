@@ -105,6 +105,13 @@ export class ParseAddTaskSubtasksBodyPipe implements PipeTransform<unknown, AddT
 }
 
 export class UpdateTaskDto implements UpdateTaskInput {
+  @ApiPropertyOptional({
+    type: [String],
+    description:
+      "Replace only the labels in task metadata. Takes precedence over metadata.labels. Send [] to clear.",
+  })
+  readonly labels?: string[];
+
   @ApiPropertyOptional({ example: "Record bass", minLength: 1 })
   readonly title?: string;
 
@@ -548,6 +555,18 @@ function parseUpdateTaskInput(value: unknown): UpdateTaskInput {
   const description = readOptionalNullableString(value, "description");
   const metadata = readOptionalRecord(value, "metadata");
   const input: UpdateTaskInput = {};
+  const labels = readUnknownProperty(value, "labels");
+  if (labels !== undefined) {
+    if (
+      !Array.isArray(labels) ||
+      !labels.every(
+        (label): label is string => typeof label === "string" && label.trim().length > 0,
+      )
+    ) {
+      throw new BadRequestException("Task labels must be an array of non-empty strings.");
+    }
+    input.labels = [...new Set(labels.map((label) => label.trim()))];
+  }
 
   if (title !== undefined) {
     input.title = title;

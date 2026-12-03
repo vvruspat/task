@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   activeViewFilters,
   changeSavedViewLayout,
+  changeViewGrouping,
   duplicateSavedViewDraft,
   type SavedViewDraft,
 } from "./saved-view-draft.ts";
@@ -67,4 +68,39 @@ test("duplicating a view preserves the current draft without sharing mutable set
 test("Matrix ignores saved template filters while other layouts retain them", () => {
   assert.deepEqual(activeViewFilters(draft), [draft.settings.filters[1]]);
   assert.deepEqual(activeViewFilters(changeSavedViewLayout(draft, "list")), draft.settings.filters);
+});
+
+test("two shared dimensions follow a view across layouts, swap without duplicates, and keep an explicit empty level", () => {
+  const component = changeViewGrouping(draft, 1, "component");
+  const grouped = changeViewGrouping(component, 2, "label");
+  const board = changeSavedViewLayout(grouped, "board");
+  assert.deepEqual([board.settings.grouping, board.settings.subGrouping], ["component", "label"]);
+  const swapped = changeViewGrouping(board, 1, "label");
+  assert.deepEqual(
+    [swapped.settings.matrixRowGrouping, swapped.settings.matrixSubGrouping],
+    ["label", "component"],
+  );
+  const list = changeSavedViewLayout(swapped, "list");
+  const single = changeViewGrouping(list, 2, "none");
+  assert.equal(changeSavedViewLayout(single, "board").settings.subGrouping, "none");
+  const status = changeViewGrouping(single, 1, "status");
+  assert.equal(status.settings.grouping, "status");
+  assert.equal(status.settings.matrixRowGrouping, "label");
+});
+
+test("an older customized Matrix opens in List or Board with its two configured dimensions", () => {
+  const older: SavedViewDraft = {
+    ...draft,
+    settings: { ...draft.settings, matrixRowGrouping: "component", matrixSubGrouping: "label" },
+  };
+  for (const layout of ["list", "board"] as const) {
+    const next = changeSavedViewLayout(older, layout);
+    assert.deepEqual([next.settings.grouping, next.settings.subGrouping], ["component", "label"]);
+  }
+  const configured: SavedViewDraft = {
+    ...older,
+    settings: { ...older.settings, grouping: "project", subGrouping: "status" },
+  };
+  const board = changeSavedViewLayout(configured, "board");
+  assert.deepEqual([board.settings.grouping, board.settings.subGrouping], ["project", "status"]);
 });

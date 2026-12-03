@@ -1213,6 +1213,9 @@ test("BackendAgentToolOperationDispatcher lists member ids for internal task cor
     {
       id: taskId,
       number: 1,
+      component: null,
+      position: "1000",
+      metadata: {},
       parentTaskId: null,
       title: "Запись барабанов",
       description: null,
@@ -1234,6 +1237,7 @@ test("BackendAgentToolOperationDispatcher lists member ids for internal task cor
 
 test("BackendAgentToolOperationDispatcher updates task fields, status, due date, and links", async () => {
   const statusId = "aaaaaaaa-0000-4000-8000-000000000001";
+  const uuidWithIssueLikePrefix = "abcd0123-1234-4abc-8abc-abcdef000001";
   const attachmentId = "aaaaaaaa-0000-4000-8000-000000000002";
   const mutationCalls: string[] = [];
   const realtimeChanges: Array<{
@@ -1250,7 +1254,7 @@ test("BackendAgentToolOperationDispatcher updates task fields, status, due date,
     },
     {
       async getTaskById(_workspaceId, actualTaskId) {
-        assert.equal(actualTaskId, taskId);
+        assert.ok(actualTaskId === taskId || actualTaskId === uuidWithIssueLikePrefix);
         return new TaskDetailDto(taskDetail("Task", null));
       },
       async getTaskByIdentifier(_workspaceId, identifier) {
@@ -1263,11 +1267,27 @@ test("BackendAgentToolOperationDispatcher updates task fields, status, due date,
       async createTask() {
         throw new Error("Unexpected task create call.");
       },
-      async updateTask(_workspaceId, _projectId, _taskId, _userId, input) {
+      async moveTask(ws, project, task, user, input) {
+        assert.deepEqual([ws, project, task, user], [workspaceId, projectId, taskId, userId]);
+        assert.deepEqual(input, { parentTaskId: null, position: "1200.5" });
+        mutationCalls.push("move");
+        return new TaskDetailDto({
+          ...taskDetail("Task", input.parentTaskId),
+          position: input.position,
+        });
+      },
+      async updateTask(ws, project, task, user, input) {
+        assert.deepEqual([ws, project, task, user], [workspaceId, projectId, taskId, userId]);
+        assert.deepEqual(input, {
+          component: "Vocal",
+          labels: ["Recording"],
+          metadata: { source: "studio" },
+        });
         mutationCalls.push("update");
         return new TaskDetailDto({
-          ...taskDetail(input.title ?? "Old title", null),
-          description: input.description ?? null,
+          ...taskDetail("Old title", null),
+          component: input.component ?? null,
+          metadata: { ...input.metadata, labels: input.labels },
         });
       },
       async updateTaskStatus(_workspaceId, _projectId, _taskId, _userId, input) {
@@ -1368,6 +1388,15 @@ test("BackendAgentToolOperationDispatcher updates task fields, status, due date,
     },
     context,
   );
+  const lookupByUuid = await dispatcher.dispatchToolCall(
+    {
+      callId: "lookup-uuid",
+      toolName: "task_lookup",
+      arguments: { reference: uuidWithIssueLikePrefix },
+    },
+    context,
+  );
+  assert.equal(lookupByUuid.result?.["kind"], "task_found");
   const lookupByTitle = await dispatcher.dispatchToolCall(
     {
       callId: "call-lookup-title",
@@ -1380,9 +1409,33 @@ test("BackendAgentToolOperationDispatcher updates task fields, status, due date,
     {
       callId: "call-update",
       toolName: "task_update",
-      arguments: { projectId, taskId, title: "New title", description: "**Markdown**" },
+      arguments: {
+        projectId,
+        taskId,
+        component: " Vocal ",
+        labels: ["Recording"],
+        metadata: { source: "studio" },
+      },
     },
     context,
+  );
+  const moved = await dispatcher.dispatchToolCall(
+    {
+      callId: "move",
+      toolName: "task_move",
+      arguments: { projectId, taskId, parentTaskId: null, position: "1200.5" },
+    },
+    context,
+  );
+  assert.equal(moved.result?.["position"], "1200.5");
+  assert.equal(updated.result?.["component"], "Vocal");
+  assert.deepEqual(updated.result?.["metadata"], { source: "studio", labels: ["Recording"] });
+  await assert.rejects(
+    dispatcher.dispatchToolCall(
+      { callId: "bad", toolName: "task_update", arguments: { projectId, taskId, component: 42 } },
+      context,
+    ),
+    /component/,
   );
   const status = await dispatcher.dispatchToolCall(
     {
@@ -1417,8 +1470,9 @@ test("BackendAgentToolOperationDispatcher updates task fields, status, due date,
   assert.equal(status.result?.["kind"], "task_status_updated");
   assert.equal(due.result?.["kind"], "task_due_date_updated");
   assert.equal(attachment.result?.["kind"], "task_link_attachment_added");
-  assert.deepEqual(mutationCalls, ["update", "status", "due", "attachment"]);
+  assert.deepEqual(mutationCalls, ["update", "move", "status", "due", "attachment"]);
   assert.deepEqual(realtimeChanges, [
+    { mutationKind: "updated", workspaceId, projectId, taskId },
     { mutationKind: "updated", workspaceId, projectId, taskId },
     { mutationKind: "updated", workspaceId, projectId, taskId },
     { mutationKind: "updated", workspaceId, projectId, taskId },
