@@ -1,7 +1,7 @@
 import type { AuthUser } from "@task/api-client";
+import { localeCookieName } from "@task/ui/locale";
 import { NextResponse } from "next/server";
 import { apiBaseUrl, readSessionToken } from "../../../../lib/auth";
-import { localeCookieName } from "../../../../lib/i18n/locale";
 
 export async function PATCH(request: Request): Promise<NextResponse> {
   const token = readSessionToken(request);

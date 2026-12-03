@@ -1,4 +1,4 @@
-import type { TaskSummary, WorkspaceStatus } from "@task/api-client";
+import type { WorkspaceStatus } from "@task/api-client";
 
 export type WorkspaceCreateContext = Readonly<{
   labels: string[];
@@ -6,20 +6,7 @@ export type WorkspaceCreateContext = Readonly<{
   statuses: WorkspaceStatus[];
 }>;
 
-export function collectWorkspaceTaskLabels(tasks: readonly TaskSummary[]): string[] {
-  const unique = new Map<string, string>();
-  for (const task of tasks) {
-    const labels = task.metadata["labels"];
-    if (!Array.isArray(labels)) continue;
-    for (const label of labels) {
-      if (typeof label !== "string") continue;
-      const trimmed = label.trim();
-      const key = trimmed.toLocaleLowerCase("ru");
-      if (trimmed.length > 0 && !unique.has(key)) unique.set(key, trimmed);
-    }
-  }
-  return [...unique.values()].sort((left, right) => left.localeCompare(right, "ru"));
-}
+export { collectWorkspaceTaskLabels } from "@task/api-client";
 
 export function isWorkspaceCreateContext(value: unknown): value is WorkspaceCreateContext {
   return (

@@ -4,19 +4,9 @@ function segment(value: string): string {
   return encodeURIComponent(value);
 }
 
-export type WorkspacePage =
-  | "agent"
-  | "agent-history"
-  | "kanban"
-  | "notifications"
-  | "projects"
-  | "settings"
-  | "settings/members"
-  | "settings/profile"
-  | "settings/integrations"
-  | "templates"
-  | "views";
+import type { WorkspacePage } from "@task/ui";
 
+export type { WorkspacePage } from "@task/ui";
 export type WorkspaceNavigationProject = Readonly<{
   id: string;
   key: string;

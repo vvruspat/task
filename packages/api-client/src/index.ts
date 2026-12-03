@@ -224,3 +224,6 @@ export {
   type YandexDiskRootFolder,
 } from "./client.js";
 export type { components, operations, paths } from "./generated/openapi.js";
+export * from "./task-labels.js";
+export * from "./task-skill-forms.js";
+export type { ProjectData, WorkspaceBootstrap } from "./workspace-bootstrap.js";

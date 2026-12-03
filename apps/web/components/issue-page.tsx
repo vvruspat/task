@@ -1,11 +1,11 @@
 "use client";
 
-import { Callout, Flex, Spinner } from "@radix-ui/themes";
 import type { TaskDetail } from "@task/api-client";
+import { Callout, Flex, Spinner } from "@task/ui";
+import { useI18n } from "@task/ui/i18n";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
-import { useI18n } from "../lib/i18n/i18n";
 import { isCanonicalIssueRoute, issueHref, issueIdentifier } from "../lib/issue-url";
 import { useWorkspaceData } from "../lib/use-workspace-data";
 import { isApiFailure } from "../lib/workspace-contracts";

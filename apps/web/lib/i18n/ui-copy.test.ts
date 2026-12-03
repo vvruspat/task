@@ -15,8 +15,13 @@ const localizedAttributes = new Set(["alt", "aria-label", "placeholder", "title"
 test("user-facing JSX copy is sourced from the locale dictionaries", () => {
   const componentsDirectory = resolve(process.cwd(), "components");
   const violations: string[] = [];
-  for (const filename of readdirSync(componentsDirectory).filter((name) => name.endsWith(".tsx"))) {
-    const path = resolve(componentsDirectory, filename);
+  const kitDirectory = resolve(process.cwd(), "../../packages/ui/src");
+  const files = [componentsDirectory, kitDirectory].flatMap((directory) =>
+    readdirSync(directory, { recursive: true, encoding: "utf8" })
+      .filter((name) => name.endsWith(".tsx") && !name.endsWith(".stories.tsx"))
+      .map((name) => resolve(directory, name)),
+  );
+  for (const path of files) {
     const source = readFileSync(path, "utf8");
     const sourceFile = ts.createSourceFile(
       path,
@@ -41,7 +46,7 @@ test("user-facing JSX copy is sourced from the locale dictionaries", () => {
     const recordViolation = (copy: string, position: number): void => {
       if (copy.length === 0 || !/\p{L}/u.test(copy) || allowedTechnicalCopy.has(copy)) return;
       const location = sourceFile.getLineAndCharacterOfPosition(position);
-      violations.push(`${filename}:${location.line + 1}: ${copy}`);
+      violations.push(`${path}:${location.line + 1}: ${copy}`);
     };
     visit(sourceFile);
   }

@@ -1,11 +1,11 @@
+import { Theme } from "@task/ui";
+import { I18nProvider } from "@task/ui/i18n";
+import { localeCookieName, parseLocalePreference, resolveLocale } from "@task/ui/locale";
 import "@task/ui/styles.css";
-import "./workspace.css";
-import { Theme } from "@radix-ui/themes";
+import "@task/ui/workspace.css";
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import type { ReactNode } from "react";
-import { I18nProvider } from "../lib/i18n/i18n";
-import { localeCookieName, parseLocalePreference, resolveLocale } from "../lib/i18n/locale";
 
 export const metadata: Metadata = { title: "tAsk" };
 

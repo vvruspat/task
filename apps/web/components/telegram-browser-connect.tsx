@@ -1,11 +1,10 @@
 "use client";
 
 import type { TelegramBrowserConnectPreview, TelegramBrowserConnectResult } from "@task/api-client";
-import { Button, Card, Flex, Heading, Select, Text } from "@task/ui";
-import { CheckCircle2, MessageCircle } from "lucide-react";
+import { TelegramConnectionScreen } from "@task/ui";
+import { useI18n } from "@task/ui/i18n";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
-import { useI18n } from "../lib/i18n/i18n";
 import {
   isTelegramBrowserConnectPreview,
   isTelegramBrowserConnectResult,
@@ -96,70 +95,16 @@ export function TelegramBrowserConnect({ token }: Readonly<{ token: string }>): 
     (preview.mode === "link_identity" || (hasWorkspaceChoice && selectedWorkspaceId.length > 0));
 
   return (
-    <Flex minHeight="100vh" align="center" justify="center" p="6">
-      <Card size="4" style={{ maxWidth: 520, width: "100%" }}>
-        <Flex direction="column" gap="4" align="start">
-          {result === null ? <MessageCircle size={28} /> : <CheckCircle2 size={28} />}
-          <Heading size="6">
-            {result === null ? t("telegramConnect.title") : t("telegramConnect.doneTitle")}
-          </Heading>
-          {result !== null ? (
-            <>
-              <Text>
-                {t(`telegramConnect.done.${result.status}`, { workspace: result.workspace.name })}
-              </Text>
-              <Button onClick={() => window.close()}>{t("common.close")}</Button>
-            </>
-          ) : (
-            <>
-              {preview === null && error === null && (
-                <Text color="gray">{t("common.loading")}</Text>
-              )}
-              {preview !== null && (
-                <>
-                  <Text>
-                    {t("telegramConnect.chat", {
-                      chat: preview.chatTitle ?? t("telegramConnect.unnamedChat"),
-                    })}
-                  </Text>
-                  {preview.mode === "link_identity" && preview.workspace !== null && (
-                    <Text>
-                      {t("telegramConnect.existingWorkspace", {
-                        workspace: preview.workspace.name,
-                      })}
-                    </Text>
-                  )}
-                  {preview.mode === "connect_chat" && preview.workspaces.length > 0 && (
-                    <Flex direction="column" gap="2" width="100%">
-                      <Text>{t("telegramConnect.selectWorkspace")}</Text>
-                      <Select.Root
-                        value={selectedWorkspaceId}
-                        onValueChange={setSelectedWorkspaceId}
-                      >
-                        <Select.Trigger placeholder={t("telegramConnect.workspacePlaceholder")} />
-                        <Select.Content>
-                          {preview.workspaces.map((workspace) => (
-                            <Select.Item key={workspace.id} value={workspace.id}>
-                              {workspace.name}
-                            </Select.Item>
-                          ))}
-                        </Select.Content>
-                      </Select.Root>
-                    </Flex>
-                  )}
-                  {preview.mode === "connect_chat" && preview.workspaces.length === 0 && (
-                    <Text color="gray">{t("telegramConnect.noWorkspaces")}</Text>
-                  )}
-                  <Button disabled={!canSubmit || submitting} onClick={() => void complete()}>
-                    {submitting ? t("telegramConnect.connecting") : t("telegramConnect.confirm")}
-                  </Button>
-                </>
-              )}
-              {error !== null && <Text color="red">{error}</Text>}
-            </>
-          )}
-        </Flex>
-      </Card>
-    </Flex>
+    <TelegramConnectionScreen
+      preview={preview}
+      result={result}
+      selectedWorkspaceId={selectedWorkspaceId}
+      setSelectedWorkspaceId={setSelectedWorkspaceId}
+      canSubmit={canSubmit}
+      submitting={submitting}
+      complete={complete}
+      onClose={() => window.close()}
+      error={error}
+    />
   );
 }

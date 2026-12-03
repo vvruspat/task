@@ -1,10 +1,10 @@
 "use client";
 
-import { AlertDialog, Button, Flex, Text } from "@task/ui";
+import { ConfirmationDialog } from "@task/ui";
+import { useI18n } from "@task/ui/i18n";
 import { LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { useI18n } from "../lib/i18n/i18n";
 
 export function WorkspaceLeaveDialog({
   memberId,
@@ -44,40 +44,25 @@ export function WorkspaceLeaveDialog({
   }
 
   return (
-    <AlertDialog.Root
+    <ConfirmationDialog
       open={open}
-      onOpenChange={(nextOpen) => {
-        onOpenChange(nextOpen);
-        if (!nextOpen) {
-          setBusy(false);
-          setError(null);
-        }
+      onOpenChange={(next) => {
+        if (busy) return;
+        onOpenChange(next);
+        if (!next) setError(null);
       }}
-    >
-      <AlertDialog.Content maxWidth="440px">
-        <AlertDialog.Title>{t("workspace.leaveTitle")}</AlertDialog.Title>
-        <AlertDialog.Description size="2">
-          {t("workspace.leaveConfirm", { name: workspaceName })}
-        </AlertDialog.Description>
-        <Flex direction="column" gap="3" mt="4">
-          {error !== null && (
-            <Text color="red" size="2">
-              {error}
-            </Text>
-          )}
-          <Flex justify="end" gap="3">
-            <AlertDialog.Cancel>
-              <Button color="gray" disabled={busy} variant="soft">
-                {t("common.cancel")}
-              </Button>
-            </AlertDialog.Cancel>
-            <Button color="red" disabled={busy} onClick={() => void leaveWorkspace()}>
-              <LogOut size={14} /> {busy ? t("workspace.leaving") : t("workspace.leave")}
-            </Button>
-          </Flex>
-        </Flex>
-      </AlertDialog.Content>
-    </AlertDialog.Root>
+      title={t("workspace.leaveTitle")}
+      description={t("workspace.leaveConfirm", { name: workspaceName })}
+      cancelLabel={t("common.cancel")}
+      actionLabel={
+        <>
+          <LogOut size={14} /> {busy ? t("workspace.leaving") : t("workspace.leave")}
+        </>
+      }
+      busy={busy}
+      error={error}
+      onConfirm={leaveWorkspace}
+    />
   );
 }
 

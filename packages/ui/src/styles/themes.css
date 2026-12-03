@@ -1,4 +1,5 @@
 @import "@radix-ui/themes/styles.css";
+@import "./task-status-indicator.css";
 
 .rt-MarkdownContent {
   color: var(--gray-12);

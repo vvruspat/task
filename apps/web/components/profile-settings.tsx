@@ -1,8 +1,8 @@
 "use client";
 
-import { Box, Button, Callout, Card, Flex, Heading, Select, Text, TextField } from "@task/ui";
+import { ProfileForm } from "@task/ui";
+import { type LocalePreference, useI18n } from "@task/ui/i18n";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
-import { type LocalePreference, useI18n } from "../lib/i18n/i18n";
 
 type ProfileUser = {
   id: string;
@@ -58,73 +58,17 @@ export function ProfileSettings(): ReactNode {
   }
 
   return (
-    <Flex direction="column" gap="4" p="5">
-      <div>
-        <Heading size="6">{t("profile.title")}</Heading>
-        <Text color="gray">{t("profile.subtitle")}</Text>
-      </div>
-      <Box maxWidth="640px" width="100%">
-        <Card size="3">
-          <form onSubmit={(event) => void submit(event)}>
-            <Flex direction="column" gap="4">
-              <div>
-                <Text as="div" size="2" weight="medium">
-                  <label htmlFor="profile-display-name">{t("profile.displayName")}</label>
-                </Text>
-                <TextField.Root
-                  autoComplete="name"
-                  disabled={user === null}
-                  id="profile-display-name"
-                  maxLength={100}
-                  required
-                  value={displayName}
-                  onChange={(event) => setDisplayName(event.target.value)}
-                />
-              </div>
-              <div>
-                <Text as="div" size="2" weight="medium">
-                  <label htmlFor="profile-email">{t("common.email")}</label>
-                </Text>
-                <TextField.Root disabled id="profile-email" value={user?.email ?? ""} />
-              </div>
-              <div>
-                <Text as="div" size="2" weight="medium">
-                  <label htmlFor="profile-language">{t("profile.language")}</label>
-                </Text>
-                <Select.Root value={locale} onValueChange={readLocalePreference(setLocale)}>
-                  <Select.Trigger id="profile-language" />
-                  <Select.Content>
-                    <Select.Item value="system">{t("profile.languageSystem")}</Select.Item>
-                    <Select.Item value="en">{t("profile.languageEnglish")}</Select.Item>
-                    <Select.Item value="ru">{t("profile.languageRussian")}</Select.Item>
-                  </Select.Content>
-                </Select.Root>
-                <Text as="div" color="gray" size="1">
-                  {t("profile.languageHint")}
-                </Text>
-              </div>
-              {feedback !== null && (
-                <Callout.Root color={feedback.error ? "red" : "green"}>
-                  <Callout.Text>{feedback.message}</Callout.Text>
-                </Callout.Root>
-              )}
-              <Button disabled={saving || user === null} type="submit">
-                {saving ? t("common.saving") : t("common.save")}
-              </Button>
-            </Flex>
-          </form>
-        </Card>
-      </Box>
-    </Flex>
+    <ProfileForm
+      email={user?.email ?? null}
+      displayName={displayName}
+      setDisplayName={setDisplayName}
+      locale={locale}
+      setLocale={setLocale}
+      feedback={feedback}
+      saving={saving}
+      submit={submit}
+    />
   );
-}
-
-function readLocalePreference(
-  setLocale: (locale: LocalePreference) => void,
-): (value: string) => void {
-  return (value: string): void => {
-    if (value === "system" || value === "en" || value === "ru") setLocale(value);
-  };
 }
 
 function readProfileUser(value: unknown): ProfileUser | null {

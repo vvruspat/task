@@ -17,7 +17,7 @@ tasks, templates, agent history, and workspace settings.
 
 ```text
 apps/api          NestJS backend and OpenAPI contract
-apps/web          React + Vite web app
+apps/web          Next.js App Router, React and TypeScript
 apps/tg-bot       Telegram bot runtime
 apps/mcp-server   MCP tool server
 packages/api-client
@@ -27,6 +27,33 @@ packages/integration-sdk
 packages/integration-telegram
 packages/ui
 ```
+
+## UI kit and Storybook
+
+The web app uses `@task/ui` for its components, layout and styles. The kit follows Atomic Design.
+Atoms include status indicators and badges. Molecules include form fields and search pickers.
+Organisms compose interactions such as the task editor and file uploads. Templates arrange the
+board, matrix and workspace shell. Pages compose those parts for a product screen.
+Routing, network requests and cache updates live in `apps/web`.
+
+Run `npm ci` once and `npm run storybook` from the monorepo root. The catalog opens on port 6006.
+Examples use local fixtures and support English, Russian, light and dark themes.
+To verify the catalog locally, run:
+
+```bash
+npm run build-storybook
+npx playwright install chromium
+npm run test:storybook -w @task/ui
+```
+
+Before adding a component, search the catalog and run DeSlop MCP's `find-similar` on a related
+implementation. Review its `duplicates` results after refactoring. Extend an existing component
+when the interaction and accessibility behavior are shared. For Codex, install DeSlop
+(`brew install nimblesite/tap/deslop` on macOS) and register the workspace server with
+`codex mcp add deslop -- deslop-mcp --root .`. Start Codex from the repository root. Live queries use the index served by
+`deslop-lsp` for the same checkout (for example, open it in a Deslop-enabled editor).
+For a standalone snapshot, run `deslop packages/ui/src`.
+See the [DeSlop MCP setup](https://deslop.live/docs/ai-integration/).
 
 ## Local Checks
 

@@ -14,7 +14,7 @@
       "!coverage",
       "!.turbo",
       "!graphify-out",
-      "!packages/ui/src"
+      "!.claude/settings.local.json"
     ]
   },
   "formatter": {

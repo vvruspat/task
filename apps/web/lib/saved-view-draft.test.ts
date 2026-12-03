@@ -6,7 +6,7 @@ import {
   changeViewGrouping,
   duplicateSavedViewDraft,
   type SavedViewDraft,
-} from "./saved-view-draft.ts";
+} from "@task/ui/view-models";
 
 const draft: SavedViewDraft = {
   name: "Album matrix",

@@ -1,12 +1,7 @@
+import type { WorkspaceRealtimeConnectionStatus } from "@task/ui";
 import type { WorkspaceBootstrap } from "./workspace-contracts";
 
-export type WorkspaceRealtimeConnectionStatus =
-  | "connecting"
-  | "idle"
-  | "live"
-  | "offline"
-  | "reconnecting";
-
+export type { WorkspaceRealtimeConnectionStatus } from "@task/ui";
 export type WorkspaceRealtimeConnectionLifecycle = Readonly<{
   hasConnected: boolean;
   status: WorkspaceRealtimeConnectionStatus;

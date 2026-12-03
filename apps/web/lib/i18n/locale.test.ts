@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseLocalePreference, resolveLocale } from "./locale.ts";
+import { parseLocalePreference, resolveLocale } from "@task/ui/locale";
 
 test("system locale supports Russian and falls back to English", () => {
   assert.equal(resolveLocale("system", "ru-RU"), "ru");

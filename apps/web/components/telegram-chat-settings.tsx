@@ -1,12 +1,11 @@
 "use client";
 
 import type { IntegrationCatalogItem, WorkspaceIntegrationConnection } from "@task/api-client";
-import { Card, Flex, Switch, Text } from "@task/ui";
-import { ArrowLeft } from "lucide-react";
+import { ChatSettings, Text } from "@task/ui";
+import { useI18n } from "@task/ui/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
-import { useI18n } from "../lib/i18n/i18n";
 import { useWorkspaceData } from "../lib/use-workspace-data";
 import { isApiFailure } from "../lib/workspace-contracts";
 import {
@@ -124,45 +123,17 @@ export function TelegramChatSettings({
       : workspacePageHref(data.workspace.slug, "settings/integrations");
 
   return (
-    <>
-      <Flex direction="column" gap="2" align="start">
-        <Link href={integrationsHref}>
-          <Flex align="center" gap="1">
-            <ArrowLeft size={14} />
-            <Text size="2">{t("integrations.backToIntegrations")}</Text>
-          </Flex>
-        </Link>
-        <div className="page-heading">
-          <div>
-            <h1>{chatName}</h1>
-            <p>{t("integrations.telegramChatSettingsSubtitle")}</p>
-          </div>
-        </div>
-      </Flex>
-      {error !== null && <Text color="red">{error}</Text>}
-      {connection !== null && (
-        <Card className="panel">
-          <Flex align="center" gap="4" justify="between">
-            <Flex direction="column" gap="1">
-              <Text weight="bold">{t("integrations.telegramHistoryAccess")}</Text>
-              <Text color="gray" size="2">
-                {t("integrations.telegramHistoryAccessDescription")}
-              </Text>
-              {saveState !== "idle" && (
-                <Text color="gray" size="1">
-                  {saveState === "saving" ? t("common.saving") : t("common.saved")}
-                </Text>
-              )}
-            </Flex>
-            <Switch
-              aria-label={t("integrations.telegramHistoryAccess")}
-              checked={connection.telegramSettings?.conversationHistoryAccess ?? false}
-              disabled={saveState === "saving"}
-              onCheckedChange={(checked) => void updateHistoryAccess(checked)}
-            />
-          </Flex>
-        </Card>
-      )}
-    </>
+    <ChatSettings
+      backLink={(children) => <Link href={integrationsHref}>{children}</Link>}
+      chatName={chatName}
+      error={error}
+      checked={
+        connection === null
+          ? null
+          : (connection.telegramSettings?.conversationHistoryAccess ?? false)
+      }
+      saveState={saveState}
+      updateHistoryAccess={updateHistoryAccess}
+    />
   );
 }

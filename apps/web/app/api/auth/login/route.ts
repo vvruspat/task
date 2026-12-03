@@ -1,6 +1,6 @@
+import { localeCookieName } from "@task/ui/locale";
 import { NextResponse } from "next/server";
 import { createBackendSession, sessionCookieName } from "../../../../lib/auth";
-import { localeCookieName } from "../../../../lib/i18n/locale";
 
 export async function POST(request: Request): Promise<NextResponse> {
   const body: unknown = await request.json().catch((): null => null);

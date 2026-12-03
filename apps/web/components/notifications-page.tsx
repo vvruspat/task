@@ -1,11 +1,11 @@
 "use client";
 
-import { Avatar, Badge, Box, Flex, Heading, Text } from "@radix-ui/themes";
 import type { NotificationItem } from "@task/api-client";
-import { AtSign, Bell, CircleDot, UserCheck } from "lucide-react";
+import { NotificationFeed, NotificationSummary } from "@task/ui";
+import { useI18n } from "@task/ui/i18n";
+import { AtSign, CircleDot, UserCheck } from "lucide-react";
 import Link from "next/link";
 import type { ReactElement, ReactNode } from "react";
-import { useI18n } from "../lib/i18n/i18n";
 import { formatActivityTime } from "../lib/task-activity";
 import { useNotificationFeed } from "../lib/use-notifications";
 import { useWorkspaceData } from "../lib/use-workspace-data";
@@ -20,40 +20,24 @@ export function NotificationsPage(): ReactNode {
   const feed = matchesWorkspace ? notificationState.feed : null;
 
   return (
-    <Box className="notifications-page">
-      <Flex align="center" justify="between">
-        <Box>
-          <Heading as="h1" size="7">
-            {t("notifications.title")}
-          </Heading>
-          <Text color="gray" size="3">
-            {t("notifications.subtitle")}
-          </Text>
-        </Box>
-        {feed !== null && <Badge color="gray">{feed.items.length}</Badge>}
-      </Flex>
-      {feed === null && error === null && <Text color="gray">{t("common.loading")}</Text>}
-      {error !== null && <Text color="red">{error}</Text>}
-      {feed !== null && feed.items.length === 0 && (
-        <Flex className="notifications-empty" align="center" direction="column" gap="3">
-          <Bell size={28} />
-          <Heading as="h2" size="4">
-            {t("notifications.emptyTitle")}
-          </Heading>
-          <Text color="gray">{t("notifications.emptyText")}</Text>
-        </Flex>
-      )}
-      <Flex className="notification-list" direction="column">
-        {feed?.items.map((item) => (
-          <NotificationRow
-            item={item}
-            key={item.id}
-            locale={locale}
-            workspaceSlug={workspace?.slug ?? ""}
-          />
-        ))}
-      </Flex>
-    </Box>
+    <NotificationFeed
+      title={t("notifications.title")}
+      subtitle={t("notifications.subtitle")}
+      loading={t("common.loading")}
+      emptyTitle={t("notifications.emptyTitle")}
+      emptyText={t("notifications.emptyText")}
+      count={feed?.items.length ?? null}
+      error={error}
+    >
+      {feed?.items.map((item) => (
+        <NotificationRow
+          item={item}
+          key={item.id}
+          locale={locale}
+          workspaceSlug={workspace?.slug ?? ""}
+        />
+      ))}
+    </NotificationFeed>
   );
 }
 
@@ -73,18 +57,13 @@ function NotificationRow({
       className={item.read ? "notification-row" : "notification-row unread"}
       href={workspaceIssueHref(workspaceSlug, item.projectKey, item.taskNumber, item.taskTitle)}
     >
-      <Avatar fallback={notificationIcon(item)} size="2" />
-      <Flex className="notification-copy" direction="column" gap="1">
-        <Text size="2">
-          <strong>{actor}</strong> {notificationMessage(item, t)}
-        </Text>
-        <Text color="gray" size="2">
-          {item.projectKey}-{item.taskNumber} · {item.taskTitle}
-        </Text>
-      </Flex>
-      <Text color="gray" size="1">
-        {formatActivityTime(item.createdAt, locale)}
-      </Text>
+      <NotificationSummary
+        icon={notificationIcon(item)}
+        actor={actor}
+        message={notificationMessage(item, t)}
+        subject={`${item.projectKey}-${item.taskNumber} · ${item.taskTitle}`}
+        time={formatActivityTime(item.createdAt, locale)}
+      />
     </Link>
   );
 }

@@ -1,11 +1,10 @@
 "use client";
 
 import type { IntegrationCatalogItem, YandexDiskFolderAssignment } from "@task/api-client";
-import { Button, Flex, Text, TextField } from "@task/ui";
-import { ExternalLink, FolderOpen } from "lucide-react";
+import { FolderAssignment, Text, TextField } from "@task/ui";
+import { useI18n } from "@task/ui/i18n";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
-import { useI18n } from "../lib/i18n/i18n";
 import { isApiFailure } from "../lib/workspace-contracts";
 import {
   isIntegrationCatalog,
@@ -121,54 +120,30 @@ export function YandexDiskFolderAssignmentControl({
   if (!available) return null;
 
   return (
-    <Flex direction="column" gap="2" align="start">
-      <Flex align="center" gap="2" wrap="wrap">
-        <Text color="gray" size="2">
-          {folder === null ? t("integrations.yandexFolderNotAssigned") : t("files.yandexDisk")}
-        </Text>
-        {folder?.webUrl !== null && folder?.webUrl !== undefined && (
-          <Text asChild size="2" weight="medium">
-            <a href={folder.webUrl} rel="noreferrer" target="_blank">
-              {folder.name} <ExternalLink size={12} />
-            </a>
-          </Text>
-        )}
-      </Flex>
-      <Flex
-        direction={compact ? "column" : "row"}
-        gap="2"
-        align={compact ? "start" : "center"}
-        wrap="wrap"
-      >
-        <TextField.Root
-          aria-label={t("integrations.yandexFolderPath")}
-          disabled={pending}
-          placeholder={t("integrations.yandexFolderPathPlaceholder")}
-          size="1"
-          value={path}
-          onChange={(event) => setPath(event.target.value)}
-        />
-        <Button
-          disabled={pending || path.trim().length === 0}
-          size="1"
-          type="button"
-          variant="soft"
-          onClick={() => void selectFolder()}
-        >
-          <FolderOpen size={14} />
-          {pending
-            ? t("integrations.savingFolder")
-            : folder === null
-              ? t("integrations.assignFolder")
-              : t("integrations.changeFolder")}
-        </Button>
-      </Flex>
-      {error !== null && (
-        <Text color="red" size="1">
-          {error}
-        </Text>
-      )}
-    </Flex>
+    <FolderAssignment
+      compact={compact}
+      label={folder === null ? t("integrations.yandexFolderNotAssigned") : t("files.yandexDisk")}
+      link={folder?.webUrl == null ? undefined : { href: folder.webUrl, label: folder.name }}
+      error={error}
+      actionLabel={
+        pending
+          ? t("integrations.savingFolder")
+          : folder === null
+            ? t("integrations.assignFolder")
+            : t("integrations.changeFolder")
+      }
+      disabled={pending || path.trim().length === 0}
+      onSelect={selectFolder}
+    >
+      <TextField.Root
+        aria-label={t("integrations.yandexFolderPath")}
+        disabled={pending}
+        placeholder={t("integrations.yandexFolderPathPlaceholder")}
+        size="1"
+        value={path}
+        onChange={(event) => setPath(event.target.value)}
+      />
+    </FolderAssignment>
   );
 }
 

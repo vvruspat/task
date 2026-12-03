@@ -1,48 +1,11 @@
 "use client";
 
-import "./agent-chat.css";
-import {
-  AssistantRuntimeProvider,
-  type ChatModelAdapter,
-  ComposerPrimitive,
-  MessagePrimitive,
-  ThreadPrimitive,
-  useLocalRuntime,
-  useMessage,
-} from "@assistant-ui/react";
-import * as Dialog from "@radix-ui/react-dialog";
-import { Button, DropdownMenu, IconButton, Spinner, TextField } from "@radix-ui/themes";
+import { type ChatModelAdapter, useLocalRuntime } from "@assistant-ui/react";
 import type { AgentChatDetail, AgentChatSummary } from "@task/api-client";
-import { MarkdownContent } from "@task/ui";
-import {
-  Bot,
-  Check,
-  ChevronDown,
-  CircleCheck,
-  CircleX,
-  Copy,
-  LoaderCircle,
-  MessageSquare,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Search,
-  Send,
-  Sparkles,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Box, ChatThread, ChatWorkspace, LayerDialog } from "@task/ui";
+import { useI18n } from "@task/ui/i18n";
 import { usePathname, useSearchParams } from "next/navigation";
-import {
-  createContext,
-  type ReactNode,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
-import { useI18n } from "../lib/i18n/i18n";
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { notifyWorkspaceDataChanged, useWorkspaceData } from "../lib/use-workspace-data";
 import { useWorkspaceOverlayStore } from "../lib/workspace-overlay-store";
 import { useWorkspaceSelectionStore } from "../lib/workspace-selection-store";
@@ -67,23 +30,11 @@ type AgentStreamEvent =
 
 type AgentActivity = Extract<AgentStreamEvent, { type: "status" }>;
 
-type AgentProgressContextValue = {
-  activities: AgentActivity[];
-  startedAt: number | null;
-  completedAt: number | null;
-};
-
-const AgentProgressContext = createContext<AgentProgressContextValue>({
-  activities: [],
-  startedAt: null,
-  completedAt: null,
-});
-
 export function AgentPage(): ReactNode {
   return (
-    <div className="agent-page">
+    <Box className="agent-page">
       <AgentChatSystem />
-    </div>
+    </Box>
   );
 }
 
@@ -92,15 +43,16 @@ export function AgentDrawer(): ReactNode {
   const open = useWorkspaceOverlayStore((state) => state.agentOpen);
   const setOpen = useWorkspaceOverlayStore((state) => state.setAgentOpen);
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="agent-drawer-overlay" />
-        <Dialog.Content className="agent-drawer" aria-describedby={undefined}>
-          <Dialog.Title className="agent-visually-hidden">{t("agent.chats")}</Dialog.Title>
-          <AgentChatSystem onClose={() => setOpen(false)} />
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <LayerDialog
+      open={open}
+      onOpenChange={setOpen}
+      overlayClassName="agent-drawer-overlay"
+      className="agent-drawer"
+      title={t("agent.chats")}
+      titleClassName="agent-visually-hidden"
+    >
+      <AgentChatSystem onClose={() => setOpen(false)} />
+    </LayerDialog>
   );
 }
 
@@ -234,153 +186,34 @@ function AgentChatSystem({ onClose }: Readonly<{ onClose?: () => void }>): React
   };
 
   return (
-    <div className="agent-chat-system">
-      <aside className="agent-chat-list">
-        <div className="agent-chat-list-header">
-          <div className="agent-chat-brand">
-            <Bot size={18} />
-            <strong>{t("common.agent")}</strong>
-          </div>
-          <IconButton
-            type="button"
-            variant="ghost"
-            color="gray"
-            aria-label={t("agent.newChat")}
-            onClick={startNewChat}
-          >
-            <Plus size={18} />
-          </IconButton>
-        </div>
-        <Button className="agent-new-chat" variant="soft" color="gray" onClick={startNewChat}>
-          <Pencil size={15} /> {t("agent.newChat")}
-        </Button>
-        <TextField.Root
-          className="agent-chat-search"
-          value={query}
-          onChange={(event) => setQuery(event.currentTarget.value)}
-          placeholder={t("agent.searchChats")}
-        >
-          <TextField.Slot>
-            <Search size={14} />
-          </TextField.Slot>
-          {query.length > 0 && (
-            <TextField.Slot>
-              <IconButton
-                size="1"
-                variant="ghost"
-                color="gray"
-                aria-label={t("agent.clearSearch")}
-                onClick={() => setQuery("")}
-              >
-                <X size={13} />
-              </IconButton>
-            </TextField.Slot>
-          )}
-        </TextField.Root>
-        <div className="agent-chat-items">
-          {chats.length === 0 && (
-            <p className="agent-chat-list-empty">
-              {query.length > 0 ? t("agent.noResults") : t("agent.noChats")}
-            </p>
-          )}
-          {chats.map((item) => (
-            <div
-              key={item.id}
-              className={`agent-chat-item${selectedChatId === item.id ? " is-active" : ""}`}
-            >
-              {editingChatId === item.id ? (
-                <input
-                  className="agent-chat-rename"
-                  defaultValue={item.title}
-                  ref={(element) => element?.focus()}
-                  onBlur={(event) => {
-                    if (event.currentTarget.getAttribute("data-cancelled") !== "true") {
-                      void renameChat(item.id, event.currentTarget.value);
-                    }
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") void renameChat(item.id, event.currentTarget.value);
-                    if (event.key === "Escape") {
-                      event.currentTarget.setAttribute("data-cancelled", "true");
-                      setEditingChatId(null);
-                    }
-                  }}
-                />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setError(null);
-                    setSelectedChatId(item.id);
-                  }}
-                  onDoubleClick={() => setEditingChatId(item.id)}
-                  aria-label={t("agent.openChat", { title: item.title })}
-                >
-                  <MessageSquare size={14} />
-                  <span>{item.title}</span>
-                </button>
-              )}
-              <DropdownMenu.Root>
-                <DropdownMenu.Trigger>
-                  <IconButton
-                    type="button"
-                    size="1"
-                    variant="ghost"
-                    color="gray"
-                    aria-label={t("agent.chatMenu", { title: item.title })}
-                  >
-                    <MoreHorizontal size={15} />
-                  </IconButton>
-                </DropdownMenu.Trigger>
-                <DropdownMenu.Content align="end">
-                  <DropdownMenu.Item onSelect={() => setEditingChatId(item.id)}>
-                    <Pencil size={14} />
-                    {t("agent.rename")}
-                  </DropdownMenu.Item>
-                  <DropdownMenu.Item color="red" onSelect={() => void deleteChat(item.id)}>
-                    <Trash2 size={14} />
-                    {t("agent.delete")}
-                  </DropdownMenu.Item>
-                </DropdownMenu.Content>
-              </DropdownMenu.Root>
-            </div>
-          ))}
-        </div>
-      </aside>
-      <section className="agent-conversation-panel">
-        <header className="agent-conversation-header">
-          <div>
-            <strong>{chat?.title ?? t("agent.newChat")}</strong>
-            <span>{chat === null ? t("agent.startConversation") : t("agent.contextSaved")}</span>
-          </div>
-          {onClose !== undefined && (
-            <IconButton
-              type="button"
-              variant="ghost"
-              color="gray"
-              aria-label={t("agent.close")}
-              onClick={onClose}
-            >
-              <X size={18} />
-            </IconButton>
-          )}
-        </header>
-        {error !== null && <div className="agent-system-error">{error}</div>}
-        {loading ? (
-          <div className="agent-chat-loading">
-            <Spinner size="3" />
-          </div>
-        ) : (
-          <AgentConversation
-            key={chat?.id ?? "new-chat"}
-            chat={chat}
-            projectId={projectId}
-            workspaceId={workspaceId}
-            onTurnDone={handleTurnDone}
-          />
-        )}
-      </section>
-    </div>
+    <ChatWorkspace
+      chats={chats}
+      query={query}
+      setQuery={setQuery}
+      editingChatId={editingChatId}
+      setEditingChatId={setEditingChatId}
+      selectedChatId={selectedChatId}
+      selectChat={(id) => {
+        setError(null);
+        setSelectedChatId(id);
+      }}
+      startNewChat={startNewChat}
+      deleteChat={deleteChat}
+      renameChat={renameChat}
+      title={chat?.title ?? null}
+      onClose={onClose}
+      error={error}
+      loading={loading}
+      conversation={
+        <AgentConversation
+          key={chat?.id ?? "new-chat"}
+          chat={chat}
+          projectId={projectId}
+          workspaceId={workspaceId}
+          onTurnDone={handleTurnDone}
+        />
+      }
+    />
   );
 }
 
@@ -452,38 +285,12 @@ function AgentConversation({
   const runtime = useLocalRuntime(adapter, { initialMessages });
 
   return (
-    <AgentProgressContext.Provider value={{ activities, startedAt, completedAt }}>
-      <AssistantRuntimeProvider runtime={runtime}>
-        <ThreadPrimitive.Root className="agent-thread">
-          <ThreadPrimitive.Viewport className="agent-thread-viewport">
-            <ThreadPrimitive.Empty>
-              <div className="agent-empty">
-                <span>
-                  <Sparkles size={22} />
-                </span>
-                <h2>{t("agent.helpTitle")}</h2>
-                <p>{t("agent.helpText")}</p>
-              </div>
-            </ThreadPrimitive.Empty>
-            <ThreadPrimitive.Messages components={{ UserMessage, AssistantMessage }} />
-            <div className="agent-composer-wrap">
-              <ComposerPrimitive.Root className="agent-composer">
-                <ComposerPrimitive.Input
-                  className="agent-composer-input"
-                  placeholder={t("agent.placeholder")}
-                />
-                <ComposerPrimitive.Send asChild>
-                  <Button aria-label={t("agent.send")} size="2">
-                    <Send size={16} />
-                  </Button>
-                </ComposerPrimitive.Send>
-              </ComposerPrimitive.Root>
-              <small>{t("agent.shortcut")}</small>
-            </div>
-          </ThreadPrimitive.Viewport>
-        </ThreadPrimitive.Root>
-      </AssistantRuntimeProvider>
-    </AgentProgressContext.Provider>
+    <ChatThread
+      runtime={runtime}
+      activities={activities}
+      startedAt={startedAt}
+      completedAt={completedAt}
+    />
   );
 }
 
@@ -491,167 +298,6 @@ function upsertAgentActivity(current: AgentActivity[], next: AgentActivity): Age
   const index = current.findIndex((activity) => activity.id === next.id);
   if (index === -1) return [...current, next];
   return current.map((activity, activityIndex) => (activityIndex === index ? next : activity));
-}
-
-function UserMessage(): ReactNode {
-  return (
-    <MessagePrimitive.Root className="agent-message agent-message-user">
-      <div className="agent-message-content">
-        <MessagePrimitive.Parts />
-        <MessageCopyAction />
-      </div>
-    </MessagePrimitive.Root>
-  );
-}
-
-function AssistantMessage(): ReactNode {
-  const { t } = useI18n();
-  const progress = useContext(AgentProgressContext);
-  const isLast = useMessage((message) => message.isLast);
-  return (
-    <MessagePrimitive.Root className="agent-message agent-message-assistant">
-      <span className="agent-message-icon">
-        <Bot size={15} />
-      </span>
-      <div className="agent-message-content">
-        {isLast && progress.activities.length > 0 && <AgentActivityPanel {...progress} />}
-        <MessagePrimitive.Parts components={{ Text: AgentMarkdownText }} />
-        <MessagePrimitive.Error>
-          <p className="agent-message-error">{t("agent.responseError")}</p>
-        </MessagePrimitive.Error>
-        <MessageCopyAction />
-      </div>
-    </MessagePrimitive.Root>
-  );
-}
-
-function AgentMarkdownText({ text }: Readonly<{ text: string }>): ReactNode {
-  return <MarkdownContent className="agent-artifact-markdown" value={text} />;
-}
-
-function AgentActivityPanel({
-  activities,
-  startedAt,
-  completedAt,
-}: Readonly<AgentProgressContextValue>): ReactNode {
-  const { t } = useI18n();
-  const [expanded, setExpanded] = useState(true);
-  const [now, setNow] = useState(() => Date.now());
-  const running = activities.some((activity) => activity.state === "running");
-
-  useEffect(() => {
-    if (!running) return;
-    const interval = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(interval);
-  }, [running]);
-
-  const current = [...activities].reverse().find((activity) => activity.state === "running");
-  const elapsedSeconds =
-    startedAt === null ? 0 : Math.max(0, Math.round(((completedAt ?? now) - startedAt) / 1000));
-  const summary =
-    current?.label ??
-    (activities.some((activity) => activity.state === "error")
-      ? t("agent.error")
-      : t("agent.done"));
-
-  return (
-    <section className="agent-activity" aria-live="polite">
-      <button
-        type="button"
-        className="agent-activity-toggle"
-        aria-expanded={expanded}
-        onClick={() => setExpanded((value) => !value)}
-      >
-        {running ? (
-          <LoaderCircle className="agent-activity-spin" size={15} />
-        ) : (
-          <CircleCheck size={15} />
-        )}
-        <span>{summary}</span>
-        <small>{t("agent.elapsedSeconds", { count: elapsedSeconds })}</small>
-        <ChevronDown className={expanded ? "is-expanded" : ""} size={15} />
-      </button>
-      {expanded && (
-        <div className="agent-activity-list">
-          {activities.map((activity) => (
-            <div key={activity.id} data-state={activity.state}>
-              {activity.state === "running" && (
-                <LoaderCircle className="agent-activity-spin" size={14} />
-              )}
-              {activity.state === "complete" && <CircleCheck size={14} />}
-              {activity.state === "error" && <CircleX size={14} />}
-              <span>{activity.label}</span>
-            </div>
-          ))}
-        </div>
-      )}
-    </section>
-  );
-}
-
-function MessageCopyAction(): ReactNode {
-  const { t } = useI18n();
-  const text = useMessage((message) =>
-    message.content
-      .filter((part) => part.type === "text")
-      .map((part) => part.text)
-      .join("\n"),
-  );
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timeout = window.setTimeout(() => setCopied(false), 2000);
-    return () => window.clearTimeout(timeout);
-  }, [copied]);
-
-  const copyMessage = async (): Promise<void> => {
-    if (text.length === 0) return;
-    await copyTextToClipboard(text, t("agent.copyError"));
-    setCopied(true);
-  };
-
-  return (
-    <div className="agent-message-actions">
-      <button
-        type="button"
-        className="agent-message-copy"
-        data-copied={copied ? "true" : undefined}
-        disabled={text.length === 0}
-        aria-label={copied ? t("agent.messageCopied") : t("agent.copyMessage")}
-        title={copied ? t("agent.copied") : t("agent.copyMessage")}
-        onClick={() => void copyMessage()}
-      >
-        <span className="agent-copy-idle">
-          <Copy size={14} />
-        </span>
-        <span className="agent-copy-done" aria-live="polite">
-          <Check size={14} />
-          <span className="agent-visually-hidden">{t("agent.copied")}</span>
-        </span>
-      </button>
-    </div>
-  );
-}
-
-async function copyTextToClipboard(text: string, fallback: string): Promise<void> {
-  if (window.navigator.clipboard !== undefined) {
-    try {
-      await window.navigator.clipboard.writeText(text);
-      return;
-    } catch {}
-  }
-
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.setAttribute("readonly", "");
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  document.body.append(textarea);
-  textarea.select();
-  const copied = document.execCommand("copy");
-  textarea.remove();
-  if (!copied) throw new Error(fallback);
 }
 
 async function* streamAgentResponse(

@@ -1,20 +1,9 @@
 "use client";
 
-import {
-  AlertDialog,
-  Avatar,
-  Badge,
-  Button,
-  Flex,
-  IconButton,
-  Select,
-  Table,
-  Text,
-} from "@task/ui";
-import { Trash2 } from "lucide-react";
+import { MemberTable } from "@task/ui";
+import { useI18n } from "@task/ui/i18n";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { useI18n } from "../lib/i18n/i18n";
 import { updateWorkspaceData } from "../lib/use-workspace-data";
 import { canManageWorkspaceMember, type WorkspaceBootstrap } from "../lib/workspace-contracts";
 
@@ -84,115 +73,15 @@ export function WorkspaceMembersManager({
   }
 
   return (
-    <Flex direction="column" gap="3">
-      <Table.Root variant="surface">
-        <Table.Header>
-          <Table.Row>
-            <Table.ColumnHeaderCell>{t("common.name")}</Table.ColumnHeaderCell>
-            <Table.ColumnHeaderCell>{t("common.email")}</Table.ColumnHeaderCell>
-            <Table.ColumnHeaderCell>{t("invitations.role")}</Table.ColumnHeaderCell>
-            <Table.ColumnHeaderCell />
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
-          {members.map((member) => {
-            const manageable = canManageWorkspaceMember(currentMember, member);
-            return (
-              <Table.Row key={member.id}>
-                <Table.RowHeaderCell>
-                  <Flex align="center" gap="2">
-                    <Avatar
-                      fallback={member.displayName.slice(0, 1)}
-                      src={member.avatarUrl ?? undefined}
-                      size="1"
-                      color="indigo"
-                    />
-                    <Text size="2" weight="medium">
-                      {member.displayName}
-                    </Text>
-                  </Flex>
-                </Table.RowHeaderCell>
-                <Table.Cell>
-                  <Text size="2" color="gray">
-                    {member.email ?? "—"}
-                  </Text>
-                </Table.Cell>
-                <Table.Cell>
-                  {manageable && member.role !== "owner" ? (
-                    <Select.Root
-                      value={member.role}
-                      disabled={busyMemberId !== null}
-                      onValueChange={(value) => {
-                        if (isAssignableRole(value)) void updateRole(member, value);
-                      }}
-                    >
-                      <Select.Trigger
-                        aria-label={t("workspace.memberRoleLabel", { name: member.displayName })}
-                        variant="surface"
-                      />
-                      <Select.Content>
-                        <Select.Item value="admin">{t("workspace.role.admin")}</Select.Item>
-                        <Select.Item value="member">{t("workspace.role.member")}</Select.Item>
-                        <Select.Item value="guest">{t("workspace.role.guest")}</Select.Item>
-                      </Select.Content>
-                    </Select.Root>
-                  ) : (
-                    <Badge color={member.role === "owner" ? "indigo" : "gray"} variant="soft">
-                      {t(`workspace.role.${member.role}`)}
-                    </Badge>
-                  )}
-                </Table.Cell>
-                <Table.Cell>
-                  {manageable && (
-                    <AlertDialog.Root>
-                      <AlertDialog.Trigger>
-                        <IconButton
-                          aria-label={t("workspace.removeMember", { name: member.displayName })}
-                          color="red"
-                          disabled={busyMemberId !== null}
-                          size="1"
-                          variant="ghost"
-                        >
-                          <Trash2 size={14} />
-                        </IconButton>
-                      </AlertDialog.Trigger>
-                      <AlertDialog.Content maxWidth="440px">
-                        <AlertDialog.Title>{t("workspace.removeMemberTitle")}</AlertDialog.Title>
-                        <AlertDialog.Description size="2">
-                          {t("workspace.removeMemberConfirm", { name: member.displayName })}
-                        </AlertDialog.Description>
-                        <Flex justify="end" gap="3" mt="4">
-                          <AlertDialog.Cancel>
-                            <Button color="gray" variant="soft">
-                              {t("common.cancel")}
-                            </Button>
-                          </AlertDialog.Cancel>
-                          <AlertDialog.Action>
-                            <Button color="red" onClick={() => void removeMember(member)}>
-                              {t("common.delete")}
-                            </Button>
-                          </AlertDialog.Action>
-                        </Flex>
-                      </AlertDialog.Content>
-                    </AlertDialog.Root>
-                  )}
-                </Table.Cell>
-              </Table.Row>
-            );
-          })}
-        </Table.Body>
-      </Table.Root>
-      {error !== null && (
-        <Text color="red" size="2">
-          {error}
-        </Text>
-      )}
-    </Flex>
+    <MemberTable
+      members={members}
+      canManage={(member) => canManageWorkspaceMember(currentMember, member)}
+      updateRole={updateRole}
+      removeMember={removeMember}
+      busyMemberId={busyMemberId}
+      error={error}
+    />
   );
-}
-
-function isAssignableRole(value: string): value is AssignableRole {
-  return value === "admin" || value === "member" || value === "guest";
 }
 
 async function readError(response: Response, fallback: string): Promise<string> {
