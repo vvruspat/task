@@ -1,5 +1,5 @@
 import { Grid3X3 } from "lucide-react";
-import { Fragment, type ReactNode } from "react";
+import { type CSSProperties, Fragment, type ReactNode } from "react";
 
 type MatrixRow<T> = Readonly<{
   key: string;
@@ -42,17 +42,32 @@ export function TaskMatrix<T extends { id: string; title: string }>({
     );
   }
 
+  const dimensions: CSSProperties & {
+    "--matrix-columns": number;
+    "--matrix-secondary-width": string;
+  } = {
+    "--matrix-columns": matrix.columns.length,
+    "--matrix-secondary-width":
+      secondaryLabel === undefined ? "0px" : "var(--matrix-component-width, 122px)",
+  };
   return (
-    <div className="template-matrix-scroll">
+    <div className="template-matrix-scroll" style={dimensions}>
       <table className="template-matrix">
+        <colgroup>
+          <col className="matrix-primary-col" />
+          {secondaryLabel !== undefined && <col className="matrix-secondary-col" />}
+          {matrix.columns.map((column) => (
+            <col key={column.id} />
+          ))}
+        </colgroup>
         <thead>
           <tr>
             <th className="matrix-primary-heading" scope="col">
-              {primaryLabel}
+              <span className="matrix-axis-label">{primaryLabel}</span>
             </th>
             {secondaryLabel !== undefined && (
               <th className="matrix-secondary-heading" scope="col">
-                {secondaryLabel}
+                <span className="matrix-axis-label">{secondaryLabel}</span>
               </th>
             )}
             {matrix.columns.map((task) => (
@@ -79,12 +94,12 @@ export function TaskMatrix<T extends { id: string; title: string }>({
                     scope={secondaryLabel === undefined ? "row" : "rowgroup"}
                     rowSpan={group.rows.length}
                   >
-                    {group.title ?? emptyPrimary}
+                    <span className="matrix-axis-label">{group.title ?? emptyPrimary}</span>
                   </th>
                 )}
                 {secondaryLabel !== undefined && (
                   <th className="matrix-secondary-heading" scope="row">
-                    {row.title ?? emptySecondary}
+                    <span className="matrix-axis-label">{row.title ?? emptySecondary}</span>
                   </th>
                 )}
                 {row.cells.map((tasks, index) => {

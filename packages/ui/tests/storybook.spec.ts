@@ -132,3 +132,45 @@ test("saving a copy keeps the source layout and suggests an independent name", a
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toBeHidden();
 });
+
+for (const appearance of ["light", "dark"]) {
+  test("album matrix and task drawer share the " + appearance + " theme", async ({ page }) => {
+    const id = "pages-savedviewsscreen--album-production";
+    await page.goto("/iframe.html?id=" + id + "&viewMode=story&globals=appearance:" + appearance);
+    await expect(page.locator("#storybook-root")).toHaveAttribute("data-story-ready", id);
+    const matrix = page.getByRole("table");
+    await expect(matrix.getByRole("columnheader")).toHaveCount(11);
+    const card = matrix.locator(".template-matrix-cell:has(.template-matrix-preview)").first();
+    const surface = await card.evaluate((element) => getComputedStyle(element).backgroundColor);
+    await card.getByRole("button", { name: /change status/i }).click();
+    await page.getByRole("button", { name: "In review", exact: true }).click();
+    await expect(card.getByRole("button", { name: /change status.*in review/i })).toBeVisible();
+    await card.getByRole("button", { name: /open.*compose/i }).focus();
+    await page.keyboard.press("Enter");
+    const drawer = page.getByRole("dialog");
+    await expect(drawer).toHaveCSS("color-scheme", appearance);
+    await expect(drawer).toHaveCSS("background-color", surface);
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    await page.getByRole("button", { name: "Board", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Board", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await page.getByRole("button", { name: "Matrix", exact: true }).click();
+    await expect(matrix).toBeVisible();
+  });
+}
+
+test("on narrow screens the matrix scrolls horizontally within the workspace", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openStory(page, "pages-savedviewsscreen--album-production");
+  const matrix = page.locator(".template-matrix-scroll");
+  expect(
+    await matrix.evaluate((element) => {
+      element.scrollLeft = 240;
+      return element.scrollLeft;
+    }),
+  ).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});

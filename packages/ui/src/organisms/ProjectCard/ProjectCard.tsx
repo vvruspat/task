@@ -20,7 +20,7 @@ export function ProjectCard({
     <>
       <div>
         <span className="cover">{title.slice(0, 1)}</span>
-        <Badge color="indigo">{status}</Badge>
+        <Badge color="orange">{status}</Badge>
       </div>
       <h2>{title}</h2>
       {description === null ? (

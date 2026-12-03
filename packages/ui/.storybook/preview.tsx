@@ -1,6 +1,6 @@
-import { Theme } from "@radix-ui/themes";
 import type { Preview } from "@storybook/react-vite";
 import { I18nProvider } from "../src/i18n/i18n.js";
+import { ProductTheme } from "../src/theme.js";
 import "../src/styles/themes.css";
 import "../src/styles/workspace.css";
 
@@ -16,12 +16,7 @@ const preview: Preview = {
   initialGlobals: { locale: "en", appearance: "light" },
   decorators: [
     (Story, context) => (
-      <Theme
-        accentColor="indigo"
-        grayColor="gray"
-        radius="small"
-        appearance={context.globals["appearance"] === "dark" ? "dark" : "light"}
-      >
+      <ProductTheme appearance={context.globals["appearance"] === "dark" ? "dark" : "light"}>
         <I18nProvider
           key={context.globals["locale"]}
           initialLocale={context.globals["locale"] === "ru" ? "ru" : "en"}
@@ -29,7 +24,7 @@ const preview: Preview = {
         >
           <Story />
         </I18nProvider>
-      </Theme>
+      </ProductTheme>
     ),
   ],
   parameters: {

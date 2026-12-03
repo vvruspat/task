@@ -1,8 +1,9 @@
 "use client";
-import { Avatar, Badge, Flex, IconButton, Select, Table, Text } from "@radix-ui/themes";
+import { Badge, Flex, IconButton, Select, Table, Text } from "@radix-ui/themes";
 import type { WorkspaceMember } from "@task/api-client";
 import { Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
+import { MemberAvatar } from "../../atoms/MemberAvatar/MemberAvatar.js";
 import { useI18n } from "../../i18n/i18n.js";
 import { ConfirmationDialog } from "../../organisms/ConfirmationDialog/ConfirmationDialog.js";
 
@@ -42,12 +43,7 @@ export function MemberTable({
               <Table.Row key={member.id}>
                 <Table.RowHeaderCell>
                   <Flex align="center" gap="2">
-                    <Avatar
-                      fallback={member.displayName.slice(0, 1)}
-                      src={member.avatarUrl ?? undefined}
-                      size="1"
-                      color="indigo"
-                    />
+                    <MemberAvatar member={member} />
                     <Text size="2" weight="medium">
                       {member.displayName}
                     </Text>
@@ -78,7 +74,7 @@ export function MemberTable({
                       </Select.Content>
                     </Select.Root>
                   ) : (
-                    <Badge color={member.role === "owner" ? "indigo" : "gray"} variant="soft">
+                    <Badge color={member.role === "owner" ? "orange" : "gray"} variant="soft">
                       {t(`workspace.role.${member.role}`)}
                     </Badge>
                   )}

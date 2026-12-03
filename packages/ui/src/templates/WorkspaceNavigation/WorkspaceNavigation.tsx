@@ -26,6 +26,7 @@ import {
   Workflow,
 } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
+import { MemberAvatar } from "../../atoms/MemberAvatar/MemberAvatar.js";
 import { useI18n } from "../../i18n/i18n.js";
 import type { MessageKey } from "../../i18n/messages.js";
 import { WorkspaceFrame } from "../../templates/WorkspaceFrame/WorkspaceFrame.js";
@@ -136,17 +137,6 @@ export function WorkspaceNavigation({
       compact={sidebarCompact}
       sidebar={
         <>
-          <IconButton
-            className="sidebar-collapse-button"
-            size="1"
-            variant="soft"
-            color="gray"
-            aria-label={sidebarCompact ? t("nav.expandSidebar") : t("nav.collapseSidebar")}
-            title={sidebarCompact ? t("nav.expandSidebar") : t("nav.collapseSidebar")}
-            onClick={toggleSidebar}
-          >
-            {sidebarCompact ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
-          </IconButton>
           <div className="brand">
             {workspace === undefined ? (
               <Link className="brand-home" href="/agent" title={t("common.appName")}>
@@ -348,11 +338,11 @@ export function WorkspaceNavigation({
                 color="gray"
                 title={sidebarCompact ? (currentMember?.displayName ?? t("nav.user")) : undefined}
               >
-                <Avatar
-                  fallback={currentMember?.displayName.slice(0, 1) ?? "?"}
-                  size="2"
-                  color="indigo"
-                />
+                {currentMember ? (
+                  <MemberAvatar member={currentMember} size="2" />
+                ) : (
+                  <Avatar radius="full" size="2" fallback="?" />
+                )}
                 <span className="profile-copy">
                   <strong>{currentMember?.displayName ?? t("nav.user")}</strong>
                   <small>
@@ -378,6 +368,18 @@ export function WorkspaceNavigation({
       header={
         <>
           <nav aria-label={t("nav.breadcrumbs")} className="topbar-breadcrumbs">
+            {" "}
+            <IconButton
+              className="sidebar-collapse-button"
+              size="1"
+              variant="soft"
+              color="gray"
+              aria-label={sidebarCompact ? t("nav.expandSidebar") : t("nav.collapseSidebar")}
+              title={sidebarCompact ? t("nav.expandSidebar") : t("nav.collapseSidebar")}
+              onClick={toggleSidebar}
+            >
+              {sidebarCompact ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
+            </IconButton>
             {breadcrumbs.map((breadcrumb, index) => (
               <span key={`${breadcrumb.href ?? "current"}:${breadcrumb.label}`}>
                 {index > 0 && <ChevronRight aria-hidden="true" size={14} />}
@@ -391,6 +393,15 @@ export function WorkspaceNavigation({
           </nav>
           <div>
             <WorkspaceRealtimeStatusBadge status={connectionStatus} />
+            {workspace && workspace.members.length > 0 && (
+              <ul className="workspace-member-stack" aria-label={t("workspace.members")}>
+                {workspace.members.slice(0, 3).map((member) => (
+                  <li key={member.userId}>
+                    <MemberAvatar member={member} />
+                  </li>
+                ))}
+              </ul>
+            )}
             <Button size="1" onClick={() => setCreateOpen(true)}>
               <Plus size={14} /> {t("common.create")}
             </Button>

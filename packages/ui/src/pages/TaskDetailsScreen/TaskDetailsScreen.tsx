@@ -201,7 +201,11 @@ export function TaskDetailsScreen({
                         href={getIssueHref(projectKey, subtask)}
                         key={subtask.id}
                       >
-                        <TaskStatusIndicator color={subtaskStatus?.color} size="sm" />
+                        <TaskStatusIndicator
+                          done={subtaskStatus?.isDone ?? false}
+                          color={subtaskStatus?.color}
+                          size="sm"
+                        />
                         <span className="issue-subtask-title">{subtask.title}</span>
                         <small>{issueIdentifier(projectKey, subtask.number)}</small>
                       </Link>
@@ -218,7 +222,13 @@ export function TaskDetailsScreen({
             </Text>
             <Separator size="4" />
             <PropertyRow
-              icon={<TaskStatusIndicator color={status?.color} size="md" />}
+              icon={
+                <TaskStatusIndicator
+                  done={status?.isDone ?? false}
+                  color={status?.color}
+                  size="md"
+                />
+              }
               label={t("common.status")}
             >
               <Select.Root
@@ -236,7 +246,8 @@ export function TaskDetailsScreen({
                   {projectStatuses.map((item) => (
                     <Select.Item key={item.id} value={item.id}>
                       <span className="task-status-label">
-                        <TaskStatusIndicator color={item.color} size="xs" /> {item.name}
+                        <TaskStatusIndicator done={item.isDone} color={item.color} size="xs" />{" "}
+                        {item.name}
                       </span>
                     </Select.Item>
                   ))}

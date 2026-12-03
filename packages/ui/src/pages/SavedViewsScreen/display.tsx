@@ -3,9 +3,10 @@ import { Avatar, Text } from "@radix-ui/themes";
 import type { TaskSummary, WorkspaceBootstrap } from "@task/api-client";
 import { isValueGrouping } from "@task/api-client";
 import { SlidersHorizontal, UserRound } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useContext, useMemo } from "react";
 import { CommentCount } from "../../atoms/CommentCount/CommentCount.js";
+import { MemberAvatar } from "../../atoms/MemberAvatar/MemberAvatar.js";
 import { TaskStatusIndicator } from "../../atoms/TaskStatusIndicator/TaskStatusIndicator.js";
 import { useI18n } from "../../i18n/i18n.js";
 import { SearchPicker } from "../../molecules/SearchPicker/SearchPicker.js";
@@ -157,11 +158,8 @@ function MatrixTaskCell({
   const { t } = useI18n();
   const status = data.statuses.find((item) => item.id === task.statusId);
   const assignee = data.workspace.members.find((member) => member.userId === task.assigneeUserId);
-  const style: CSSProperties & { "--matrix-status-color": string } = {
-    "--matrix-status-color": status?.color ?? "#A1A1AA",
-  };
   return (
-    <div className="template-matrix-cell" style={style}>
+    <div className="template-matrix-cell">
       <button
         type="button"
         className="template-matrix-preview"
@@ -169,12 +167,22 @@ function MatrixTaskCell({
         onClick={() => onOpenTask(task)}
       />
       <div className="template-matrix-cell-head">
+        <span>
+          {task.projectKey}-{task.number}
+        </span>
         <TaskStatusPicker
           status={status}
           statuses={data.statuses.filter((item) => item.projectId === task.projectId)}
           onChange={(statusId) => onUpdateTask(task, { operation: "status", statusId })}
         />
-        <strong>{`${task.projectKey}-${task.number}`}</strong>
+      </div>
+      {showTitle && (
+        <Text as="div" size="1" className="template-matrix-cell-title">
+          {task.title}
+        </Text>
+      )}
+      <div className="template-matrix-cell-foot">
+        <TaskCommentCount task={task} />
         <TaskAssigneePicker
           task={task}
           assignee={assignee}
@@ -184,12 +192,6 @@ function MatrixTaskCell({
           }
         />
       </div>
-      {showTitle && (
-        <Text as="div" size="1">
-          {task.title}
-        </Text>
-      )}
-      <TaskCommentCount task={task} />
     </div>
   );
 }
@@ -378,7 +380,7 @@ function TaskStatusPicker({
       choices={statuses.map((item) => ({
         value: item.id,
         label: item.name,
-        icon: <TaskStatusIndicator color={item.color} size="md" />,
+        icon: <TaskStatusIndicator color={item.color} done={item.isDone} size="md" />,
       }))}
       selected={status?.id}
       onChange={onChange}
@@ -387,7 +389,9 @@ function TaskStatusPicker({
       searchLabel={t("views.searchStatus")}
       placeholder={t("views.changeStatusPlaceholder")}
       triggerClassName="task-card-status-trigger"
-      trigger={<TaskStatusIndicator color={status?.color} size="sm" />}
+      trigger={
+        <TaskStatusIndicator color={status?.color} done={status?.isDone ?? false} size="md" />
+      }
     />
   );
 }
@@ -414,13 +418,7 @@ function TaskAssigneePicker({
           value: member.userId,
           label: member.displayName,
           keywords: `${member.displayName} ${member.email ?? ""}`,
-          icon: (
-            <Avatar
-              size="1"
-              src={member.avatarUrl ?? undefined}
-              fallback={memberInitials(member.displayName)}
-            />
-          ),
+          icon: <MemberAvatar member={member} />,
         })),
       ]}
       selected={assignee?.userId ?? null}
@@ -432,28 +430,9 @@ function TaskAssigneePicker({
       placeholder={t("views.assignPlaceholder")}
       triggerClassName="task-card-assignee-trigger"
       contentClassName="assignee"
-      trigger={
-        assignee === undefined ? (
-          unassignedIcon
-        ) : (
-          <Avatar
-            size="1"
-            src={assignee.avatarUrl ?? undefined}
-            fallback={memberInitials(assignee.displayName)}
-          />
-        )
-      }
+      trigger={assignee === undefined ? unassignedIcon : <MemberAvatar member={assignee} />}
     />
   );
-}
-
-function memberInitials(displayName: string): string {
-  return displayName
-    .split(/\s+/u)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toLocaleUpperCase() ?? "")
-    .join("");
 }
 
 function TaskLine({
@@ -468,6 +447,7 @@ function TaskLine({
   onOpenTask: OpenTaskPreview;
 }>): ReactNode {
   const { t } = useI18n();
+  const status = data.statuses.find((item) => item.id === task.statusId);
   const hasSubtasks = subtaskStatusSlices(task.id, data, t("views.noStatus")).length > 0;
   return (
     <TaskItem
@@ -477,10 +457,7 @@ function TaskLine({
       onOpen={() => onOpenTask(task)}
       identifier={<IssueLink task={task} />}
       status={
-        <TaskStatusIndicator
-          color={data.statuses.find((status) => status.id === task.statusId)?.color}
-          size="sm"
-        />
+        <TaskStatusIndicator color={status?.color} done={status?.isDone ?? false} size="sm" />
       }
       legend={hasSubtasks && <SubtaskStatusChart task={task} data={data} compact mode="legend" />}
       properties={<TaskProperties task={task} data={data} properties={properties} />}
@@ -564,15 +541,13 @@ function TaskProperties({
   properties: DisplayProperty[];
 }>): ReactNode {
   const { locale, t } = useI18n();
+  const status = data.statuses.find((item) => item.id === task.statusId);
   return (
     <div className="saved-task-properties">
       {properties.map((property) => (
         <span key={property}>
           {property === "status" && (
-            <TaskStatusIndicator
-              color={data.statuses.find((status) => status.id === task.statusId)?.color}
-              size="xs"
-            />
+            <TaskStatusIndicator color={status?.color} done={status?.isDone ?? false} size="xs" />
           )}
           {propertyValue(property, task, data, locale, t)}
         </span>

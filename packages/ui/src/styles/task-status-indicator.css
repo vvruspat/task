@@ -1,9 +1,12 @@
 .task-status-indicator {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--task-status-color);
   flex: none;
-  border: 2px solid var(--task-status-color);
+  border: 1.6px solid var(--task-status-color);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--task-status-color) 20%, transparent);
+  background: transparent;
 }
 
 .task-status-indicator.xs {

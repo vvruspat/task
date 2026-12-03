@@ -1,6 +1,7 @@
 export * from "@radix-ui/themes";
 export * from "./atoms/CommentCount/CommentCount.js";
 export * from "./atoms/GroupCountBadge/GroupCountBadge.js";
+export * from "./atoms/MemberAvatar/MemberAvatar.js";
 export * from "./atoms/PanelTitle/PanelTitle.js";
 export * from "./atoms/TaskStatusIndicator/TaskStatusIndicator.js";
 export * from "./molecules/FormField/FormField.js";
@@ -65,3 +66,4 @@ export * from "./templates/TaskMatrix/TaskMatrix.js";
 export * from "./templates/WorkspaceFrame/WorkspaceFrame.js";
 export * from "./templates/WorkspaceLoading/WorkspaceLoading.js";
 export * from "./templates/WorkspaceNavigation/WorkspaceNavigation.js";
+export { ProductTheme } from "./theme.js";

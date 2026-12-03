@@ -1,7 +1,7 @@
 .agent-drawer-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 8, 48, 0.24);
+  background: var(--kit-overlay);
   z-index: 20;
 }
 .agent-drawer {
@@ -237,7 +237,7 @@
   padding: var(--space-3) calc(var(--space-4) + 24px) var(--space-3) var(--space-4);
   border-radius: var(--radius-4) var(--radius-4) var(--radius-1) var(--radius-4);
   background: var(--accent-9);
-  color: white;
+  color: var(--kit-accent-ink);
 }
 .agent-message-assistant {
   display: grid;
@@ -355,11 +355,11 @@
   opacity: 0.45;
 }
 .agent-message-user .agent-message-copy {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--kit-accent-ink);
 }
 .agent-message-user .agent-message-copy:hover {
-  background: rgba(255, 255, 255, 0.14);
-  color: white;
+  background: rgb(0 0 0 / 8%);
+  color: var(--kit-accent-ink);
 }
 .agent-copy-idle,
 .agent-copy-done {
@@ -376,7 +376,7 @@
   color: var(--green-11);
 }
 .agent-message-user .agent-message-copy[data-copied="true"] .agent-copy-done {
-  color: white;
+  color: var(--kit-accent-ink);
 }
 .agent-message-error {
   color: var(--red-10);

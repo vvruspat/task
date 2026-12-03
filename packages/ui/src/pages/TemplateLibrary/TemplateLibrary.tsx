@@ -134,7 +134,7 @@ export function TemplateLibrary({
                   <Button
                     key={skill.id}
                     variant={skill.id === selectedSkillId ? "soft" : "ghost"}
-                    color={skill.id === selectedSkillId ? "indigo" : "gray"}
+                    color={skill.id === selectedSkillId ? "orange" : "gray"}
                     onClick={() => onSelect(skill.id)}
                     style={{
                       height: "auto",

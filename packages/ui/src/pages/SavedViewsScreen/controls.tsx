@@ -162,32 +162,23 @@ export function ViewToolbar({
   return (
     <div className="view-toolbar-region">
       <div className="view-toolbar">
-        <div className="layout-toggle">
-          <Button
-            size="1"
-            variant={draft.layout === "list" ? "solid" : "soft"}
-            color={draft.layout === "list" ? "indigo" : "gray"}
-            onClick={() => setDraft(changeSavedViewLayout(draft, "list"))}
-          >
-            <List size={14} /> {t("views.list")}
-          </Button>
-          <Button
-            size="1"
-            variant={draft.layout === "board" ? "solid" : "soft"}
-            color={draft.layout === "board" ? "indigo" : "gray"}
-            onClick={() => setDraft(changeSavedViewLayout(draft, "board"))}
-          >
-            <Columns3 size={14} /> {t("views.board")}
-          </Button>
-          <Button
-            size="1"
-            variant={draft.layout === "matrix" ? "solid" : "soft"}
-            color={draft.layout === "matrix" ? "indigo" : "gray"}
-            onClick={() => setDraft(changeSavedViewLayout(draft, "matrix"))}
-          >
-            <Grid3X3 size={14} /> {t("views.matrix")}
-          </Button>
-        </div>
+        <LayoutToggle draft={draft} setDraft={setDraft} />
+        {activeFilters.length > 0 && (
+          <div className="view-filter-chips">
+            {activeFilters.map((filter) => (
+              <span key={`${filter.field}-${filter.operator}-${filter.value ?? "none"}`}>
+                {filterLabel(filter, data, t)}
+                <button
+                  type="button"
+                  aria-label={t("views.removeFilter", { filter: filterLabel(filter, data, t) })}
+                  onClick={() => removeFilter(filter)}
+                >
+                  <X size={12} />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
         <div className="view-toolbar-actions">
           <ViewFiltersPopover
             key={draft.layout}
@@ -203,22 +194,6 @@ export function ViewToolbar({
           />
         </div>
       </div>
-      {activeFilters.length > 0 && (
-        <div className="view-filter-chips">
-          {activeFilters.map((filter) => (
-            <span key={`${filter.field}-${filter.operator}-${filter.value ?? "none"}`}>
-              {filterLabel(filter, data, t)}
-              <button
-                type="button"
-                aria-label={t("views.removeFilter", { filter: filterLabel(filter, data, t) })}
-                onClick={() => removeFilter(filter)}
-              >
-                <X size={12} />
-              </button>
-            </span>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
@@ -265,9 +240,10 @@ function ViewFiltersPopover({
       }}
     >
       <Popover.Trigger>
-        <IconButton aria-label={t("views.filters")} variant="soft">
-          <Funnel size={16} />
-        </IconButton>
+        <Button size="1" color="gray" variant="surface" aria-label={t("views.filters")}>
+          <Funnel size={15} />
+          {t("views.filter")}
+        </Button>
       </Popover.Trigger>
       <Popover.Content className="view-filter-popover" align="end">
         {field === null ? (
@@ -444,9 +420,10 @@ function ViewSettingsPopover({
   return (
     <Popover.Root>
       <Popover.Trigger>
-        <IconButton aria-label={t("views.settings")} variant="soft">
-          <Settings2 size={16} />
-        </IconButton>
+        <Button size="1" color="gray" variant="surface" aria-label={t("views.settings")}>
+          <Settings2 size={15} />
+          {t("views.display")}
+        </Button>
       </Popover.Trigger>
       <Popover.Content className="view-settings-popover" align="end">
         {canManageView && (
@@ -458,32 +435,7 @@ function ViewSettingsPopover({
           />
         )}
         {canManageView && <div className="settings-divider" />}
-        <div className="settings-layout-toggle">
-          <Button
-            size="1"
-            variant={draft.layout === "list" ? "solid" : "soft"}
-            color="gray"
-            onClick={() => setDraft(changeSavedViewLayout(draft, "list"))}
-          >
-            <List size={14} /> {t("views.list")}
-          </Button>
-          <Button
-            size="1"
-            variant={draft.layout === "board" ? "solid" : "soft"}
-            color="gray"
-            onClick={() => setDraft(changeSavedViewLayout(draft, "board"))}
-          >
-            <Columns3 size={14} /> {t("views.board")}
-          </Button>
-          <Button
-            size="1"
-            variant={draft.layout === "matrix" ? "solid" : "soft"}
-            color="gray"
-            onClick={() => setDraft(changeSavedViewLayout(draft, "matrix"))}
-          >
-            <Grid3X3 size={14} /> {t("views.matrix")}
-          </Button>
-        </div>
+        <LayoutToggle draft={draft} setDraft={setDraft} settings />
         <SettingSelect<ViewGrouping>
           label={t("views.groupBy")}
           description={t("views.level1")}
@@ -710,4 +662,41 @@ function filterLabel(
     (item) => item.value === normalizedValue,
   )?.label;
   return `${fieldLabel} ${translatedOperator.toLocaleLowerCase()} ${optionLabel ?? filter.value ?? "—"}`;
+}
+
+function LayoutToggle({
+  draft,
+  setDraft,
+  settings = false,
+}: Readonly<{
+  draft: ViewDraft;
+  setDraft: (draft: ViewDraft) => void;
+  settings?: boolean;
+}>): ReactNode {
+  const { t } = useI18n();
+  const layouts = [
+    { value: "list", icon: List, label: "views.list" },
+    { value: "board", icon: Columns3, label: "views.board" },
+    { value: "matrix", icon: Grid3X3, label: "views.matrix" },
+  ] as const;
+  return (
+    <fieldset
+      className={settings ? "settings-layout-toggle" : "layout-toggle"}
+      aria-label={t("views.displayType")}
+    >
+      {layouts.map(({ value, icon: Icon, label }) => (
+        <Button
+          key={value}
+          color="gray"
+          variant="ghost"
+          size="1"
+          aria-pressed={draft.layout === value}
+          onClick={() => setDraft(changeSavedViewLayout(draft, value))}
+        >
+          <Icon size={14} />
+          {t(label)}
+        </Button>
+      ))}
+    </fieldset>
+  );
 }

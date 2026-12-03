@@ -11,3 +11,4 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 export const Small: Story = { args: { size: "xs" } };
 export const Large: Story = { args: { size: "md" } };
+export const Completed: Story = { args: { color: "#38a659", done: true } };

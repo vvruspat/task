@@ -1,4 +1,4 @@
-import { Theme } from "@task/ui";
+import { ProductTheme } from "@task/ui";
 import { I18nProvider } from "@task/ui/i18n";
 import { localeCookieName, parseLocalePreference, resolveLocale } from "@task/ui/locale";
 import "@task/ui/styles.css";
@@ -18,13 +18,13 @@ export default async function RootLayout({
   const locale = resolveLocale(preference, requestHeaders.get("accept-language") ?? "en");
   return (
     <html lang={locale}>
-      <Theme asChild accentColor="indigo" grayColor="gray" radius="small">
+      <ProductTheme asChild>
         <body>
           <I18nProvider initialLocale={locale} initialPreference={preference}>
             {children}
           </I18nProvider>
         </body>
-      </Theme>
+      </ProductTheme>
     </html>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 import * as Dialog from "@radix-ui/react-dialog";
+import { Theme } from "@radix-ui/themes";
 import type { ReactNode } from "react";
 export function LayerDialog({
   open,
@@ -23,15 +24,17 @@ export function LayerDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className={overlayClassName} />
-        <Dialog.Content
-          className={className}
-          {...(description === undefined ? { "aria-describedby": undefined } : {})}
-        >
-          <Dialog.Title className={titleClassName}>{title}</Dialog.Title>
-          {description !== undefined && <Dialog.Description>{description}</Dialog.Description>}
-          {children}
-        </Dialog.Content>
+        <Theme className="kit-portal">
+          <Dialog.Overlay className={overlayClassName} />
+          <Dialog.Content
+            className={className}
+            {...(description === undefined ? { "aria-describedby": undefined } : {})}
+          >
+            <Dialog.Title className={titleClassName}>{title}</Dialog.Title>
+            {description !== undefined && <Dialog.Description>{description}</Dialog.Description>}
+            {children}
+          </Dialog.Content>
+        </Theme>
       </Dialog.Portal>
     </Dialog.Root>
   );
