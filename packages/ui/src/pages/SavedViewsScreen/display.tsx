@@ -1,5 +1,5 @@
 "use client";
-import { Avatar, Text } from "@radix-ui/themes";
+import { Avatar, Text, Tooltip } from "@radix-ui/themes";
 import type { TaskSummary, WorkspaceBootstrap } from "@task/api-client";
 import { isValueGrouping } from "@task/api-client";
 import { SlidersHorizontal, UserRound } from "lucide-react";
@@ -133,7 +133,6 @@ export function MatrixView({
         <MatrixTaskCell
           task={task}
           data={data}
-          showTitle={primary !== "title" && secondary !== "title"}
           onOpenTask={onOpenTask}
           onUpdateTask={onUpdateTask}
         />
@@ -145,13 +144,11 @@ export function MatrixView({
 function MatrixTaskCell({
   task,
   data,
-  showTitle,
   onOpenTask,
   onUpdateTask,
 }: Readonly<{
   task: TaskWithProject;
   data: WorkspaceBootstrap;
-  showTitle: boolean;
   onOpenTask: OpenTaskPreview;
   onUpdateTask: UpdateCardTask;
 }>): ReactNode {
@@ -160,12 +157,14 @@ function MatrixTaskCell({
   const assignee = data.workspace.members.find((member) => member.userId === task.assigneeUserId);
   return (
     <div className="template-matrix-cell">
-      <button
-        type="button"
-        className="template-matrix-preview"
-        aria-label={t("views.openTask", { task: task.title })}
-        onClick={() => onOpenTask(task)}
-      />
+      <Tooltip content={task.title} className="matrix-task-tooltip" hideWhenDetached>
+        <button
+          type="button"
+          className="template-matrix-preview"
+          aria-label={t("views.openTask", { task: task.title })}
+          onClick={() => onOpenTask(task)}
+        />
+      </Tooltip>
       <div className="template-matrix-cell-head">
         <span>
           {task.projectKey}-{task.number}
@@ -176,11 +175,6 @@ function MatrixTaskCell({
           onChange={(statusId) => onUpdateTask(task, { operation: "status", statusId })}
         />
       </div>
-      {showTitle && (
-        <Text as="div" size="1" className="template-matrix-cell-title">
-          {task.title}
-        </Text>
-      )}
       <div className="template-matrix-cell-foot">
         <TaskCommentCount task={task} />
         <TaskAssigneePicker

@@ -174,3 +174,89 @@ test("on narrow screens the matrix scrolls horizontally within the workspace", a
   ).toBeGreaterThan(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
+
+for (const width of [1024, 390]) {
+  test(
+    "scrolled matrix controls stay behind sticky headings at width " + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 540 });
+      await openStory(page, "pages-savedviewsscreen--album-production");
+      const matrix = page.locator(".template-matrix-scroll");
+      const hits = await matrix.evaluate((scroller, width) => {
+        const rowSelector = width > 800 ? ".matrix-secondary-heading" : ".matrix-primary-heading";
+        const rowHeader = scroller.querySelector("tbody " + rowSelector);
+        const columnHeader = scroller
+          .querySelector("thead .template-matrix-column-title")
+          ?.closest("th");
+        const status = scroller.querySelector(".task-card-status-trigger");
+        const assignee = scroller.querySelector(".task-card-assignee-trigger");
+        if (!rowHeader || !columnHeader || !status || !assignee)
+          throw new Error("Missing album matrix headings or controls");
+        function center(element: Element): { x: number; y: number } {
+          const rect = element.getBoundingClientRect();
+          return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        }
+        function headerOver(element: Element): Element | null {
+          const { x, y } = center(element);
+          return document.elementFromPoint(x, y)?.closest("th") ?? null;
+        }
+        scroller.scrollLeft = center(status).x - center(rowHeader).x;
+        const rowCoversStatus = headerOver(status) === rowHeader;
+        const rowCoversAssignee = headerOver(assignee) === rowHeader;
+        scroller.scrollLeft = 0;
+        scroller.scrollTop = center(status).y - center(columnHeader).y;
+        const secondaryHeading = scroller.querySelector("thead .matrix-secondary-heading");
+        if (!secondaryHeading) throw new Error("Missing component heading");
+        const componentHeadingStaysAtTop =
+          Math.abs(
+            secondaryHeading.getBoundingClientRect().top - columnHeader.getBoundingClientRect().top,
+          ) < 1;
+        return {
+          rowCoversStatus,
+          rowCoversAssignee,
+          columnCoversStatus: headerOver(status) === columnHeader,
+          componentHeadingStaysAtTop,
+        };
+      }, width);
+      expect(hits).toEqual({
+        rowCoversStatus: true,
+        rowCoversAssignee: true,
+        columnCoversStatus: true,
+        componentHeadingStaysAtTop: true,
+      });
+    },
+  );
+}
+
+test("a long matrix title is available on hover and keyboard focus without resizing its cell", async ({
+  page,
+}) => {
+  await openStory(page, "pages-savedviewsscreen--album-production");
+  const card = page.locator(".template-matrix-cell").first();
+  const preview = card.getByRole("button", { name: /^Open task / });
+  const height = await card.evaluate((element) => element.clientHeight);
+  await preview.click();
+  const drawer = page.getByRole("dialog");
+  await drawer.getByRole("button", { name: "Compose", exact: true }).click();
+  const input = drawer.getByRole("heading", { level: 1 }).getByRole("textbox");
+  const title = "Compose the extended instrumental arrangement " + "interlude".repeat(12);
+  await input.fill(title);
+  await input.press("Enter");
+  await expect(drawer.getByRole("button", { name: title, exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(preview).toHaveAccessibleName("Open task " + title);
+  await expect(card).not.toContainText(title);
+  expect(await card.evaluate((element) => element.clientHeight)).toBe(height);
+  await preview.hover();
+  const tooltip = page.getByRole("tooltip");
+  await expect(tooltip).toHaveText(title);
+  await page.mouse.move(10, 10, { steps: 12 });
+  await expect(tooltip).toBeHidden();
+  await card.getByRole("button", { name: /change status/i }).focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(preview).toBeFocused();
+  await expect(tooltip).toHaveText(title);
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toBeHidden();
+});

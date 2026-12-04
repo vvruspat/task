@@ -1225,15 +1225,16 @@ body {
   outline-offset: -2px;
 }
 .template-matrix td {
+  isolation: isolate;
   vertical-align: top;
 }
 .template-matrix-cell {
   position: relative;
   display: grid;
-  grid-template-rows: 16px minmax(15px, auto) 18px;
+  grid-template-rows: 18px 20px;
   align-content: center;
   width: 100%;
-  min-height: 68px;
+  min-height: 54px;
   padding: 6px 10px;
   gap: 2px;
   font-size: 12px;
@@ -1267,13 +1268,9 @@ body {
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
-.template-matrix-cell-title {
-  font-size: 13px;
-  font-weight: 500;
+.matrix-task-tooltip {
+  max-width: min(36ch, var(--radix-tooltip-content-available-width));
   overflow-wrap: anywhere;
-}
-.template-matrix-cell-foot {
-  grid-row: 3;
 }
 .template-matrix-cell-foot > .task-comment-count {
   pointer-events: none;
@@ -2146,8 +2143,12 @@ body {
   .template-matrix .matrix-axis-label {
     padding-inline: 7px;
   }
-  .template-matrix .matrix-secondary-heading {
+  .template-matrix tbody .matrix-secondary-heading {
     position: static;
+  }
+  .template-matrix thead .matrix-secondary-heading {
+    left: auto;
+    z-index: 2;
   }
   .topbar .sidebar-collapse-button {
     display: none;
