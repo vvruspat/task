@@ -3,7 +3,7 @@ import { Avatar, Text, Tooltip } from "@radix-ui/themes";
 import type { TaskSummary, WorkspaceBootstrap } from "@task/api-client";
 import { isValueGrouping } from "@task/api-client";
 import { SlidersHorizontal, UserRound } from "lucide-react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useContext, useMemo } from "react";
 import { CommentCount } from "../../atoms/CommentCount/CommentCount.js";
 import { MemberAvatar } from "../../atoms/MemberAvatar/MemberAvatar.js";
@@ -155,8 +155,11 @@ function MatrixTaskCell({
   const { t } = useI18n();
   const status = data.statuses.find((item) => item.id === task.statusId);
   const assignee = data.workspace.members.find((member) => member.userId === task.assigneeUserId);
+  const style: CSSProperties & { "--matrix-status-color": string | undefined } = {
+    "--matrix-status-color": status?.color,
+  };
   return (
-    <div className="template-matrix-cell">
+    <div className="template-matrix-cell" style={style}>
       <Tooltip content={task.title} className="matrix-task-tooltip" hideWhenDetached>
         <button
           type="button"
