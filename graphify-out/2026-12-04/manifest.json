@@ -1290,8 +1290,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796339987.8236067,
-    "ast_hash": "1813aa8393f53b599a0e223471eb6f1f",
+    "mtime": 1796383686.2558959,
+    "ast_hash": "59df710e49ab6e191392d26b9998bbb9",
     "semantic_hash": ""
   },
   "docs/implementation-roadmap.md": {
@@ -1300,8 +1300,8 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1796340060.815534,
-    "ast_hash": "607917775dbdc8bc7a3cd6a497fda72b",
+    "mtime": 1796383602.0575757,
+    "ast_hash": "af241633ddd0f9ee89aa589b765ef009",
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram-mini-app-init-data.verifier.test.ts": {
@@ -4905,8 +4905,8 @@
     "semantic_hash": ""
   },
   "packages/ui/tests/storybook.spec.ts": {
-    "mtime": 1796379741.0057034,
-    "ast_hash": "ec4d0af8780081f4edd7fcc3a5c4237e",
+    "mtime": 1796380727.2093456,
+    "ast_hash": "6803e39a9f9c4c6d4647bbbafa0ba223",
     "semantic_hash": ""
   },
   "packages/ui/tsconfig.stories.json": {
@@ -4942,6 +4942,16 @@
   "packages/ui/src/views/task-hierarchy.ts": {
     "mtime": 1796341919.153073,
     "ast_hash": "c75ee499dad167d8649d1f59f8b2c4ea",
+    "semantic_hash": ""
+  },
+  "deploy/coolify-watch-paths.json": {
+    "mtime": 1796383602.4740307,
+    "ast_hash": "79e313aa2c8a82b612c94b8c70b981b6",
+    "semantic_hash": ""
+  },
+  "deploy/watch-paths.mjs": {
+    "mtime": 1796383885.812732,
+    "ast_hash": "1d2d0b43dd5930008a44e368c8d632e4",
     "semantic_hash": ""
   }
 }
