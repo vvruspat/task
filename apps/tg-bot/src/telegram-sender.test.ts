@@ -231,6 +231,60 @@ test("TelegramReplySender throws typed errors for non-2xx responses", async () =
   await assert.rejects(() => sender.sendReply(replyAction), TelegramReplySenderError);
 });
 
+test("TelegramReplySender falls back to plain hourglass on rejected custom emoji in a topic", async () => {
+  const bodies: unknown[] = [];
+  const sender = createTelegramReplySender({
+    botToken: "test",
+    fetch: async (_url, init) => {
+      bodies.push(JSON.parse(init.body));
+      return bodies.length === 1
+        ? Response.json({ ok: false }, { status: 400 })
+        : Response.json({ ok: true, result: { message_id: 45 } });
+    },
+  });
+  const result = await sender.sendReply({
+    ...replyAction,
+    telegramThreadId: "3",
+    progressEmoji: "⏳",
+    text: "Думаю…",
+  });
+  assert.deepEqual(result, { messageId: "45", usedPlainEmoji: true });
+  assert.deepEqual(
+    bodies,
+    ['<tg-emoji emoji-id="5325583469344989152">⏳</tg-emoji> Думаю…', "⏳ Думаю…"].map((text) => ({
+      chat_id: replyAction.telegramChatId,
+      message_thread_id: 3,
+      text,
+      parse_mode: "HTML",
+      reply_parameters: { message_id: 20, allow_sending_without_reply: true },
+    })),
+  );
+});
+
+test("TelegramReplySender recognizes a retained animated emoji and honors a Telegram flood wait", async () => {
+  const methods: string[] = [];
+  const sender = createTelegramReplySender({
+    botToken: "test",
+    fetch: async (url) => {
+      methods.push(url);
+      return methods.length === 1
+        ? Response.json({ ok: false, parameters: { retry_after: 0 } }, { status: 429 })
+        : Response.json({
+            ok: true,
+            result: {
+              message_id: 45,
+              entities: [{ type: "custom_emoji", custom_emoji_id: "5325583469344989152" }],
+            },
+          });
+    },
+  });
+  assert.deepEqual(await sender.editReply("45", { ...replyAction, progressEmoji: "⏳" }), {
+    messageId: "45",
+  });
+  assert.equal(methods.length, 2);
+  assert(methods.every((url) => url.endsWith("/editMessageText")));
+});
+
 test("TelegramReplySender throws typed errors for unsuccessful Telegram responses", async () => {
   const sender = createTelegramReplySender({
     botToken: "123456:telegram-token",

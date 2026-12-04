@@ -15,6 +15,7 @@ import type {
   CreateWebAgentChatTurnInput,
   TelegramAgentRunAttachmentInput,
   TelegramAgentRunDocumentAttachmentInput,
+  TelegramAgentRunEvent,
   TelegramAgentRunPhotoAttachmentInput,
   UpdateAgentChatInput,
   WebAgentChatMessage,
@@ -270,6 +271,31 @@ export class AgentRunIntakeResponseDto implements AgentRunIntakeResponse {
     );
     this.createdAt = response.createdAt;
   }
+}
+
+export class TelegramAgentStatusEventDto
+  implements Extract<TelegramAgentRunEvent, { type: "status" }>
+{
+  @ApiProperty({ enum: ["status"] })
+  readonly type = "status";
+
+  @ApiProperty({ type: String })
+  readonly label!: string;
+}
+
+export class TelegramAgentDoneEventDto implements Extract<TelegramAgentRunEvent, { type: "done" }> {
+  @ApiProperty({ enum: ["done"] })
+  readonly type = "done";
+
+  @ApiProperty({ type: AgentRunIntakeResponseDto })
+  readonly result!: AgentRunIntakeResponseDto;
+}
+
+export class TelegramAgentErrorEventDto
+  implements Extract<TelegramAgentRunEvent, { type: "error" }>
+{
+  @ApiProperty({ enum: ["error"] })
+  readonly type = "error";
 }
 
 export class AgentRunSummaryDto implements AgentRunSummary {

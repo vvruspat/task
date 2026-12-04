@@ -337,8 +337,10 @@ test("AgentService returns an in-progress claim without starting a duplicate run
   const runtime = new RecordingAgentRuntime();
   const service = new AgentService(store, runtime, createConfirmationsService());
 
-  const response = await service.createTelegramRun(input);
+  const labels: string[] = [];
+  const response = await service.createTelegramRun(input, (event) => labels.push(event.label));
 
+  assert.deepEqual(labels, []);
   assert.equal(response.status, "running");
   assert.equal(response.agentRunId, existingRun.id);
   assert.equal(response.responseText, agentRuntimeNotConnectedResponse);

@@ -1,3 +1,4 @@
+import { StringDecoder } from "node:string_decoder";
 import type { operations } from "@task/api-client";
 
 type ResolveTelegramContextOperation = operations["TelegramController_resolveContext"];
@@ -18,6 +19,8 @@ export type CreateTelegramAgentRunInput =
   CreateTelegramAgentRunOperation["requestBody"]["content"]["application/json"];
 export type TelegramAgentRunIntakeResponse =
   CreateTelegramAgentRunOperation["responses"]["201"]["content"]["application/json"];
+type TelegramAgentRunEvent =
+  CreateTelegramAgentRunOperation["responses"]["201"]["content"]["application/x-ndjson"];
 export type TelegramConfirmationCallbackInput =
   HandleTelegramConfirmationCallbackOperation["requestBody"]["content"]["application/json"];
 export type TelegramConfirmationCallbackResponse =
@@ -51,6 +54,8 @@ export type TelegramBackendFetchResponse = {
   ok: boolean;
   status: number;
   statusText: string;
+  headers?: { get(name: string): string | null };
+  body?: AsyncIterable<Uint8Array> | null;
   json(): Promise<unknown>;
 };
 
@@ -95,6 +100,7 @@ export type TelegramBackendClient = {
   ): Promise<TelegramContextResolutionResponse>;
   createTelegramAgentRun(
     request: CreateTelegramAgentRunRequest,
+    onStatus?: (label: string) => void,
   ): Promise<TelegramAgentRunIntakeResponse>;
   handleTelegramConfirmationCallback(
     request: HandleTelegramConfirmationCallbackRequest,
@@ -133,14 +139,18 @@ export function createTelegramBackendClient(
         readTelegramContextResolutionResponse,
       );
     },
-    createTelegramAgentRun(request: CreateTelegramAgentRunRequest) {
-      return postJson(
+    async createTelegramAgentRun(request, onStatus): Promise<TelegramAgentRunIntakeResponse> {
+      const response = await postRequest(
         fetchImplementation,
         `${baseUrl}/internal/agent/telegram/runs`,
         options.botSharedSecret,
         request.body,
-        readTelegramAgentRunIntakeResponse,
+        onStatus ? "application/x-ndjson, application/json" : "application/json",
       );
+      if (response.headers?.get("content-type")?.split(";")[0] === "application/x-ndjson") {
+        return readAgentRunStream(response, onStatus);
+      }
+      return readTelegramAgentRunIntakeResponse(await response.json());
     },
     handleTelegramConfirmationCallback(request: HandleTelegramConfirmationCallbackRequest) {
       return postJson(
@@ -185,19 +195,38 @@ async function postJson<ResponseBody>(
   fetchImplementation: TelegramBackendFetch,
   url: string,
   botSharedSecret: string,
-  body:
-    | ResolveTelegramContextInput
-    | CreateTelegramAgentRunInput
-    | TelegramConfirmationCallbackInput
-    | CompleteTelegramChatConnectionInput
-    | CreateTelegramBrowserConnectIntentInput
-    | RecordTelegramChatMessageInput,
+  body: TelegramBackendRequestBody,
   readResponse: (value: unknown) => ResponseBody,
 ): Promise<ResponseBody> {
+  const response = await postRequest(
+    fetchImplementation,
+    url,
+    botSharedSecret,
+    body,
+    "application/json",
+  );
+  return readResponse(await response.json());
+}
+
+type TelegramBackendRequestBody =
+  | ResolveTelegramContextInput
+  | CreateTelegramAgentRunInput
+  | TelegramConfirmationCallbackInput
+  | CompleteTelegramChatConnectionInput
+  | CreateTelegramBrowserConnectIntentInput
+  | RecordTelegramChatMessageInput;
+
+async function postRequest(
+  fetchImplementation: TelegramBackendFetch,
+  url: string,
+  botSharedSecret: string,
+  body: TelegramBackendRequestBody,
+  accept: string,
+): Promise<TelegramBackendFetchResponse> {
   const response = await fetchImplementation(url, {
     method: "POST",
     headers: {
-      accept: "application/json",
+      accept,
       "content-type": "application/json",
       "x-task-bot-secret": botSharedSecret,
     },
@@ -210,7 +239,55 @@ async function postJson<ResponseBody>(
     );
   }
 
-  return readResponse(await response.json());
+  return response;
+}
+
+async function readAgentRunStream(
+  response: TelegramBackendFetchResponse,
+  onStatus?: (label: string) => void,
+): Promise<TelegramAgentRunIntakeResponse> {
+  if (!response.body) throw new TelegramBackendClientError("Agent response stream is missing.");
+  for await (const line of readJsonLines(response.body)) {
+    const event = parseAgentRunEvent(line);
+    if (event.type === "done") return event.result;
+    if (event.type === "error") throw new TelegramBackendClientError("Agent run failed.");
+    onStatus?.(event.label);
+  }
+  throw new TelegramBackendClientError("Agent stream ended before the result.");
+}
+
+async function* readJsonLines(body: AsyncIterable<Uint8Array>): AsyncGenerator<string> {
+  const decoder = new StringDecoder("utf8");
+  let pending = "";
+  for await (const chunk of body) {
+    const lines = (pending + decoder.write(chunk)).split("\n");
+    pending = lines.pop() ?? "";
+    for (const line of lines) {
+      if (line.trim()) yield line;
+    }
+  }
+  pending += decoder.end();
+  if (pending.trim()) yield pending;
+}
+
+function parseAgentRunEvent(line: string): TelegramAgentRunEvent {
+  let value: unknown;
+  try {
+    value = JSON.parse(line);
+  } catch {
+    throw new TelegramBackendClientError("Agent stream contained invalid JSON.");
+  }
+  const record = readRecord(value, "Agent stream event");
+  switch (record["type"]) {
+    case "status":
+      return { type: "status", label: readString(record, "label") };
+    case "done":
+      return { type: "done", result: readTelegramAgentRunIntakeResponse(record["result"]) };
+    case "error":
+      return { type: "error" };
+    default:
+      throw new TelegramBackendClientError("Unexpected agent stream event.");
+  }
 }
 
 function normalizeBaseUrl(baseUrl: string): string {

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { createInterface } from "node:readline";
 import test from "node:test";
+import { StreamableFile } from "@nestjs/common";
 import type {
   ConfirmationRequestDetail,
   ConfirmationRequestSummary,
@@ -70,6 +72,51 @@ test("AgentController forwards Telegram agent run requests to the service", asyn
     },
   );
   assert.deepEqual(store.lastContextInput, input);
+});
+
+test("Telegram stream publishes real progress before the runtime finishes", async () => {
+  const store = new RecordingAgentRunStore({
+    status: "resolved",
+    conversationHistoryAccess: true,
+    workspaceId: "workspace",
+    userId: "user",
+  });
+  let release = (): void => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const runtime: AgentRuntime = {
+    async handleTelegramRequest(request) {
+      request.onProgress?.({ id: "tool", label: "Ищу задачу", state: "running" });
+      await gate;
+      return new StaticAgentRuntime().handleTelegramRequest(request);
+    },
+  };
+  const controller = new AgentController(
+    new AgentService(store, runtime, createConfirmationsService()),
+  );
+  const stream = controller.createTelegramRun(
+    {
+      telegramId: "1",
+      telegramChatId: "2",
+      sourceMessageId: "3",
+      inputText: "задачи",
+      attachments: [],
+    },
+    "application/x-ndjson, application/json",
+  );
+  assert(stream instanceof StreamableFile);
+  const lines = createInterface({ input: stream.getStream() })[Symbol.asyncIterator]();
+  assert.equal(
+    (await lines.next()).value,
+    JSON.stringify({ type: "status", label: "Готовлю запрос" }),
+  );
+  assert.equal((await lines.next()).value, JSON.stringify({ type: "status", label: "Ищу задачу" }));
+  release();
+  const done = await lines.next();
+  assert(!done.done);
+  assert.match(done.value, /"type":"done","result":/);
+  assert.equal((await lines.next()).done, true);
 });
 
 test("AgentRunsController forwards workspace agent run list requests to the service", async () => {

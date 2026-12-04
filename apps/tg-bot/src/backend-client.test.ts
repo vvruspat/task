@@ -198,6 +198,32 @@ test("TelegramBackendClient posts Telegram agent runs with bot shared secret", a
   });
 });
 
+test("TelegramBackendClient decodes fragmented UTF-8 statuses and rejects incomplete streams", async () => {
+  const line = Buffer.from(JSON.stringify({ type: "status", label: "Ищу задачу" }) + "\n");
+  const split = line.indexOf("И") + 1;
+  for (const ending of ["", "invalid\n", '{"type":"error"}\n', '{"type":"status","label":5}\n']) {
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(line.subarray(0, split));
+        controller.enqueue(Buffer.concat([line.subarray(split), Buffer.from(ending)]));
+        controller.close();
+      },
+    });
+    const client = createTelegramBackendClient({
+      baseUrl: "https://api.example.test",
+      botSharedSecret: "bot-secret",
+      fetch: async () =>
+        new Response(stream, { headers: { "content-type": "application/x-ndjson" } }),
+    });
+    const statuses: string[] = [];
+    await assert.rejects(
+      client.createTelegramAgentRun({ body: agentRunRequestBody }, (label) => statuses.push(label)),
+      TelegramBackendClientError,
+    );
+    assert.deepEqual(statuses, ["Ищу задачу"]);
+  }
+});
+
 test("TelegramBackendClient posts Telegram confirmation callbacks with bot shared secret", async () => {
   const fetch = new RecordingTelegramBackendFetch({
     confirmationRequestId: "11111111-1111-4111-8111-111111111111",

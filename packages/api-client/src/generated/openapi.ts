@@ -2686,6 +2686,49 @@ export interface components {
       parentCommentId?: string | null;
       mentionedUserIds?: string[];
     };
+    AgentRunPendingConfirmationRequestDto: {
+      /** Format: uuid */
+      id: string;
+      /** @example task_skill.apply */
+      kind: string;
+      preview: {
+        [key: string]: unknown;
+      };
+      /** Format: date-time */
+      expiresAt: string;
+    };
+    AgentRunIntakeResponseDto: {
+      /** Format: uuid */
+      agentRunId: string;
+      /** Format: uuid */
+      workspaceId: string;
+      /** Format: uuid */
+      userId: string;
+      /** @enum {string} */
+      source: "telegram" | "web" | "mini_app";
+      sourceMessageId?: string | null;
+      /** @enum {string} */
+      status: "running" | "waiting_confirmation" | "completed" | "failed";
+      /** @example Request recorded. Agent execution is not connected yet. */
+      responseText: string;
+      pendingConfirmationRequests: components["schemas"]["AgentRunPendingConfirmationRequestDto"][];
+      /** Format: date-time */
+      createdAt: string;
+    };
+    TelegramAgentStatusEventDto: {
+      /** @enum {string} */
+      type: "status";
+      label: string;
+    };
+    TelegramAgentDoneEventDto: {
+      /** @enum {string} */
+      type: "done";
+      result: components["schemas"]["AgentRunIntakeResponseDto"];
+    };
+    TelegramAgentErrorEventDto: {
+      /** @enum {string} */
+      type: "error";
+    };
     TelegramAgentRunDocumentAttachmentDto: {
       /** @enum {string} */
       kind: "document";
@@ -2718,35 +2761,6 @@ export interface components {
         | components["schemas"]["TelegramAgentRunDocumentAttachmentDto"]
         | components["schemas"]["TelegramAgentRunPhotoAttachmentDto"]
       )[];
-    };
-    AgentRunPendingConfirmationRequestDto: {
-      /** Format: uuid */
-      id: string;
-      /** @example task_skill.apply */
-      kind: string;
-      preview: {
-        [key: string]: unknown;
-      };
-      /** Format: date-time */
-      expiresAt: string;
-    };
-    AgentRunIntakeResponseDto: {
-      /** Format: uuid */
-      agentRunId: string;
-      /** Format: uuid */
-      workspaceId: string;
-      /** Format: uuid */
-      userId: string;
-      /** @enum {string} */
-      source: "telegram" | "web" | "mini_app";
-      sourceMessageId?: string | null;
-      /** @enum {string} */
-      status: "running" | "waiting_confirmation" | "completed" | "failed";
-      /** @example Request recorded. Agent execution is not connected yet. */
-      responseText: string;
-      pendingConfirmationRequests: components["schemas"]["AgentRunPendingConfirmationRequestDto"][];
-      /** Format: date-time */
-      createdAt: string;
     };
     AgentChatSummaryDto: {
       /** Format: uuid */
@@ -6913,6 +6927,8 @@ export interface operations {
       header: {
         /** @description Internal Telegram bot shared secret. Not a user authentication mechanism. */
         "x-task-bot-secret": string;
+        /** @description Request application/x-ndjson for live progress. */
+        accept?: string;
       };
       path?: never;
       cookie?: never;
@@ -6923,12 +6939,17 @@ export interface operations {
       };
     };
     responses: {
+      /** @description Agent result, or a newline-delimited stream of status events followed by done or error. */
       201: {
         headers: {
           [name: string]: unknown;
         };
         content: {
           "application/json": components["schemas"]["AgentRunIntakeResponseDto"];
+          "application/x-ndjson":
+            | components["schemas"]["TelegramAgentStatusEventDto"]
+            | components["schemas"]["TelegramAgentDoneEventDto"]
+            | components["schemas"]["TelegramAgentErrorEventDto"];
         };
       };
       /** @description Agent request payload is invalid. */

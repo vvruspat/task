@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import type { TelegramInlineKeyboardMarkup, TelegramReplyAction } from "./message-handler.js";
 import { formatTelegramMessage } from "./telegram-message-format.js";
 
@@ -32,16 +33,20 @@ export type TelegramReplySenderOptions = {
 
 export type TelegramReplySender = {
   sendReply(action: TelegramReplyAction): Promise<TelegramSendMessageResult>;
+  editReply(messageId: string, action: TelegramReplyAction): Promise<TelegramSendMessageResult>;
 };
 
 export type TelegramSendMessageResult = {
   messageId: string;
+  usedPlainEmoji?: true;
 };
 
 type TelegramSendMessageBody = {
   chat_id: string;
   text: string;
   parse_mode: "HTML";
+  message_thread_id?: number;
+  message_id?: number;
   reply_parameters?: {
     message_id: number;
     allow_sending_without_reply: true;
@@ -66,43 +71,93 @@ export function createTelegramReplySender(
   options: TelegramReplySenderOptions,
 ): TelegramReplySender {
   const apiBaseUrl = normalizeApiBaseUrl(options.apiBaseUrl ?? "https://api.telegram.org");
-  const fetchImplementation = options.fetch ?? globalThis.fetch;
+  const fetchImplementation: TelegramBotApiFetch =
+    options.fetch ??
+    ((url, init) => globalThis.fetch(url, { ...init, signal: AbortSignal.timeout(10_000) }));
+  const botUrl = `${apiBaseUrl}/bot${options.botToken}`;
 
   return {
-    async sendReply(action: TelegramReplyAction) {
-      return sendMessage(
+    async sendReply(action): Promise<TelegramSendMessageResult> {
+      return postMessage(
         fetchImplementation,
-        `${apiBaseUrl}/bot${options.botToken}/sendMessage`,
-        createSendMessageBody(action),
+        botUrl,
+        "sendMessage",
+        createMessageBody(action),
+        action.progressEmoji,
+      );
+    },
+    async editReply(messageId, action): Promise<TelegramSendMessageResult> {
+      return postMessage(
+        fetchImplementation,
+        botUrl,
+        "editMessageText",
+        createMessageBody(action, messageId),
+        action.progressEmoji,
       );
     },
   };
 }
 
-async function sendMessage(
+async function postMessage(
   fetchImplementation: TelegramBotApiFetch,
-  url: string,
+  botUrl: string,
+  method: "sendMessage" | "editMessageText",
   body: TelegramSendMessageBody,
+  progressEmoji?: TelegramReplyAction["progressEmoji"],
 ): Promise<TelegramSendMessageResult> {
-  const response = await fetchImplementation(url, {
-    method: "POST",
-    headers: {
-      accept: "application/json",
-      "content-type": "application/json",
-    },
-    body: JSON.stringify(body),
-  });
-
+  const post = (text: string): Promise<TelegramBotApiFetchResponse> =>
+    postWithFloodWait(fetchImplementation, `${botUrl}/${method}`, {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ ...body, text }),
+    });
+  let response = await post(
+    progressEmoji
+      ? `<tg-emoji emoji-id="${hourglassEmojiId}">⏳</tg-emoji> ${body.text}`
+      : body.text,
+  );
+  if (progressEmoji && (response.status === 400 || response.status === 403)) {
+    response = await post(`${progressEmoji} ${body.text}`);
+  }
   if (!response.ok) {
     throw new TelegramReplySenderError(
-      `Telegram sendMessage failed with ${response.status} ${response.statusText}.`,
+      `Telegram ${method} failed with ${response.status} ${response.statusText}.`,
     );
   }
-
-  return readSendMessageResponse(await response.json());
+  return readMessageResponse(await response.json(), progressEmoji !== undefined);
 }
 
-function createSendMessageBody(action: TelegramReplyAction): TelegramSendMessageBody {
+async function postWithFloodWait(
+  fetchImplementation: TelegramBotApiFetch,
+  url: string,
+  init: TelegramBotApiFetchInit,
+): Promise<TelegramBotApiFetchResponse> {
+  const response = await fetchImplementation(url, init);
+  if (response.status === 429) {
+    const error: unknown = await response.json();
+    const parameters = isUnknownRecord(error) ? error["parameters"] : null;
+    const seconds = isUnknownRecord(parameters) ? parameters["retry_after"] : null;
+    if (
+      typeof seconds === "number" &&
+      Number.isSafeInteger(seconds) &&
+      seconds >= 0 &&
+      seconds <= 60
+    ) {
+      await delay(seconds * 1000);
+      return fetchImplementation(url, init);
+    }
+  }
+
+  return response;
+}
+
+function createMessageBody(
+  action: TelegramReplyAction,
+  editMessageId?: string,
+): TelegramSendMessageBody {
   if (action.telegramChatId === null) {
     throw new TelegramReplySenderError("Telegram chat id is required to send a reply.");
   }
@@ -112,12 +167,17 @@ function createSendMessageBody(action: TelegramReplyAction): TelegramSendMessage
     text: formatTelegramMessage(action.text),
     parse_mode: "HTML",
   };
-
-  if (action.replyToMessageId !== null) {
-    body.reply_parameters = {
-      message_id: readMessageId(action.replyToMessageId),
-      allow_sending_without_reply: true,
-    };
+  if (editMessageId !== undefined) {
+    body.message_id = readMessageId(editMessageId);
+  } else {
+    if (action.telegramThreadId !== undefined)
+      body.message_thread_id = readMessageId(action.telegramThreadId);
+    if (action.replyToMessageId !== null) {
+      body.reply_parameters = {
+        message_id: readMessageId(action.replyToMessageId),
+        allow_sending_without_reply: true,
+      };
+    }
   }
 
   if (action.inlineKeyboard !== undefined) {
@@ -204,18 +264,28 @@ export function createTelegramConfirmationInlineKeyboard(
   };
 }
 
-function readSendMessageResponse(value: unknown): TelegramSendMessageResult {
-  const record = readRecord(value, "Telegram sendMessage response");
+function readMessageResponse(value: unknown, requestedEmoji: boolean): TelegramSendMessageResult {
+  const record = readRecord(value, "Telegram message response");
   const ok = readProperty(record, "ok");
 
   if (ok !== true) {
-    throw new TelegramReplySenderError("Telegram sendMessage response was not successful.");
+    throw new TelegramReplySenderError("Telegram message response was not successful.");
   }
 
-  const result = readRecord(readProperty(record, "result"), "Telegram sendMessage result");
-
+  const result = readRecord(readProperty(record, "result"), "Telegram message result");
+  const entities: unknown = result["entities"];
+  const hasHourglass =
+    requestedEmoji &&
+    Array.isArray(entities) &&
+    entities.some(
+      (entity: unknown) =>
+        isUnknownRecord(entity) &&
+        entity["type"] === "custom_emoji" &&
+        entity["custom_emoji_id"] === hourglassEmojiId,
+    );
   return {
     messageId: readTelegramIntegerAsString(result, "message_id"),
+    ...(requestedEmoji && !hasHourglass ? { usedPlainEmoji: true } : {}),
   };
 }
 
@@ -267,4 +337,6 @@ function isUnknownRecord(value: unknown): value is Record<string, unknown> {
 }
 
 const telegramMessageIdPattern = /^[1-9]\d*$/;
+// Animated hourglass from https://t.me/addemoji/LoadingEmoji.
+const hourglassEmojiId = "5325583469344989152";
 const uuidV4Pattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

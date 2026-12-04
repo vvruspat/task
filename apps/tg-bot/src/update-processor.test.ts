@@ -194,6 +194,11 @@ test("processTelegramUpdate records resolved commands and replies with agent res
   });
 
   assert.equal(result.kind, "agent_run_reply_sent");
+  assert.deepEqual(
+    replySender.sends.map((action) => action.text),
+    ["Готовлю запрос…"],
+  );
+  assert.deepEqual(replySender.edits, ["45"]);
   assert.deepEqual(backendClient.lastRequest, {
     body: {
       telegramId: "123456789",
@@ -387,6 +392,7 @@ test("processTelegramUpdate attaches confirmation buttons for waiting agent runs
   });
 
   assert.equal(result.kind, "agent_run_reply_sent");
+  assert.deepEqual(replySender.edits, ["45"]);
   assert.deepEqual(replySender.lastAction, {
     kind: "reply",
     telegramChatId: "-100987654321",
@@ -511,9 +517,11 @@ test("processTelegramUpdate replies when agent intake fails", async () => {
 
   const result = await processTelegramUpdate(telegramUpdate, {
     backendClient,
+    logger: new RecordingTelegramUpdateProcessorLogger(),
     replySender,
   });
 
+  assert.deepEqual(replySender.edits, ["45"]);
   assert.deepEqual(result, {
     kind: "reply_sent",
     reply: {
@@ -551,8 +559,10 @@ class RecordingTelegramBackendClient implements TelegramBackendClient {
 
   async createTelegramAgentRun(
     request: CreateTelegramAgentRunRequest,
+    onStatus?: (label: string) => void,
   ): Promise<TelegramAgentRunIntakeResponse> {
     this.lastAgentRunRequest = request;
+    if (this.agentRunResponse?.status !== "running") onStatus?.("Готовлю запрос");
 
     if (this.agentRunResponse === null) {
       throw new TelegramBackendClientError("Agent intake unavailable.");
@@ -621,13 +631,25 @@ class BrowserConnectTelegramBackendClient extends RecordingTelegramBackendClient
 
 class RecordingTelegramReplySender implements TelegramReplySender {
   lastAction: TelegramReplyAction | null = null;
+  readonly sends: TelegramReplyAction[] = [];
+  readonly edits: string[] = [];
 
   constructor(private readonly result: TelegramSendMessageResult) {}
 
   async sendReply(action: TelegramReplyAction): Promise<TelegramSendMessageResult> {
+    this.sends.push(action);
     this.lastAction = action;
 
     return this.result;
+  }
+
+  async editReply(
+    messageId: string,
+    action: TelegramReplyAction,
+  ): Promise<TelegramSendMessageResult> {
+    this.edits.push(messageId);
+    this.lastAction = action;
+    return { messageId };
   }
 }
 
