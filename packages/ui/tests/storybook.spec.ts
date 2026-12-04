@@ -141,15 +141,34 @@ for (const appearance of ["light", "dark"]) {
     const matrix = page.getByRole("table");
     await expect(matrix.getByRole("columnheader")).toHaveCount(11);
     const card = matrix.locator(".template-matrix-cell:has(.template-matrix-preview)").first();
-    const surface = await card.evaluate((element) => getComputedStyle(element).backgroundColor);
+    const backgrounds = await card.evaluate((element) => {
+      const sample = document.createElement("span");
+      element.append(sample);
+      function resolve(value: string): string {
+        sample.style.backgroundColor = value;
+        return getComputedStyle(sample).backgroundColor;
+      }
+      const colors = {
+        done: resolve("color-mix(in srgb, #45b86d 50%, var(--kit-surface))"),
+        review: resolve("color-mix(in srgb, #a168e3 50%, var(--kit-surface))"),
+        empty: resolve("var(--kit-heading-surface)"),
+        surface: resolve("var(--kit-surface)"),
+      };
+      sample.remove();
+      return colors;
+    });
+    await expect(card).toHaveCSS("background-color", backgrounds.done);
+    const emptyCell = matrix.locator(".template-matrix-cell.missing").first();
+    await expect(emptyCell).toHaveCSS("background-color", backgrounds.empty);
     await card.getByRole("button", { name: /change status/i }).click();
     await page.getByRole("button", { name: "In review", exact: true }).click();
     await expect(card.getByRole("button", { name: /change status.*in review/i })).toBeVisible();
+    await expect(card).toHaveCSS("background-color", backgrounds.review);
     await card.getByRole("button", { name: /open.*compose/i }).focus();
     await page.keyboard.press("Enter");
     const drawer = page.getByRole("dialog");
     await expect(drawer).toHaveCSS("color-scheme", appearance);
-    await expect(drawer).toHaveCSS("background-color", surface);
+    await expect(drawer).toHaveCSS("background-color", backgrounds.surface);
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
     await page.getByRole("button", { name: "Board", exact: true }).click();

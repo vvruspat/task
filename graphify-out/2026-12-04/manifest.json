@@ -1670,13 +1670,13 @@
     "semantic_hash": ""
   },
   "apps/web/app/api/workspace/create/route.ts": {
-    "mtime": 1796339205.2087698,
-    "ast_hash": "3b347d5a9a36e6db1d81ac1917edcc2c",
+    "mtime": 1796344469.3840773,
+    "ast_hash": "05b90bf3412407ac4f0ee6d695a5537e",
     "semantic_hash": ""
   },
   "apps/web/components/create-dialog.tsx": {
-    "mtime": 1796339847.6930068,
-    "ast_hash": "67c9d549a594254dcfebd44a1327f903",
+    "mtime": 1796344469.3843122,
+    "ast_hash": "d6aaf266b3bb7850a51adbc44be2d47a",
     "semantic_hash": ""
   },
   "apps/api/src/agent/web-agent.controller.ts": {
@@ -1960,8 +1960,8 @@
     "semantic_hash": ""
   },
   "apps/web/components/task-details-content.tsx": {
-    "mtime": 1796339847.6882873,
-    "ast_hash": "15d3c8b580728d38789ee8863956c509",
+    "mtime": 1796344469.3836837,
+    "ast_hash": "aad03026d5f5e771e5b759892afa5635",
     "semantic_hash": ""
   },
   "apps/api/src/persistence/migrations/1783296960000-add-workspace-description.ts": {
@@ -2785,8 +2785,8 @@
     "semantic_hash": ""
   },
   "apps/web/app/api/workspace/create-context/route.ts": {
-    "mtime": 1796339205.2083385,
-    "ast_hash": "dc95998100a8dafd1534a52fcd77b0b8",
+    "mtime": 1796344418.7137759,
+    "ast_hash": "5df69390ee6eb52ec1f8211186ad974c",
     "semantic_hash": ""
   },
   "apps/web/lib/workspace-bootstrap.test.ts": {
@@ -2800,13 +2800,13 @@
     "semantic_hash": ""
   },
   "apps/web/lib/workspace-create-context.test.ts": {
-    "mtime": 1796339205.156026,
-    "ast_hash": "31adb0348dbc5b3fd4e3246283515580",
+    "mtime": 1796344469.3837848,
+    "ast_hash": "a24026fe26ec82d6266cb4c08e818921",
     "semantic_hash": ""
   },
   "apps/web/lib/workspace-create-context.ts": {
-    "mtime": 1796339847.4968407,
-    "ast_hash": "9ec709e78ffd6cfc0181543839e02c62",
+    "mtime": 1796344469.3836467,
+    "ast_hash": "84d4f9646afa4f5d77f1362842b93355",
     "semantic_hash": ""
   },
   "apps/web/app/(workspace)/loading.tsx": {
@@ -4055,8 +4055,8 @@
     "semantic_hash": ""
   },
   "apps/web/components/add-subtask-button.tsx": {
-    "mtime": 1796339847.6845663,
-    "ast_hash": "5a6a9e75b27c448f77f5703de461f80e",
+    "mtime": 1796344469.3835716,
+    "ast_hash": "7d9542384d34fa3930fee360315dd25f",
     "semantic_hash": ""
   },
   "apps/web/lib/subtask-matrix.test.ts": {
@@ -4085,8 +4085,8 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/task-labels.ts": {
-    "mtime": 1796339847.7009938,
-    "ast_hash": "69d42fed719ef7a9633fbd4dc6fa7e3e",
+    "mtime": 1796344469.3837042,
+    "ast_hash": "b381fafb60ad0b3c9279dc947cbcbc16",
     "semantic_hash": ""
   },
   "packages/api-client/src/task-skill-forms.ts": {
@@ -4190,8 +4190,8 @@
     "semantic_hash": ""
   },
   "packages/ui/src/i18n/messages.ts": {
-    "mtime": 1796341995.0566404,
-    "ast_hash": "476172262fa327e480b728c80e3c25e6",
+    "mtime": 1796344243.7519825,
+    "ast_hash": "eefac208d035e0ca18c8839d4d95998d",
     "semantic_hash": ""
   },
   "packages/ui/src/molecules/FormField/FormField.stories.tsx": {
@@ -4205,13 +4205,13 @@
     "semantic_hash": ""
   },
   "packages/ui/src/molecules/LabelPicker/LabelPicker.stories.tsx": {
-    "mtime": 1796339847.7061145,
-    "ast_hash": "31f3eb39636046aade2f3a158e927ed6",
+    "mtime": 1796344469.3837228,
+    "ast_hash": "3e9b3be98190b85e7f9b0bb7583dd93d",
     "semantic_hash": ""
   },
   "packages/ui/src/molecules/LabelPicker/LabelPicker.tsx": {
-    "mtime": 1796339847.7112837,
-    "ast_hash": "e46f50d0efae84b52320f182c1997208",
+    "mtime": 1796344552.4125245,
+    "ast_hash": "3ed6ff8467bfb379d90be2555bcb8ecf",
     "semantic_hash": ""
   },
   "packages/ui/src/molecules/LoadingPanel/LoadingPanel.stories.tsx": {
@@ -4270,8 +4270,8 @@
     "semantic_hash": ""
   },
   "packages/ui/src/molecules/PropertyRow/PropertyRow.tsx": {
-    "mtime": 1796339847.7078726,
-    "ast_hash": "2935682692d6b22ab8e292d3402d56aa",
+    "mtime": 1796344469.3835812,
+    "ast_hash": "2e139976642165944b069ca3fd123707",
     "semantic_hash": ""
   },
   "packages/ui/src/molecules/ResourceLink/ResourceLink.stories.tsx": {
@@ -4390,13 +4390,13 @@
     "semantic_hash": ""
   },
   "packages/ui/src/organisms/CreateItemForm/CreateItemForm.stories.tsx": {
-    "mtime": 1796339847.7183864,
-    "ast_hash": "243c8956b9412358cd9789945aa72b69",
+    "mtime": 1796344469.3836637,
+    "ast_hash": "97d1ee6ee24b1e09cc95ab9378fc8aaa",
     "semantic_hash": ""
   },
   "packages/ui/src/organisms/CreateItemForm/CreateItemForm.tsx": {
-    "mtime": 1796340211.9722774,
-    "ast_hash": "53d8029ab31d304cb9ada205511d6ac5",
+    "mtime": 1796344469.3838751,
+    "ast_hash": "1ab310d501c8b883f152e0c967605ff5",
     "semantic_hash": ""
   },
   "packages/ui/src/organisms/CreateTemplateDialog/CreateTemplateDialog.stories.tsx": {
@@ -4590,13 +4590,13 @@
     "semantic_hash": ""
   },
   "packages/ui/src/organisms/SubtaskForm/SubtaskForm.stories.tsx": {
-    "mtime": 1796339847.737552,
-    "ast_hash": "7a4a739bb9b1740b5a53178493c61db4",
+    "mtime": 1796344469.3835788,
+    "ast_hash": "beb5e3ade269c52d72f0dd1063a74e31",
     "semantic_hash": ""
   },
   "packages/ui/src/organisms/SubtaskForm/SubtaskForm.tsx": {
-    "mtime": 1796339847.7384002,
-    "ast_hash": "06e9a5edcd599417982516e9308ca89c",
+    "mtime": 1796344469.3877828,
+    "ast_hash": "16f40240b7cc400e2984b419a9a48aee",
     "semantic_hash": ""
   },
   "packages/ui/src/organisms/TaskItem/TaskItem.stories.tsx": {
@@ -4740,8 +4740,8 @@
     "semantic_hash": ""
   },
   "packages/ui/src/pages/TaskDetailsScreen/TaskDetailsScreen.tsx": {
-    "mtime": 1796342077.6689153,
-    "ast_hash": "ef92dcc3275c1bfd836b0a8f86342814",
+    "mtime": 1796344469.392051,
+    "ast_hash": "038060d8de03175d6a7f09820b79bb73",
     "semantic_hash": ""
   },
   "packages/ui/src/pages/TelegramConnectionScreen/TelegramConnectionScreen.stories.tsx": {
@@ -4905,8 +4905,8 @@
     "semantic_hash": ""
   },
   "packages/ui/tests/storybook.spec.ts": {
-    "mtime": 1796343308.6919014,
-    "ast_hash": "616708fe6a08cd34a9817ab178c405f7",
+    "mtime": 1796344552.4139755,
+    "ast_hash": "0541298015366007b774a042da897d2f",
     "semantic_hash": ""
   },
   "packages/ui/tsconfig.stories.json": {

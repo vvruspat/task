@@ -1229,6 +1229,13 @@ body {
   vertical-align: top;
 }
 .template-matrix-cell {
+  --matrix-task-background: color-mix(
+    in srgb,
+    var(--matrix-status-color, var(--kit-surface)) 50%,
+    var(--kit-surface)
+  );
+  background-color: var(--matrix-task-background);
+  color: contrast-color(var(--matrix-task-background));
   position: relative;
   display: grid;
   grid-template-rows: 18px 20px;
@@ -1264,7 +1271,6 @@ body {
   min-width: 0;
 }
 .template-matrix-cell-head > span {
-  color: var(--kit-muted);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -1273,7 +1279,11 @@ body {
   overflow-wrap: anywhere;
 }
 .template-matrix-cell-foot > .task-comment-count {
+  color: inherit;
   pointer-events: none;
+}
+.template-matrix-cell-head .task-status-indicator {
+  background-color: var(--kit-surface);
 }
 .template-matrix-cell.missing {
   display: grid;
