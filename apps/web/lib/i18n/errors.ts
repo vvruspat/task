@@ -1,4 +1,4 @@
-import type { MessageKey } from "./messages";
+import type { MessageKey } from "@task/ui/messages";
 
 const workspaceErrorKeys: Readonly<Record<string, MessageKey>> = {
   workspace_invalid_response: "workspace.invalidResponse",

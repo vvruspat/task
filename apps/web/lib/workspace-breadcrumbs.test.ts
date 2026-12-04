@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { type MessageKey, ru } from "./i18n/messages.ts";
+import { type MessageKey, ru } from "@task/ui/messages";
 import {
   buildWorkspaceBreadcrumbs,
   type WorkspaceBreadcrumbData,

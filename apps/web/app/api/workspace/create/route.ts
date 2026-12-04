@@ -16,6 +16,7 @@ type CreateTaskPayload = {
   assigneeUserId: string | null;
   description: string;
   kind: "task";
+  component?: string | null;
   labels: string[];
   projectId: string | null;
   statusId: string | null;
@@ -50,6 +51,7 @@ function isCreatePayload(value: unknown): value is CreatePayload {
   if (value.kind === "project" || value.kind === "skill") return true;
   return (
     value.kind === "task" &&
+    (!("component" in value) || value.component === null || typeof value.component === "string") &&
     "assigneeUserId" in value &&
     (typeof value.assigneeUserId === "string" || value.assigneeUserId === null) &&
     "labels" in value &&
@@ -91,6 +93,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         body: {
           title: payload.title.trim(),
           assigneeUserId: payload.assigneeUserId,
+          ...(payload.component == null ? {} : { component: nullableText(payload.component) }),
           description: nullableText(payload.description),
           metadata: { labels: normalizeLabels(payload.labels) },
           ...(payload.statusId === null ? {} : { statusId: payload.statusId }),

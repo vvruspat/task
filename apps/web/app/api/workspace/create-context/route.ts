@@ -6,7 +6,7 @@ import { isUnprojectedIssueProject } from "../../../../lib/system-project";
 import { mapWithConcurrency } from "../../../../lib/workspace-bootstrap";
 import type { ApiFailure } from "../../../../lib/workspace-contracts";
 import {
-  collectWorkspaceTaskLabels,
+  collectWorkspaceTaskOptions,
   type WorkspaceCreateContext,
 } from "../../../../lib/workspace-create-context";
 
@@ -45,7 +45,7 @@ export async function GET(
       },
     );
     return NextResponse.json({
-      labels: collectWorkspaceTaskLabels(loaded.flatMap((project) => project.tasks)),
+      ...collectWorkspaceTaskOptions(loaded.flatMap((project) => project.tasks)),
       projectlessProjectId: projects.find(isUnprojectedIssueProject)?.id ?? null,
       statuses: loaded.flatMap((project) => project.statuses),
     });

@@ -1,14 +1,26 @@
 "use client";
 
-import { Badge, Button, Card, Flex, Text } from "@radix-ui/themes";
-import { MarkdownContent } from "@task/ui";
+import {
+  Box,
+  Button,
+  Card,
+  Flex,
+  KanbanColumn,
+  MarkdownDescriptionEditor,
+  MessagePanel,
+  PageHeading,
+  PanelTitle,
+  ProjectCard,
+  Section,
+  Text,
+} from "@task/ui";
+import { useI18n } from "@task/ui/i18n";
+import type { MessageKey } from "@task/ui/messages";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { localizeWorkspaceError } from "../lib/i18n/errors";
-import { useI18n } from "../lib/i18n/i18n";
-import type { MessageKey } from "../lib/i18n/messages";
 import { updateWorkspaceData, useWorkspaceData } from "../lib/use-workspace-data";
 import {
   canManageWorkspaceSettings,
@@ -19,10 +31,8 @@ import {
 import { useWorkspaceOverlayStore } from "../lib/workspace-overlay-store";
 import { workspaceProjectHref } from "../lib/workspace-url";
 import { GoogleDriveFolderAssignmentControl } from "./google-drive-folder-assignment";
-import { MarkdownDescriptionEditor } from "./markdown-description-editor";
 import { ProjectDangerZone } from "./project-danger-zone";
 import { ProjectStatusesManager } from "./project-statuses-manager";
-import { TaskStatusIndicator } from "./task-status-indicator";
 import { WorkspaceDangerZone } from "./workspace-danger-zone";
 import { WorkspaceIntegrations } from "./workspace-integrations";
 import { WorkspaceInvitations } from "./workspace-invitations";
@@ -53,23 +63,16 @@ export function WorkspaceView({
   const { data, error, loading, refresh, requiresWorkspace } = useWorkspaceData();
   const searchParams = useSearchParams();
   const setCreateOpen = useWorkspaceOverlayStore((state) => state.setCreateOpen);
-  if (loading)
-    return (
-      <Card className="panel">
-        <Text color="gray">{t("workspace.loading")}</Text>
-      </Card>
-    );
+  if (loading) return <MessagePanel text={t("workspace.loading")} />;
   if (requiresWorkspace) return <WorkspaceOnboarding refresh={refresh} />;
   if (error !== null || data === null)
     return (
-      <Card className="panel connection-error">
-        <h2>{t("workspace.backendUnavailable")}</h2>
-        <p>{localizeWorkspaceError(error, t, "workspace.loadError")}</p>
-        <code>TASK_API_BASE_URL=http://localhost:3000</code>
-        <Button size="1" onClick={() => void refresh()}>
-          {t("common.retry")}
-        </Button>
-      </Card>
+      <MessagePanel
+        title={t("workspace.backendUnavailable")}
+        text={localizeWorkspaceError(error, t, "workspace.loadError")}
+        action={{ label: t("common.retry"), onClick: () => void refresh() }}
+        hint="TASK_API_BASE_URL=http://localhost:3000"
+      />
     );
   const selectedProjectId =
     projectId ??
@@ -86,17 +89,18 @@ export function WorkspaceView({
       : t(copy[kind].title);
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <h1>{title}</h1>
-          <p>{t(copy[kind].subtitle)}</p>
-        </div>
-        {kind === "projects" && (
-          <Button size="1" onClick={() => setCreateOpen(true)}>
-            <Plus size={14} /> {t("common.create")}
-          </Button>
-        )}
-      </div>
+      <PageHeading
+        title={title}
+        description={t(copy[kind].subtitle)}
+        action={
+          kind === "projects" ? (
+            <Button size="1" onClick={() => setCreateOpen(true)}>
+              <Plus size={14} />
+              {t("common.create")}
+            </Button>
+          ) : undefined
+        }
+      />
       {renderView(kind, data, selectedProjectId, refresh)}
     </>
   );
@@ -138,7 +142,7 @@ function renderView(
 }
 function WorkspaceSettingsRestricted(): ReactNode {
   const { t } = useI18n();
-  return <Empty text={t("workspace.settingsRestricted")} />;
+  return <MessagePanel text={t("workspace.settingsRestricted")} />;
 }
 function findProjectData(data: WorkspaceBootstrap, projectId?: string): ProjectData | undefined {
   return projectId === undefined
@@ -148,31 +152,26 @@ function findProjectData(data: WorkspaceBootstrap, projectId?: string): ProjectD
 function Projects({ data }: Readonly<{ data: WorkspaceBootstrap }>): ReactNode {
   const { locale, t } = useI18n();
   return (
-    <div className="project-grid">
+    <Box className="project-grid">
       {data.projects.map((project) => (
-        <Link
-          href={workspaceProjectHref(data.workspace.slug, project.slug)}
+        <ProjectCard
           key={project.id}
-          className="project-card"
-        >
-          <div>
-            <span className="cover">{project.title.slice(0, 1)}</span>
-            <Badge color="indigo">{project.status ?? t("common.active")}</Badge>
-          </div>
-          <h2>{project.title}</h2>
-          {project.description === null ? (
-            <p>{t("common.noDescription")}</p>
-          ) : (
-            <MarkdownContent
-              className="project-card-description"
-              renderLinks={false}
-              value={project.description}
-            />
+          link={(content) => (
+            <Link
+              className="project-card"
+              href={workspaceProjectHref(data.workspace.slug, project.slug)}
+            >
+              {content}
+            </Link>
           )}
-          <small>{t("common.updated", { date: formatDate(project.updatedAt, locale) })}</small>
-        </Link>
+          title={project.title}
+          status={project.status ?? t("common.active")}
+          description={project.description ?? null}
+          emptyDescription={t("common.noDescription")}
+          updated={t("common.updated", { date: formatDate(project.updatedAt, locale) })}
+        />
       ))}
-    </div>
+    </Box>
   );
 }
 function ProjectDetail({
@@ -185,7 +184,7 @@ function ProjectDetail({
   refresh: () => Promise<void>;
 }>): ReactNode {
   const { t } = useI18n();
-  if (project === undefined) return <Empty text={t("workspace.noProjects")} />;
+  if (project === undefined) return <MessagePanel text={t("workspace.noProjects")} />;
   const projectSummary = data.projects.find((item) => item.id === project.projectId);
   return (
     <Flex direction="column" gap="4">
@@ -193,6 +192,7 @@ function ProjectDetail({
         <Card className="panel project-description-panel">
           <PanelTitle title={t("common.description")} />
           <MarkdownDescriptionEditor
+            saveError={t("common.descriptionSaveError")}
             ariaLabel={t("project.editDescription")}
             emptyText={t("project.noDescription")}
             value={projectSummary.description ?? null}
@@ -251,59 +251,39 @@ function Kanban({
   project,
 }: Readonly<{ data: WorkspaceBootstrap; project: ProjectData | undefined }>): ReactNode {
   const { t } = useI18n();
-  if (project === undefined) return <Empty text={t("workspace.selectProjectKanban")} />;
+  if (project === undefined) return <MessagePanel text={t("workspace.selectProjectKanban")} />;
   return (
-    <div className="board">
+    <Box className="board">
       {data.statuses
         .filter((status) => status.projectId === project.projectId)
         .map((status) => {
           const tasks = project.tasks.filter((task) => task.statusId === status.id);
           return (
-            <KanbanColumn key={status.id} title={status.name} color={status.color} tasks={tasks} />
+            <KanbanColumn
+              emptyDescription={t("common.noDescription")}
+              key={status.id}
+              title={status.name}
+              color={status.color}
+              tasks={tasks}
+            />
           );
         })}
-    </div>
-  );
-}
-function KanbanColumn({
-  title,
-  color,
-  tasks,
-}: Readonly<{ title: string; color?: string; tasks: ProjectData["tasks"] }>): ReactNode {
-  const { t } = useI18n();
-  return (
-    <section>
-      <div className="board-heading">
-        <strong className="board-heading-title">
-          <TaskStatusIndicator color={color} size="xs" />
-          {title}
-        </strong>
-        <Badge>{tasks.length}</Badge>
-      </div>
-      {tasks.map((task) => (
-        <Card key={task.id} className="kanban-card">
-          <span className="task-status-label">
-            <TaskStatusIndicator color={color} size="sm" />
-            <strong>{task.title}</strong>
-          </span>
-          <small>{task.description ?? t("common.noDescription")}</small>
-        </Card>
-      ))}
-    </section>
+    </Box>
   );
 }
 function GeneralSettings({ data }: Readonly<{ data: WorkspaceBootstrap }>): ReactNode {
   const { t } = useI18n();
   return (
-    <section className="settings">
+    <Section size="1" p="0" className="settings">
       <Card className="panel">
         <PanelTitle title={t("common.workspace")} />
         <WorkspaceNameEditor name={data.workspace.name} workspaceId={data.workspace.id} />
-        <div className="settings-description-field">
+        <Box className="settings-description-field">
           <Text color="gray" size="2">
             {t("common.description")}
           </Text>
           <MarkdownDescriptionEditor
+            saveError={t("common.descriptionSaveError")}
             ariaLabel={t("workspace.editDescription")}
             emptyText={t("workspace.noDescription")}
             value={data.workspace.description}
@@ -321,7 +301,7 @@ function GeneralSettings({ data }: Readonly<{ data: WorkspaceBootstrap }>): Reac
               )
             }
           />
-        </div>
+        </Box>
       </Card>
       <WorkspaceDangerZone
         fallbackWorkspaceSlug={
@@ -331,13 +311,13 @@ function GeneralSettings({ data }: Readonly<{ data: WorkspaceBootstrap }>): Reac
         workspaceId={data.workspace.id}
         workspaceName={data.workspace.name}
       />
-    </section>
+    </Section>
   );
 }
 function MembersSettings({ data }: Readonly<{ data: WorkspaceBootstrap }>): ReactNode {
   const { t } = useI18n();
   return (
-    <section className="settings">
+    <Section size="1" p="0" className="settings">
       <Card className="panel">
         <PanelTitle title={t("workspace.members")} />
         <WorkspaceMembersManager
@@ -350,18 +330,8 @@ function MembersSettings({ data }: Readonly<{ data: WorkspaceBootstrap }>): Reac
         <PanelTitle title={t("invitations.title")} />
         <WorkspaceInvitations workspaceId={data.workspace.id} />
       </Card>
-    </section>
+    </Section>
   );
-}
-function Empty({ text }: Readonly<{ text: string }>): ReactNode {
-  return (
-    <Card className="panel">
-      <Text color="gray">{text}</Text>
-    </Card>
-  );
-}
-function PanelTitle({ title }: Readonly<{ title: string }>): ReactNode {
-  return <h2 className="panel-title">{title}</h2>;
 }
 function formatDate(value: string | null | undefined, locale: "en" | "ru"): string {
   return value === null || value === undefined

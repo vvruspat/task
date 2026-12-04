@@ -8,3 +8,7 @@
 **/.env
 **/.env.*
 graphify-out
+
+.deslop
+**/storybook-static
+**/test-results

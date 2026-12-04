@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { groupTasksByValue } from "./task-value-groups.ts";
+import { groupTasksByValue } from "@task/ui/view-models";
 
 test("group tasks at both levels by every distinct label and order missing values last", () => {
   const bare = { title: "Bare" };

@@ -7,7 +7,7 @@ import {
   mergeLogicalStatusesForProjects,
   normalizeStatusFilterValue,
   resolveProjectStatusId,
-} from "./logical-statuses.ts";
+} from "@task/ui/view-models";
 
 const firstProjectId = "11111111-1111-4111-8111-111111111111";
 const secondProjectId = "22222222-2222-4222-8222-222222222222";

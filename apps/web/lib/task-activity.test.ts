@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { TaskActivityEvent } from "@task/api-client";
-import { type MessageKey, ru } from "./i18n/messages.ts";
+import { type MessageKey, ru } from "@task/ui/messages";
 import { formatActivityTime, formatTaskActivity, isTaskActivityEvent } from "./task-activity.ts";
 
 const context = {

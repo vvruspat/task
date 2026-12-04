@@ -1,8 +1,8 @@
 "use client";
 
-import { Box, Button, Flex, Text, TextField } from "@task/ui";
+import { NameEditor } from "@task/ui";
+import { useI18n } from "@task/ui/i18n";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
-import { useI18n } from "../lib/i18n/i18n";
 import { updateWorkspaceData } from "../lib/use-workspace-data";
 
 export function WorkspaceNameEditor({
@@ -54,42 +54,18 @@ export function WorkspaceNameEditor({
   }
 
   return (
-    <form onSubmit={submit}>
-      <label htmlFor="workspace-settings-name">
-        <Text as="div" size="2" weight="medium">
-          {t("common.name")}
-        </Text>
-      </label>
-      <Flex align="center" gap="2">
-        <Box flexGrow="1">
-          <TextField.Root
-            id="workspace-settings-name"
-            maxLength={80}
-            required
-            value={value}
-            onChange={(event) => {
-              setValue(event.target.value);
-              setSaved(false);
-            }}
-          />
-        </Box>
-        <Button
-          disabled={saving || value.trim().length === 0 || value.trim() === name}
-          type="submit"
-        >
-          {saving
-            ? t("common.saving")
-            : saved && value.trim() === name
-              ? t("common.saved")
-              : t("common.save")}
-        </Button>
-      </Flex>
-      {error !== null && (
-        <Text as="p" color="red" mt="2" size="2" role="alert">
-          {error}
-        </Text>
-      )}
-    </form>
+    <NameEditor
+      value={value}
+      name={name}
+      saved={saved}
+      saving={saving}
+      error={error}
+      onChange={(next) => {
+        setValue(next);
+        setSaved(false);
+      }}
+      submit={submit}
+    />
   );
 }
 

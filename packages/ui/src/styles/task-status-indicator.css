@@ -1,0 +1,34 @@
+.task-status-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--task-status-color);
+  flex: none;
+  border: 1.6px solid var(--task-status-color);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.task-status-indicator.xs {
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+}
+
+.task-status-indicator.sm {
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+}
+
+.task-status-indicator.md {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.task-status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}

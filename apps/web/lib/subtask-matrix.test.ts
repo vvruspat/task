@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildSubtaskMatrix, moveMatrixGroup } from "./subtask-matrix.ts";
+import { buildSubtaskMatrix, moveMatrixGroup } from "@task/ui/view-models";
 import { filterTaskHierarchy } from "./task-hierarchy.ts";
 
 const hero = { id: "hero", title: "05. Hero", sourceSkillId: "song" };

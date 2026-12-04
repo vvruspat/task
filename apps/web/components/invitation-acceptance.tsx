@@ -1,11 +1,10 @@
 "use client";
 
 import type { AcceptInvitationResult, InvitationPreview } from "@task/api-client";
-import { Badge, Button, Card, Flex, Heading, Text } from "@task/ui";
-import { Mail } from "lucide-react";
+import { InvitationScreen } from "@task/ui";
+import { useI18n } from "@task/ui/i18n";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
-import { useI18n } from "../lib/i18n/i18n";
 import {
   authPageHref,
   clearInvitationToken,
@@ -88,35 +87,7 @@ export function InvitationAcceptance({ token }: Readonly<{ token: string }>): Re
   };
 
   return (
-    <Flex minHeight="100vh" align="center" justify="center" p="6">
-      <Card size="4" style={{ maxWidth: 520, width: "100%" }}>
-        <Flex direction="column" gap="4" align="start">
-          <Mail size={28} />
-          <Heading size="6">
-            {t("invitations.acceptTitle", { workspace: preview?.workspaceName ?? "workspace" })}
-          </Heading>
-          {preview !== null && (
-            <>
-              <Text>{t("invitations.acceptFor", { email: preview.email })}</Text>
-              <Badge>{preview.role}</Badge>
-              {preview.status === "pending" ? (
-                <Button disabled={submitting} onClick={() => void accept()}>
-                  {submitting ? t("invitations.accepting") : t("invitations.accept")}
-                </Button>
-              ) : (
-                <Text color="gray">
-                  {t("invitations.inactive", {
-                    status: t(`invitations.status.${preview.status}`),
-                  })}
-                </Text>
-              )}
-            </>
-          )}
-          {preview === null && error === null && <Text color="gray">{t("common.loading")}</Text>}
-          {error !== null && <Text color="red">{error}</Text>}
-        </Flex>
-      </Card>
-    </Flex>
+    <InvitationScreen preview={preview} submitting={submitting} accept={accept} error={error} />
   );
 }
 

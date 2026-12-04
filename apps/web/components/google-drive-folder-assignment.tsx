@@ -1,12 +1,11 @@
 "use client";
 
 import type { GoogleDriveFolderAssignment, IntegrationCatalogItem } from "@task/api-client";
-import { Button, Flex, Text } from "@task/ui";
-import { ExternalLink, FolderOpen } from "lucide-react";
+import { FolderAssignment, Text } from "@task/ui";
+import { useI18n } from "@task/ui/i18n";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { selectGoogleDriveFolder } from "../lib/google-drive-picker";
-import { useI18n } from "../lib/i18n/i18n";
 import { isApiFailure } from "../lib/workspace-contracts";
 import {
   isGoogleDriveFolderAssignment,
@@ -135,34 +134,23 @@ export function GoogleDriveFolderAssignmentControl({
   if (!available) return null;
 
   return (
-    <Flex direction={compact ? "column" : "row"} gap="2" align={compact ? "start" : "center"}>
-      <Flex align="center" gap="2" wrap="wrap">
-        {folder?.webUrl === null || folder?.webUrl === undefined ? (
-          <Text color="gray" size="2">
-            {folder === null ? t("integrations.folderNotAssigned") : folder.name}
-          </Text>
-        ) : (
-          <Text asChild size="2" weight="medium">
-            <a href={folder.webUrl} rel="noreferrer" target="_blank">
-              {folder.name} <ExternalLink size={12} />
-            </a>
-          </Text>
-        )}
-        <Button disabled={pending} size="1" type="button" variant="soft" onClick={selectFolder}>
-          <FolderOpen size={14} />
-          {pending
-            ? t("integrations.openingPicker")
-            : folder === null
-              ? t("integrations.assignFolder")
-              : t("integrations.changeFolder")}
-        </Button>
-      </Flex>
-      {error !== null && (
-        <Text color="red" size="1">
-          {error}
-        </Text>
-      )}
-    </Flex>
+    <FolderAssignment
+      compact={compact}
+      label={
+        folder?.webUrl == null ? (folder?.name ?? t("integrations.folderNotAssigned")) : undefined
+      }
+      link={folder?.webUrl == null ? undefined : { href: folder.webUrl, label: folder.name }}
+      error={error}
+      actionLabel={
+        pending
+          ? t("integrations.openingPicker")
+          : folder === null
+            ? t("integrations.assignFolder")
+            : t("integrations.changeFolder")
+      }
+      disabled={pending}
+      onSelect={selectFolder}
+    ></FolderAssignment>
   );
 }
 

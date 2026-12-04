@@ -11,3 +11,6 @@ build/
 coverage/
 .serena/
 graphify-out/cache/
+.deslop/
+storybook-static/
+test-results/

@@ -173,6 +173,9 @@ For LLM/agent behavior, use deterministic fixtures and mocked model/tool respons
 
 ## UI implementation
 
+- Put product UI under `packages/ui/src/{atoms,molecules,organisms,templates,pages}`. Keep routing, network requests and cache updates in the web app.
+- Before adding a component, search Storybook and use DeSlop MCP `find-similar` with an existing related implementation. After refactoring, review `duplicates` for shared interactions or presentation.
+- Colocate a typed Storybook story with each public component and cover its relevant interactive, empty, pending and error states.
 - Build the actual product UI, not a landing page.
 - Keep views dense and operational: Kanban, Matrix, Table, My Tasks, Templates.
 - Use generated API types.
