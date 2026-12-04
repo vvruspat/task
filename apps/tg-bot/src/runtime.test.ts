@@ -148,17 +148,26 @@ test("createTelegramBotRuntimeFromEnvironment records resolved updates through a
       workspaceId: "33333333-3333-4333-8333-333333333333",
       defaultProjectId: null,
     },
-    {
-      agentRunId: "11111111-1111-4111-8111-111111111111",
-      workspaceId: "33333333-3333-4333-8333-333333333333",
-      userId: "22222222-2222-4222-8222-222222222222",
-      source: "telegram",
-      sourceMessageId: "20",
-      status: "completed",
-      responseText: "Request recorded. Agent execution is not connected yet.",
-      pendingConfirmationRequests: [],
-      createdAt: "2026-07-08T00:00:00.000Z",
-    },
+    new Response(
+      [
+        JSON.stringify({ type: "status", label: "Готовлю запрос" }),
+        JSON.stringify({
+          type: "done",
+          result: {
+            agentRunId: "11111111-1111-4111-8111-111111111111",
+            workspaceId: "33333333-3333-4333-8333-333333333333",
+            userId: "22222222-2222-4222-8222-222222222222",
+            source: "telegram",
+            sourceMessageId: "20",
+            status: "completed",
+            responseText: "Request recorded. Agent execution is not connected yet.",
+            pendingConfirmationRequests: [],
+            createdAt: "2026-07-08T00:00:00.000Z",
+          },
+        }),
+      ].join("\n"),
+      { headers: { "content-type": "application/x-ndjson; charset=utf-8" } },
+    ),
   ]);
   const telegramFetch = new RecordingTelegramBotApiFetch({
     ok: true,
@@ -185,7 +194,7 @@ test("createTelegramBotRuntimeFromEnvironment records resolved updates through a
   assert.deepEqual(backendFetch.calls[2]?.init, {
     method: "POST",
     headers: {
-      accept: "application/json",
+      accept: "application/x-ndjson, application/json",
       "content-type": "application/json",
       "x-task-bot-secret": "bot-secret",
     },
@@ -198,10 +207,16 @@ test("createTelegramBotRuntimeFromEnvironment records resolved updates through a
       attachments: [],
     }),
   });
-  assert.equal(
-    telegramFetch.lastInput,
-    "https://api.telegram.org/bot123456:telegram-token/sendMessage",
+  assert.deepEqual(
+    telegramFetch.calls.map((call) => call.input.split("/").at(-1)),
+    ["sendMessage", "editMessageText"],
   );
+  assert.deepEqual(JSON.parse(telegramFetch.calls[0]?.init.body ?? "null"), {
+    chat_id: "-100987654321",
+    parse_mode: "HTML",
+    text: '<tg-emoji emoji-id="5325583469344989152">⏳</tg-emoji> Готовлю запрос…',
+    reply_parameters: { message_id: 20, allow_sending_without_reply: true },
+  });
   assert.deepEqual(telegramFetch.lastInit, {
     method: "POST",
     headers: {
@@ -212,10 +227,7 @@ test("createTelegramBotRuntimeFromEnvironment records resolved updates through a
       chat_id: "-100987654321",
       text: "Request recorded. Agent execution is not connected yet.",
       parse_mode: "HTML",
-      reply_parameters: {
-        message_id: 20,
-        allow_sending_without_reply: true,
-      },
+      message_id: 45,
     }),
   });
 
@@ -256,6 +268,7 @@ class RecordingTelegramBackendFetch {
     this.lastInit = init;
     this.calls.push({ input, init });
     const jsonBody = this.jsonBodies.length > 1 ? this.jsonBodies.shift() : this.jsonBodies[0];
+    if (jsonBody instanceof Response) return jsonBody;
 
     return {
       ...this.response,
@@ -265,6 +278,7 @@ class RecordingTelegramBackendFetch {
 }
 
 class RecordingTelegramBotApiFetch {
+  readonly calls: { input: string; init: TelegramBotApiFetchInit }[] = [];
   lastInput: string | null = null;
   lastInit: TelegramBotApiFetchInit | null = null;
 
@@ -278,6 +292,7 @@ class RecordingTelegramBotApiFetch {
   ) {}
 
   readonly call: TelegramBotApiFetch = async (input, init) => {
+    this.calls.push({ input, init });
     this.lastInput = input;
     this.lastInit = init;
 

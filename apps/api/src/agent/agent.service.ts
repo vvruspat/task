@@ -41,7 +41,10 @@ export class AgentService {
     private readonly confirmationsService: ConfirmationsService,
   ) {}
 
-  async createTelegramRun(input: CreateTelegramAgentRunInput): Promise<AgentRunIntakeResponseDto> {
+  async createTelegramRun(
+    input: CreateTelegramAgentRunInput,
+    onProgress?: AgentRuntimeProgressReporter,
+  ): Promise<AgentRunIntakeResponseDto> {
     const context = await this.agentRunStore.resolveTelegramRunContext(input);
 
     if (context.status === "telegram_user_unlinked") {
@@ -75,6 +78,7 @@ export class AgentService {
       }
     }
 
+    onProgress?.({ id: "request", label: "Готовлю запрос", state: "running" });
     const runtimeResult = sanitizeAgentRuntimeResult(
       await this.agentRuntime.handleTelegramRequest({
         input,
@@ -87,6 +91,7 @@ export class AgentService {
           telegramMessageId: input.sourceMessageId ?? null,
         },
         conversation: [{ role: "user", content: input.inputText }],
+        ...(onProgress === undefined ? {} : { onProgress }),
       }),
     );
     const run = await this.agentRunStore.createTelegramRun({

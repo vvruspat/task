@@ -13,6 +13,8 @@ export type TelegramReplyAction = {
   kind: "reply";
   telegramChatId: string | null;
   replyToMessageId: string | null;
+  telegramThreadId?: string;
+  progressEmoji?: "⏳" | "⌛";
   text: string;
   inlineKeyboard?: TelegramInlineKeyboardMarkup;
 };

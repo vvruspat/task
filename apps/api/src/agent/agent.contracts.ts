@@ -84,6 +84,11 @@ export type WebAgentStreamEvent =
   | WebAgentStreamErrorEvent
   | WebAgentStreamDoneEvent;
 
+export type TelegramAgentRunEvent =
+  | { type: "status"; label: string }
+  | { type: "done"; result: AgentRunIntakeResponse }
+  | { type: "error" };
+
 export type TelegramAgentRunDocumentAttachmentInput = {
   kind: "document";
   fileId: string;

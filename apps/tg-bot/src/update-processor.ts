@@ -6,6 +6,7 @@ import {
   createTelegramConversationIngress,
   normalizeTelegramAgentInput,
 } from "@task/integration-telegram";
+import { AgentProgressReply } from "./agent-progress-reply.js";
 import {
   type RecordTelegramChatMessageResponse,
   type TelegramAgentRunIntakeResponse,
@@ -156,50 +157,55 @@ async function processTelegramConversationEventUnsafe(
     );
   }
 
+  const target = {
+    kind: "reply" as const,
+    telegramChatId: action.message.chat.telegramChatId,
+    replyToMessageId: action.message.messageId,
+    ...(action.message.threadId === null ? {} : { telegramThreadId: action.message.threadId }),
+  };
+  const progress = new AgentProgressReply(options.replySender, target, options.logger ?? console);
+  let agentRun: TelegramAgentRunIntakeResponse;
+  let reply: TelegramReplyAction;
   try {
-    const agentRun = await options.backendClient.createTelegramAgentRun({
-      body: {
-        telegramId: action.message.sender.telegramId,
-        telegramChatId: action.message.chat.telegramChatId,
-        telegramThreadId: action.message.threadId,
-        sourceMessageId: action.message.messageId,
-        inputText,
-        attachments: action.message.attachments,
+    agentRun = await options.backendClient.createTelegramAgentRun(
+      {
+        body: {
+          telegramId: action.message.sender.telegramId,
+          telegramChatId: action.message.chat.telegramChatId,
+          telegramThreadId: action.message.threadId,
+          sourceMessageId: action.message.messageId,
+          inputText,
+          attachments: action.message.attachments,
+        },
       },
-    });
+      (label) => progress.report(label),
+    );
     if (agentRun.status === "running") {
+      await progress.stop();
       return {
         kind: "agent_run_in_progress",
         agentRun,
       };
     }
-    const reply = createReply(
-      action.message.chat.telegramChatId,
-      action.message.messageId,
-      agentRun.responseText,
-      createAgentRunInlineKeyboard(agentRun),
-    );
-
-    return {
-      kind: "agent_run_reply_sent",
-      agentRun,
-      reply,
-      sentMessage: await options.replySender.sendReply(reply),
-    };
+    const inlineKeyboard = createAgentRunInlineKeyboard(agentRun);
+    reply = { ...target, text: agentRun.responseText, ...(inlineKeyboard && { inlineKeyboard }) };
   } catch (error) {
-    if (error instanceof TelegramBackendClientError) {
-      return sendReply(
-        createReply(
-          action.message.chat.telegramChatId,
-          action.message.messageId,
-          "Сейчас не удалось отправить запрос агенту tAsk. Попробуй позже.",
-        ),
-        options.replySender,
-      );
-    }
-
-    throw error;
+    logTelegramProcessingError(error, options);
+    reply = {
+      ...target,
+      text:
+        error instanceof TelegramBackendClientError
+          ? "Сейчас не удалось отправить запрос агенту tAsk. Попробуй позже."
+          : unexpectedErrorText,
+    };
+    return { kind: "reply_sent", reply, sentMessage: await progress.finish(reply) };
   }
+  return {
+    kind: "agent_run_reply_sent",
+    agentRun,
+    reply,
+    sentMessage: await progress.finish(reply),
+  };
 }
 
 async function recordTelegramMessageSafely(
@@ -246,8 +252,10 @@ function telegramSenderDisplayName(
   return fullName.length === 0 ? sender.telegramId : fullName;
 }
 
+const unexpectedErrorText =
+  "Не удалось обработать запрос из-за внутренней ошибки. Попробуй ещё раз позже.";
 function createUnexpectedErrorReply(event: TelegramConversationEvent): TelegramReplyAction | null {
-  const text = "Не удалось обработать запрос из-за внутренней ошибки. Попробуй ещё раз позже.";
+  const text = unexpectedErrorText;
   if (event.kind === "message") {
     return createReply(event.message.chat.telegramChatId, event.message.messageId, text);
   }

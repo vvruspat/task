@@ -5209,6 +5209,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "accept",
+            "required": false,
+            "in": "header",
+            "description": "Request application/x-ndjson for live progress.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -5223,11 +5232,26 @@
         },
         "responses": {
           "201": {
-            "description": "",
+            "description": "Agent result, or a newline-delimited stream of status events followed by done or error.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AgentRunIntakeResponseDto"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TelegramAgentStatusEventDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelegramAgentDoneEventDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TelegramAgentErrorEventDto"
+                    }
+                  ]
                 }
               }
             }
@@ -9882,6 +9906,117 @@
         },
         "required": ["body"]
       },
+      "AgentRunPendingConfirmationRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "example": "task_skill.apply"
+          },
+          "preview": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["id", "kind", "preview", "expiresAt"]
+      },
+      "AgentRunIntakeResponseDto": {
+        "type": "object",
+        "properties": {
+          "agentRunId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "source": {
+            "type": "string",
+            "enum": ["telegram", "web", "mini_app"]
+          },
+          "sourceMessageId": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": ["running", "waiting_confirmation", "completed", "failed"]
+          },
+          "responseText": {
+            "type": "string",
+            "example": "Request recorded. Agent execution is not connected yet."
+          },
+          "pendingConfirmationRequests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentRunPendingConfirmationRequestDto"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "agentRunId",
+          "workspaceId",
+          "userId",
+          "source",
+          "status",
+          "responseText",
+          "pendingConfirmationRequests",
+          "createdAt"
+        ]
+      },
+      "TelegramAgentStatusEventDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["status"]
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": ["type", "label"]
+      },
+      "TelegramAgentDoneEventDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["done"]
+          },
+          "result": {
+            "$ref": "#/components/schemas/AgentRunIntakeResponseDto"
+          }
+        },
+        "required": ["type", "result"]
+      },
+      "TelegramAgentErrorEventDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["error"]
+          }
+        },
+        "required": ["type"]
+      },
       "TelegramAgentRunDocumentAttachmentDto": {
         "type": "object",
         "properties": {
@@ -9991,81 +10126,6 @@
           }
         },
         "required": ["telegramId", "telegramChatId", "inputText", "attachments"]
-      },
-      "AgentRunPendingConfirmationRequestDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "kind": {
-            "type": "string",
-            "example": "task_skill.apply"
-          },
-          "preview": {
-            "type": "object",
-            "additionalProperties": true
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": ["id", "kind", "preview", "expiresAt"]
-      },
-      "AgentRunIntakeResponseDto": {
-        "type": "object",
-        "properties": {
-          "agentRunId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "workspaceId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "userId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "source": {
-            "type": "string",
-            "enum": ["telegram", "web", "mini_app"]
-          },
-          "sourceMessageId": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "type": "string",
-            "enum": ["running", "waiting_confirmation", "completed", "failed"]
-          },
-          "responseText": {
-            "type": "string",
-            "example": "Request recorded. Agent execution is not connected yet."
-          },
-          "pendingConfirmationRequests": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AgentRunPendingConfirmationRequestDto"
-            }
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "agentRunId",
-          "workspaceId",
-          "userId",
-          "source",
-          "status",
-          "responseText",
-          "pendingConfirmationRequests",
-          "createdAt"
-        ]
       },
       "AgentChatSummaryDto": {
         "type": "object",
