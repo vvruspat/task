@@ -141,7 +141,7 @@ for (const appearance of ["light", "dark"]) {
     const matrix = page.getByRole("table");
     await expect(matrix.getByRole("columnheader")).toHaveCount(11);
     const card = matrix.locator(".template-matrix-cell:has(.template-matrix-preview)").first();
-    const backgrounds = await card.evaluate((element) => {
+    const theme = await card.evaluate((element) => {
       const sample = document.createElement("span");
       element.append(sample);
       function resolve(value: string): string {
@@ -149,26 +149,43 @@ for (const appearance of ["light", "dark"]) {
         return getComputedStyle(sample).backgroundColor;
       }
       const colors = {
-        done: resolve("color-mix(in srgb, #45b86d 50%, var(--kit-surface))"),
-        review: resolve("color-mix(in srgb, #a168e3 50%, var(--kit-surface))"),
+        line: resolve("var(--kit-line)"),
+        focus: resolve("var(--kit-focus)"),
         empty: resolve("var(--kit-heading-surface)"),
         surface: resolve("var(--kit-surface)"),
       };
       sample.remove();
       return colors;
     });
-    await expect(card).toHaveCSS("background-color", backgrounds.done);
+    const transparent = "rgba(0, 0, 0, 0)";
+    const outline = (color: string, width = 1): string => `${color} 0px 0px 0px ${width}px inset`;
+    const done = "rgb(69, 184, 109)";
+    const review = "rgb(161, 104, 227)";
+    await expect(card).toHaveCSS("background-color", transparent);
+    await expect(card).toHaveCSS("box-shadow", outline(done));
     const emptyCell = matrix.locator(".template-matrix-cell.missing").first();
-    await expect(emptyCell).toHaveCSS("background-color", backgrounds.empty);
+    await expect(emptyCell).toHaveCSS("background-color", theme.empty);
+    await expect(emptyCell).toHaveCSS("box-shadow", outline(theme.line));
+    await card.hover();
+    await expect(card).toHaveCSS("box-shadow", outline(done, 2));
+    await expect(card).toHaveCSS("background-color", transparent);
     await card.getByRole("button", { name: /change status/i }).click();
     await page.getByRole("button", { name: "In review", exact: true }).click();
     await expect(card.getByRole("button", { name: /change status.*in review/i })).toBeVisible();
-    await expect(card).toHaveCSS("background-color", backgrounds.review);
+    await matrix.getByRole("columnheader").first().hover();
+    await expect(card).toHaveCSS("box-shadow", outline(review));
+    await expect(card).toHaveCSS("background-color", transparent);
     await card.getByRole("button", { name: /open.*compose/i }).focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(card).toHaveCSS("outline-color", theme.focus);
+    await expect(card).toHaveCSS("outline-style", "solid");
+    await expect(card).toHaveCSS("outline-width", "2px");
+    await expect(card).toHaveCSS("box-shadow", outline(review));
     await page.keyboard.press("Enter");
     const drawer = page.getByRole("dialog");
     await expect(drawer).toHaveCSS("color-scheme", appearance);
-    await expect(drawer).toHaveCSS("background-color", backgrounds.surface);
+    await expect(drawer).toHaveCSS("background-color", theme.surface);
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
     await page.getByRole("button", { name: "Board", exact: true }).click();
