@@ -15,6 +15,7 @@
   --kit-accent-ink: #271205;
   --kit-accent-text: light-dark(#a33c04, #ff9959);
   --kit-accent-soft: light-dark(#fff0e6, #302016);
+  --kit-selection-tint-opacity: 12%;
   --kit-focus: light-dark(#ce5008, #ff9a5c);
   --kit-overlay: light-dark(rgb(22 24 31 / 34%), rgb(0 0 0 / 65%));
   --kit-radius: 6px;

@@ -630,7 +630,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "agent_agent_chats_controller",
-      "community": 58,
+      "community": 101,
       "norm_label": "agent-chats.controller.ts"
     },
     {
@@ -640,7 +640,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "agent_agent_chats_controller_uuidv4pipe",
-      "community": 58,
+      "community": 101,
       "norm_label": "uuidv4pipe"
     },
     {
@@ -680,7 +680,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "agent_agent_chats_controller_agentchatscontroller_get",
-      "community": 58,
+      "community": 101,
       "norm_label": ".get()"
     },
     {
@@ -750,7 +750,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "agent_agent_runs_controller",
-      "community": 101,
+      "community": 58,
       "norm_label": "agent-runs.controller.ts"
     },
     {
@@ -760,7 +760,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "agent_agent_runs_controller_uuidv4pipe",
-      "community": 101,
+      "community": 58,
       "norm_label": "uuidv4pipe"
     },
     {
@@ -770,7 +770,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "agent_agent_runs_controller_agentrunscontroller",
-      "community": 101,
+      "community": 58,
       "norm_label": "agentrunscontroller"
     },
     {
@@ -780,7 +780,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "agent_agent_runs_controller_agentrunscontroller_constructor",
-      "community": 101,
+      "community": 58,
       "norm_label": ".constructor()"
     },
     {
@@ -790,7 +790,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "agent_agent_runs_controller_agentrunscontroller_listworkspaceruns",
-      "community": 101,
+      "community": 58,
       "norm_label": ".listworkspaceruns()"
     },
     {
@@ -800,7 +800,7 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "agent_agent_runs_controller_agentrunscontroller_getworkspacerun",
-      "community": 101,
+      "community": 58,
       "norm_label": ".getworkspacerun()"
     },
     {
@@ -970,7 +970,7 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "agent_agent_contracts_agentchatdetail",
-      "community": 58,
+      "community": 101,
       "norm_label": "agentchatdetail"
     },
     {
@@ -980,7 +980,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "agent_agent_contracts_updateagentchatinput",
-      "community": 58,
+      "community": 101,
       "norm_label": "updateagentchatinput"
     },
     {
@@ -1070,7 +1070,7 @@
       "source_location": "L109",
       "_origin": "ast",
       "id": "agent_agent_contracts_agentrunintakeresponse",
-      "community": 58,
+      "community": 101,
       "norm_label": "agentrunintakeresponse"
     },
     {
@@ -1090,7 +1090,7 @@
       "source_location": "L128",
       "_origin": "ast",
       "id": "agent_agent_contracts_agentrunsummary",
-      "community": 101,
+      "community": 58,
       "norm_label": "agentrunsummary"
     },
     {
@@ -1120,7 +1120,7 @@
       "source_location": "L164",
       "_origin": "ast",
       "id": "agent_agent_contracts_agentrundetail",
-      "community": 101,
+      "community": 58,
       "norm_label": "agentrundetail"
     },
     {
@@ -1490,7 +1490,7 @@
       "source_location": "L143",
       "_origin": "ast",
       "id": "agent_agent_dto_updateagentchatdto",
-      "community": 58,
+      "community": 101,
       "norm_label": "updateagentchatdto"
     },
     {
@@ -1560,7 +1560,7 @@
       "source_location": "L185",
       "_origin": "ast",
       "id": "agent_agent_dto_agentchatdetaildto",
-      "community": 58,
+      "community": 101,
       "norm_label": "agentchatdetaildto"
     },
     {
@@ -1570,7 +1570,7 @@
       "source_location": "L189",
       "_origin": "ast",
       "id": "agent_agent_dto_agentchatdetaildto_constructor",
-      "community": 58,
+      "community": 101,
       "norm_label": ".constructor()"
     },
     {
@@ -1600,7 +1600,7 @@
       "source_location": "L203",
       "_origin": "ast",
       "id": "agent_agent_dto_parsecreatetelegramagentrunbodypipe",
-      "community": 58,
+      "community": 167,
       "norm_label": "parsecreatetelegramagentrunbodypipe"
     },
     {
@@ -1610,7 +1610,7 @@
       "source_location": "L206",
       "_origin": "ast",
       "id": "agent_agent_dto_parsecreatetelegramagentrunbodypipe_transform",
-      "community": 58,
+      "community": 167,
       "norm_label": ".transform()"
     },
     {
@@ -1650,7 +1650,7 @@
       "source_location": "L260",
       "_origin": "ast",
       "id": "agent_agent_dto_agentrunintakeresponsedto_constructor",
-      "community": 58,
+      "community": 101,
       "norm_label": ".constructor()"
     },
     {
@@ -1660,7 +1660,7 @@
       "source_location": "L275",
       "_origin": "ast",
       "id": "agent_agent_dto_agentrunsummarydto",
-      "community": 101,
+      "community": 58,
       "norm_label": "agentrunsummarydto"
     },
     {
@@ -1670,7 +1670,7 @@
       "source_location": "L312",
       "_origin": "ast",
       "id": "agent_agent_dto_agentrunsummarydto_constructor",
-      "community": 101,
+      "community": 58,
       "norm_label": ".constructor()"
     },
     {
@@ -1720,7 +1720,7 @@
       "source_location": "L381",
       "_origin": "ast",
       "id": "agent_agent_dto_agentrundetaildto",
-      "community": 101,
+      "community": 58,
       "norm_label": "agentrundetaildto"
     },
     {
@@ -1730,7 +1730,7 @@
       "source_location": "L388",
       "_origin": "ast",
       "id": "agent_agent_dto_agentrundetaildto_constructor",
-      "community": 101,
+      "community": 58,
       "norm_label": ".constructor()"
     },
     {
@@ -3400,7 +3400,7 @@
       "source_location": "L273",
       "_origin": "ast",
       "id": "agent_agent_service_agentservice_listworkspaceruns",
-      "community": 101,
+      "community": 58,
       "norm_label": ".listworkspaceruns()"
     },
     {
@@ -24360,7 +24360,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "migrations_1783297140000_repair_comment_timestamps",
-      "community": 241,
+      "community": 176,
       "norm_label": "1783297140000-repair-comment-timestamps.ts"
     },
     {
@@ -24370,7 +24370,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "migrations_1783297140000_repair_comment_timestamps_repaircommenttimestampssql",
-      "community": 241,
+      "community": 176,
       "norm_label": "repaircommenttimestampssql"
     },
     {
@@ -24380,7 +24380,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "migrations_1783297140000_repair_comment_timestamps_repaircommenttimestamps1783297140000",
-      "community": 241,
+      "community": 176,
       "norm_label": "repaircommenttimestamps1783297140000"
     },
     {
@@ -24390,7 +24390,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "migrations_1783297140000_repair_comment_timestamps_repaircommenttimestamps1783297140000_up",
-      "community": 241,
+      "community": 176,
       "norm_label": ".up()"
     },
     {
@@ -24400,7 +24400,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "migrations_1783297140000_repair_comment_timestamps_repaircommenttimestamps1783297140000_down",
-      "community": 241,
+      "community": 176,
       "norm_label": ".down()"
     },
     {
@@ -24770,7 +24770,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "migrations_1783297560000_enforce_required_workflow_statuses",
-      "community": 176,
+      "community": 271,
       "norm_label": "1783297560000-enforce-required-workflow-statuses.ts"
     },
     {
@@ -24780,7 +24780,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "migrations_1783297560000_enforce_required_workflow_statuses_enforcerequiredworkflowstatusessql",
-      "community": 176,
+      "community": 271,
       "norm_label": "enforcerequiredworkflowstatusessql"
     },
     {
@@ -24790,7 +24790,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "migrations_1783297560000_enforce_required_workflow_statuses_enforcerequiredworkflowstatuses1783297560000",
-      "community": 176,
+      "community": 271,
       "norm_label": "enforcerequiredworkflowstatuses1783297560000"
     },
     {
@@ -24800,7 +24800,7 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "migrations_1783297560000_enforce_required_workflow_statuses_enforcerequiredworkflowstatuses1783297560000_up",
-      "community": 176,
+      "community": 271,
       "norm_label": ".up()"
     },
     {
@@ -24810,7 +24810,7 @@
       "source_location": "L57",
       "_origin": "ast",
       "id": "migrations_1783297560000_enforce_required_workflow_statuses_enforcerequiredworkflowstatuses1783297560000_down",
-      "community": 176,
+      "community": 271,
       "norm_label": ".down()"
     },
     {
@@ -26260,7 +26260,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "migrations_enforce_required_workflow_statuses_test",
-      "community": 176,
+      "community": 271,
       "norm_label": "enforce-required-workflow-statuses.test.ts"
     },
     {
@@ -26300,7 +26300,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "migrations_repair_comment_timestamps_test",
-      "community": 241,
+      "community": 176,
       "norm_label": "repair-comment-timestamps.test.ts"
     },
     {
@@ -37030,7 +37030,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_attachment_tools_test",
-      "community": 128,
+      "community": 68,
       "norm_label": "attachment-tools.test.ts"
     },
     {
@@ -37040,7 +37040,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "src_attachment_tools_test_taskattachment",
-      "community": 128,
+      "community": 68,
       "norm_label": "taskattachment"
     },
     {
@@ -37050,7 +37050,7 @@
       "source_location": "L54",
       "_origin": "ast",
       "id": "src_attachment_tools_test_fileattachment",
-      "community": 128,
+      "community": 68,
       "norm_label": "fileattachment"
     },
     {
@@ -37060,7 +37060,7 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "src_attachment_tools_test_telegramfileattachment",
-      "community": 128,
+      "community": 68,
       "norm_label": "telegramfileattachment"
     },
     {
@@ -37070,7 +37070,7 @@
       "source_location": "L475",
       "_origin": "ast",
       "id": "src_attachment_tools_test_createbackendclientstub",
-      "community": 128,
+      "community": 68,
       "norm_label": "createbackendclientstub()"
     },
     {
@@ -37160,7 +37160,7 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "src_attachment_tools_createattachmenttoolhandlers",
-      "community": 57,
+      "community": 66,
       "norm_label": "createattachmenttoolhandlers()"
     },
     {
@@ -37310,7 +37310,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_mcp_server_src_backend_client_test_ts_src_backend_client_test",
-      "community": 66,
+      "community": 241,
       "norm_label": "backend-client.test.ts"
     },
     {
@@ -37320,7 +37320,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "src_backend_client_test_workspacesummary",
-      "community": 66,
+      "community": 241,
       "norm_label": "workspacesummary"
     },
     {
@@ -37330,7 +37330,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "src_backend_client_test_workspacemember",
-      "community": 66,
+      "community": 241,
       "norm_label": "workspacemember"
     },
     {
@@ -37340,7 +37340,7 @@
       "source_location": "L58",
       "_origin": "ast",
       "id": "src_backend_client_test_workspacedetail",
-      "community": 66,
+      "community": 241,
       "norm_label": "workspacedetail"
     },
     {
@@ -37350,7 +37350,7 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "src_backend_client_test_workspacestatus",
-      "community": 66,
+      "community": 241,
       "norm_label": "workspacestatus"
     },
     {
@@ -37360,7 +37360,7 @@
       "source_location": "L76",
       "_origin": "ast",
       "id": "src_backend_client_test_integrationmcptooldefinition",
-      "community": 66,
+      "community": 241,
       "norm_label": "integrationmcptooldefinition"
     },
     {
@@ -37370,7 +37370,7 @@
       "source_location": "L88",
       "_origin": "ast",
       "id": "src_backend_client_test_integrationmcptoolexecution",
-      "community": 66,
+      "community": 241,
       "norm_label": "integrationmcptoolexecution"
     },
     {
@@ -37380,7 +37380,7 @@
       "source_location": "L93",
       "_origin": "ast",
       "id": "src_backend_client_test_taskskillsummary",
-      "community": 66,
+      "community": 241,
       "norm_label": "taskskillsummary"
     },
     {
@@ -37390,7 +37390,7 @@
       "source_location": "L105",
       "_origin": "ast",
       "id": "src_backend_client_test_taskskilldetail",
-      "community": 66,
+      "community": 241,
       "norm_label": "taskskilldetail"
     },
     {
@@ -37400,7 +37400,7 @@
       "source_location": "L122",
       "_origin": "ast",
       "id": "src_backend_client_test_createtaskskillinput",
-      "community": 66,
+      "community": 241,
       "norm_label": "createtaskskillinput"
     },
     {
@@ -37410,7 +37410,7 @@
       "source_location": "L131",
       "_origin": "ast",
       "id": "src_backend_client_test_clonetaskskillinput",
-      "community": 66,
+      "community": 241,
       "norm_label": "clonetaskskillinput"
     },
     {
@@ -37420,7 +37420,7 @@
       "source_location": "L137",
       "_origin": "ast",
       "id": "src_backend_client_test_confirmationrequestsummary",
-      "community": 66,
+      "community": 241,
       "norm_label": "confirmationrequestsummary"
     },
     {
@@ -37430,7 +37430,7 @@
       "source_location": "L154",
       "_origin": "ast",
       "id": "src_backend_client_test_createconfirmationrequestinput",
-      "community": 66,
+      "community": 241,
       "norm_label": "createconfirmationrequestinput"
     },
     {
@@ -37440,7 +37440,7 @@
       "source_location": "L163",
       "_origin": "ast",
       "id": "src_backend_client_test_taskcomment",
-      "community": 66,
+      "community": 241,
       "norm_label": "taskcomment"
     },
     {
@@ -37450,7 +37450,7 @@
       "source_location": "L176",
       "_origin": "ast",
       "id": "src_backend_client_test_taskattachment",
-      "community": 66,
+      "community": 241,
       "norm_label": "taskattachment"
     },
     {
@@ -37460,7 +37460,7 @@
       "source_location": "L196",
       "_origin": "ast",
       "id": "src_backend_client_test_projectsummary",
-      "community": 66,
+      "community": 241,
       "norm_label": "projectsummary"
     },
     {
@@ -37470,7 +37470,7 @@
       "source_location": "L211",
       "_origin": "ast",
       "id": "src_backend_client_test_projectdetail",
-      "community": 66,
+      "community": 241,
       "norm_label": "projectdetail"
     },
     {
@@ -37480,7 +37480,7 @@
       "source_location": "L215",
       "_origin": "ast",
       "id": "apps_mcp_server_src_backend_client_test_ts_src_backend_client_test_requestbody",
-      "community": 66,
+      "community": 241,
       "norm_label": "requestbody"
     },
     {
@@ -37490,7 +37490,7 @@
       "source_location": "L224",
       "_origin": "ast",
       "id": "src_backend_client_test_taskdetail",
-      "community": 66,
+      "community": 241,
       "norm_label": "taskdetail"
     },
     {
@@ -37500,7 +37500,7 @@
       "source_location": "L246",
       "_origin": "ast",
       "id": "src_backend_client_test_tasksummary",
-      "community": 66,
+      "community": 241,
       "norm_label": "tasksummary"
     },
     {
@@ -37510,7 +37510,7 @@
       "source_location": "L250",
       "_origin": "ast",
       "id": "src_backend_client_test_taskdetailresponse",
-      "community": 66,
+      "community": 241,
       "norm_label": "taskdetailresponse"
     },
     {
@@ -37520,7 +37520,7 @@
       "source_location": "L1521",
       "_origin": "ast",
       "id": "src_backend_client_test_createjsonfetch",
-      "community": 66,
+      "community": 241,
       "norm_label": "createjsonfetch()"
     },
     {
@@ -37530,7 +37530,7 @@
       "source_location": "L1538",
       "_origin": "ast",
       "id": "src_backend_client_test_readjsonbody",
-      "community": 66,
+      "community": 241,
       "norm_label": "readjsonbody()"
     },
     {
@@ -37540,7 +37540,7 @@
       "source_location": "L1542",
       "_origin": "ast",
       "id": "src_backend_client_test_readpostinit",
-      "community": 66,
+      "community": 241,
       "norm_label": "readpostinit()"
     },
     {
@@ -37550,7 +37550,7 @@
       "source_location": "L1552",
       "_origin": "ast",
       "id": "src_backend_client_test_readdeleteinit",
-      "community": 66,
+      "community": 241,
       "norm_label": "readdeleteinit()"
     },
     {
@@ -37560,7 +37560,7 @@
       "source_location": "L1562",
       "_origin": "ast",
       "id": "src_backend_client_test_readwriteinit",
-      "community": 66,
+      "community": 241,
       "norm_label": "readwriteinit()"
     },
     {
@@ -38000,7 +38000,7 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "src_backend_client_applytaskskillresponse",
-      "community": 128,
+      "community": 54,
       "norm_label": "applytaskskillresponse"
     },
     {
@@ -38400,7 +38400,7 @@
       "source_location": "L131",
       "_origin": "ast",
       "id": "src_backend_client_tasksummaryresponse",
-      "community": 128,
+      "community": 68,
       "norm_label": "tasksummaryresponse"
     },
     {
@@ -38470,7 +38470,7 @@
       "source_location": "L145",
       "_origin": "ast",
       "id": "src_backend_client_integrationmcptoolexecutionresponse",
-      "community": 66,
+      "community": 241,
       "norm_label": "integrationmcptoolexecutionresponse"
     },
     {
@@ -38530,7 +38530,7 @@
       "source_location": "L186",
       "_origin": "ast",
       "id": "src_backend_client_taskbackendfetch",
-      "community": 57,
+      "community": 66,
       "norm_label": "taskbackendfetch"
     },
     {
@@ -38640,7 +38640,7 @@
       "source_location": "L251",
       "_origin": "ast",
       "id": "src_backend_client_getworkspacerequest",
-      "community": 128,
+      "community": 160,
       "norm_label": "getworkspacerequest"
     },
     {
@@ -38650,7 +38650,7 @@
       "source_location": "L256",
       "_origin": "ast",
       "id": "src_backend_client_listworkspacemembersrequest",
-      "community": 128,
+      "community": 160,
       "norm_label": "listworkspacemembersrequest"
     },
     {
@@ -38760,7 +38760,7 @@
       "source_location": "L318",
       "_origin": "ast",
       "id": "src_backend_client_createprojectrequest",
-      "community": 128,
+      "community": 54,
       "norm_label": "createprojectrequest"
     },
     {
@@ -38770,7 +38770,7 @@
       "source_location": "L324",
       "_origin": "ast",
       "id": "src_backend_client_archiveprojectrequest",
-      "community": 128,
+      "community": 54,
       "norm_label": "archiveprojectrequest"
     },
     {
@@ -38780,7 +38780,7 @@
       "source_location": "L330",
       "_origin": "ast",
       "id": "src_backend_client_updateprojectrequest",
-      "community": 128,
+      "community": 54,
       "norm_label": "updateprojectrequest"
     },
     {
@@ -38820,7 +38820,7 @@
       "source_location": "L358",
       "_origin": "ast",
       "id": "src_backend_client_listtaskattachmentsrequest",
-      "community": 128,
+      "community": 68,
       "norm_label": "listtaskattachmentsrequest"
     },
     {
@@ -38830,7 +38830,7 @@
       "source_location": "L365",
       "_origin": "ast",
       "id": "src_backend_client_createtasklinkattachmentrequest",
-      "community": 128,
+      "community": 68,
       "norm_label": "createtasklinkattachmentrequest"
     },
     {
@@ -38840,7 +38840,7 @@
       "source_location": "L373",
       "_origin": "ast",
       "id": "src_backend_client_createtaskfileattachmentrequest",
-      "community": 128,
+      "community": 68,
       "norm_label": "createtaskfileattachmentrequest"
     },
     {
@@ -38850,7 +38850,7 @@
       "source_location": "L381",
       "_origin": "ast",
       "id": "src_backend_client_createtasktelegramfileattachmentrequest",
-      "community": 128,
+      "community": 68,
       "norm_label": "createtasktelegramfileattachmentrequest"
     },
     {
@@ -38970,7 +38970,7 @@
       "source_location": "L529",
       "_origin": "ast",
       "id": "src_backend_client_taskbackendclienterror",
-      "community": 66,
+      "community": 241,
       "norm_label": "taskbackendclienterror"
     },
     {
@@ -38980,7 +38980,7 @@
       "source_location": "L533",
       "_origin": "ast",
       "id": "src_backend_client_taskbackendclienterror_constructor",
-      "community": 66,
+      "community": 241,
       "norm_label": ".constructor()"
     },
     {
@@ -38990,7 +38990,7 @@
       "source_location": "L541",
       "_origin": "ast",
       "id": "src_backend_client_createtaskbackendclient",
-      "community": 57,
+      "community": 66,
       "norm_label": "createtaskbackendclient()"
     },
     {
@@ -39060,7 +39060,7 @@
       "source_location": "L1068",
       "_origin": "ast",
       "id": "apps_mcp_server_src_backend_client_ts_src_backend_client_normalizebaseurl",
-      "community": 57,
+      "community": 66,
       "norm_label": "normalizebaseurl()"
     },
     {
@@ -40020,7 +40020,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_config_taskmcpenvironment",
-      "community": 57,
+      "community": 66,
       "norm_label": "taskmcpenvironment"
     },
     {
@@ -40270,7 +40270,7 @@
       "source_location": "L54",
       "_origin": "ast",
       "id": "src_confirmation_tools_createconfirmationtoolhandlers",
-      "community": 57,
+      "community": 66,
       "norm_label": "createconfirmationtoolhandlers()"
     },
     {
@@ -40410,7 +40410,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_mcp_server_src_index_ts_src_index",
-      "community": 57,
+      "community": 66,
       "norm_label": "index.ts"
     },
     {
@@ -40540,7 +40540,7 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "src_integration_mcp_tools_parseintegrationmcptooldefinitions",
-      "community": 57,
+      "community": 66,
       "norm_label": "parseintegrationmcptooldefinitions()"
     },
     {
@@ -40740,7 +40740,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_mcp_server_src_main_ts_src_main",
-      "community": 57,
+      "community": 66,
       "norm_label": "main.ts"
     },
     {
@@ -40750,7 +40750,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_mcp_server_test",
-      "community": 128,
+      "community": 160,
       "norm_label": "mcp-server.test.ts"
     },
     {
@@ -40760,7 +40760,7 @@
       "source_location": "L72",
       "_origin": "ast",
       "id": "src_mcp_server_test_workspaceresponse",
-      "community": 128,
+      "community": 160,
       "norm_label": "workspaceresponse"
     },
     {
@@ -40770,7 +40770,7 @@
       "source_location": "L80",
       "_origin": "ast",
       "id": "src_mcp_server_test_workspacememberresponse",
-      "community": 128,
+      "community": 160,
       "norm_label": "workspacememberresponse"
     },
     {
@@ -40780,7 +40780,7 @@
       "source_location": "L92",
       "_origin": "ast",
       "id": "src_mcp_server_test_workspacedetailresponse",
-      "community": 128,
+      "community": 160,
       "norm_label": "workspacedetailresponse"
     },
     {
@@ -40790,7 +40790,7 @@
       "source_location": "L98",
       "_origin": "ast",
       "id": "src_mcp_server_test_toolinput",
-      "community": 128,
+      "community": 160,
       "norm_label": "toolinput"
     },
     {
@@ -40800,7 +40800,7 @@
       "source_location": "L106",
       "_origin": "ast",
       "id": "src_mcp_server_test_previewresponse",
-      "community": 128,
+      "community": 160,
       "norm_label": "previewresponse"
     },
     {
@@ -40810,7 +40810,7 @@
       "source_location": "L116",
       "_origin": "ast",
       "id": "src_mcp_server_test_applyresponse",
-      "community": 128,
+      "community": 160,
       "norm_label": "applyresponse"
     },
     {
@@ -40820,7 +40820,7 @@
       "source_location": "L145",
       "_origin": "ast",
       "id": "src_mcp_server_test_projectresponse",
-      "community": 128,
+      "community": 160,
       "norm_label": "projectresponse"
     },
     {
@@ -40830,7 +40830,7 @@
       "source_location": "L156",
       "_origin": "ast",
       "id": "src_mcp_server_test_projectdetailresponse",
-      "community": 128,
+      "community": 160,
       "norm_label": "projectdetailresponse"
     },
     {
@@ -40840,7 +40840,7 @@
       "source_location": "L160",
       "_origin": "ast",
       "id": "src_mcp_server_test_statusresponse",
-      "community": 128,
+      "community": 160,
       "norm_label": "statusresponse"
     },
     {
@@ -40850,7 +40850,7 @@
       "source_location": "L172",
       "_origin": "ast",
       "id": "src_mcp_server_test_taskskillresponse",
-      "community": 128,
+      "community": 160,
       "norm_label": "taskskillresponse"
     },
     {
@@ -40860,7 +40860,7 @@
       "source_location": "L184",
       "_origin": "ast",
       "id": "src_mcp_server_test_taskskilldetailresponse",
-      "community": 128,
+      "community": 160,
       "norm_label": "taskskilldetailresponse"
     },
     {
@@ -40870,7 +40870,7 @@
       "source_location": "L201",
       "_origin": "ast",
       "id": "src_mcp_server_test_confirmationrequestresponse",
-      "community": 128,
+      "community": 160,
       "norm_label": "confirmationrequestresponse"
     },
     {
@@ -40880,7 +40880,7 @@
       "source_location": "L216",
       "_origin": "ast",
       "id": "src_mcp_server_test_commentresponse",
-      "community": 128,
+      "community": 160,
       "norm_label": "commentresponse"
     },
     {
@@ -40890,7 +40890,7 @@
       "source_location": "L229",
       "_origin": "ast",
       "id": "src_mcp_server_test_attachmentresponse",
-      "community": 128,
+      "community": 160,
       "norm_label": "attachmentresponse"
     },
     {
@@ -40900,7 +40900,7 @@
       "source_location": "L249",
       "_origin": "ast",
       "id": "src_mcp_server_test_taskresponse",
-      "community": 128,
+      "community": 160,
       "norm_label": "taskresponse"
     },
     {
@@ -40910,7 +40910,7 @@
       "source_location": "L2051",
       "_origin": "ast",
       "id": "src_mcp_server_test_updatetask",
-      "community": 128,
+      "community": 160,
       "norm_label": "updatetask()"
     },
     {
@@ -40920,7 +40920,7 @@
       "source_location": "L2094",
       "_origin": "ast",
       "id": "src_mcp_server_test_registeredtoolcall",
-      "community": 128,
+      "community": 160,
       "norm_label": "registeredtoolcall"
     },
     {
@@ -40930,7 +40930,7 @@
       "source_location": "L2100",
       "_origin": "ast",
       "id": "src_mcp_server_test_createregistrar",
-      "community": 128,
+      "community": 160,
       "norm_label": "createregistrar()"
     },
     {
@@ -40940,7 +40940,7 @@
       "source_location": "L2109",
       "_origin": "ast",
       "id": "src_mcp_server_test_createbackendclientstub",
-      "community": 128,
+      "community": 160,
       "norm_label": "createbackendclientstub()"
     },
     {
@@ -40950,7 +40950,7 @@
       "source_location": "L2187",
       "_origin": "ast",
       "id": "src_mcp_server_test_readbackendrequestinput",
-      "community": 128,
+      "community": 160,
       "norm_label": "readbackendrequestinput()"
     },
     {
@@ -40960,7 +40960,7 @@
       "source_location": "L2209",
       "_origin": "ast",
       "id": "src_mcp_server_test_isunknownrecord",
-      "community": 128,
+      "community": 160,
       "norm_label": "isunknownrecord()"
     },
     {
@@ -40970,7 +40970,7 @@
       "source_location": "L2213",
       "_origin": "ast",
       "id": "src_mcp_server_test_readstring",
-      "community": 128,
+      "community": 160,
       "norm_label": "readstring()"
     },
     {
@@ -40980,7 +40980,7 @@
       "source_location": "L2223",
       "_origin": "ast",
       "id": "src_mcp_server_test_readnullablestring",
-      "community": 128,
+      "community": 160,
       "norm_label": "readnullablestring()"
     },
     {
@@ -40990,7 +40990,7 @@
       "source_location": "L2233",
       "_origin": "ast",
       "id": "src_mcp_server_test_readtextresult",
-      "community": 128,
+      "community": 160,
       "norm_label": "readtextresult()"
     },
     {
@@ -41670,7 +41670,7 @@
       "source_location": "L357",
       "_origin": "ast",
       "id": "src_mcp_server_taskmcptoolregistrar",
-      "community": 128,
+      "community": 160,
       "norm_label": "taskmcptoolregistrar"
     },
     {
@@ -41680,7 +41680,7 @@
       "source_location": "L398",
       "_origin": "ast",
       "id": "src_mcp_server_taskskilltoolregistrar",
-      "community": 128,
+      "community": 160,
       "norm_label": "taskskilltoolregistrar"
     },
     {
@@ -41700,7 +41700,7 @@
       "source_location": "L411",
       "_origin": "ast",
       "id": "src_mcp_server_taskmcpserverinstructions",
-      "community": 128,
+      "community": 160,
       "norm_label": "taskmcpserverinstructions"
     },
     {
@@ -41710,7 +41710,7 @@
       "source_location": "L420",
       "_origin": "ast",
       "id": "src_mcp_server_createtaskmcpserver",
-      "community": 57,
+      "community": 66,
       "norm_label": "createtaskmcpserver()"
     },
     {
@@ -41720,7 +41720,7 @@
       "source_location": "L450",
       "_origin": "ast",
       "id": "src_mcp_server_registerworkspacetools",
-      "community": 57,
+      "community": 66,
       "norm_label": "registerworkspacetools()"
     },
     {
@@ -41730,7 +41730,7 @@
       "source_location": "L486",
       "_origin": "ast",
       "id": "src_mcp_server_registerattachmenttools",
-      "community": 57,
+      "community": 66,
       "norm_label": "registerattachmenttools()"
     },
     {
@@ -41740,7 +41740,7 @@
       "source_location": "L549",
       "_origin": "ast",
       "id": "src_mcp_server_registersummarytools",
-      "community": 128,
+      "community": 160,
       "norm_label": "registersummarytools()"
     },
     {
@@ -41750,7 +41750,7 @@
       "source_location": "L596",
       "_origin": "ast",
       "id": "src_mcp_server_registercommenttools",
-      "community": 57,
+      "community": 66,
       "norm_label": "registercommenttools()"
     },
     {
@@ -41760,7 +41760,7 @@
       "source_location": "L631",
       "_origin": "ast",
       "id": "src_mcp_server_registerstatustools",
-      "community": 57,
+      "community": 66,
       "norm_label": "registerstatustools()"
     },
     {
@@ -41770,7 +41770,7 @@
       "source_location": "L646",
       "_origin": "ast",
       "id": "src_mcp_server_registerprojecttools",
-      "community": 57,
+      "community": 66,
       "norm_label": "registerprojecttools()"
     },
     {
@@ -41780,7 +41780,7 @@
       "source_location": "L697",
       "_origin": "ast",
       "id": "src_mcp_server_registertasktools",
-      "community": 57,
+      "community": 66,
       "norm_label": "registertasktools()"
     },
     {
@@ -41790,7 +41790,7 @@
       "source_location": "L795",
       "_origin": "ast",
       "id": "src_mcp_server_registertaskskillapplytools",
-      "community": 57,
+      "community": 66,
       "norm_label": "registertaskskillapplytools()"
     },
     {
@@ -41800,7 +41800,7 @@
       "source_location": "L892",
       "_origin": "ast",
       "id": "src_mcp_server_registerconfirmationtools",
-      "community": 57,
+      "community": 66,
       "norm_label": "registerconfirmationtools()"
     },
     {
@@ -41810,7 +41810,7 @@
       "source_location": "L947",
       "_origin": "ast",
       "id": "src_mcp_server_connecttaskmcpservertostdio",
-      "community": 57,
+      "community": 66,
       "norm_label": "connecttaskmcpservertostdio()"
     },
     {
@@ -41830,7 +41830,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_project_tools_test",
-      "community": 128,
+      "community": 54,
       "norm_label": "project-tools.test.ts"
     },
     {
@@ -41840,7 +41840,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "src_project_tools_test_albumproject",
-      "community": 128,
+      "community": 54,
       "norm_label": "albumproject"
     },
     {
@@ -41850,7 +41850,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "src_project_tools_test_projects",
-      "community": 128,
+      "community": 54,
       "norm_label": "projects"
     },
     {
@@ -41860,7 +41860,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "src_project_tools_test_projectdetail",
-      "community": 128,
+      "community": 54,
       "norm_label": "projectdetail"
     },
     {
@@ -41870,7 +41870,7 @@
       "source_location": "L336",
       "_origin": "ast",
       "id": "src_project_tools_test_createbackendclientstub",
-      "community": 128,
+      "community": 54,
       "norm_label": "createbackendclientstub()"
     },
     {
@@ -41970,7 +41970,7 @@
       "source_location": "L58",
       "_origin": "ast",
       "id": "src_project_tools_createprojecttoolhandlers",
-      "community": 57,
+      "community": 66,
       "norm_label": "createprojecttoolhandlers()"
     },
     {
@@ -42320,7 +42320,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_mcp_server_src_runtime_ts_src_runtime",
-      "community": 57,
+      "community": 66,
       "norm_label": "runtime.ts"
     },
     {
@@ -42330,7 +42330,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "src_runtime_taskmcpserverconnector",
-      "community": 57,
+      "community": 66,
       "norm_label": "taskmcpserverconnector"
     },
     {
@@ -42340,7 +42340,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "src_runtime_runtaskmcpserveroptions",
-      "community": 57,
+      "community": 66,
       "norm_label": "runtaskmcpserveroptions"
     },
     {
@@ -42350,7 +42350,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "src_runtime_runtaskmcpserverfromenvironment",
-      "community": 57,
+      "community": 66,
       "norm_label": "runtaskmcpserverfromenvironment()"
     },
     {
@@ -42440,7 +42440,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "src_status_tools_createstatustoolhandlers",
-      "community": 57,
+      "community": 66,
       "norm_label": "createstatustoolhandlers()"
     },
     {
@@ -42860,7 +42860,7 @@
       "source_location": "L207",
       "_origin": "ast",
       "id": "src_summary_tools_createsummarytoolhandlers",
-      "community": 57,
+      "community": 66,
       "norm_label": "createsummarytoolhandlers()"
     },
     {
@@ -43330,7 +43330,7 @@
       "source_location": "L103",
       "_origin": "ast",
       "id": "src_task_skill_tools_createtaskskilltoolhandlers",
-      "community": 57,
+      "community": 66,
       "norm_label": "createtaskskilltoolhandlers()"
     },
     {
@@ -43930,7 +43930,7 @@
       "source_location": "L89",
       "_origin": "ast",
       "id": "src_task_tools_createtaskmutationhandlers",
-      "community": 57,
+      "community": 66,
       "norm_label": "createtaskmutationhandlers()"
     },
     {
@@ -43940,7 +43940,7 @@
       "source_location": "L143",
       "_origin": "ast",
       "id": "src_task_tools_createtasktoolhandlers",
-      "community": 57,
+      "community": 66,
       "norm_label": "createtasktoolhandlers()"
     },
     {
@@ -48650,7 +48650,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "stream_route",
-      "community": 121,
+      "community": 277,
       "norm_label": "route.ts"
     },
     {
@@ -48660,7 +48660,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "stream_route_agentstreamrequest",
-      "community": 121,
+      "community": 277,
       "norm_label": "agentstreamrequest"
     },
     {
@@ -48670,7 +48670,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "stream_route_post",
-      "community": 121,
+      "community": 277,
       "norm_label": "post()"
     },
     {
@@ -48680,7 +48680,7 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "stream_route_isagentstreamrequest",
-      "community": 121,
+      "community": 277,
       "norm_label": "isagentstreamrequest()"
     },
     {
@@ -48690,7 +48690,7 @@
       "source_location": "L72",
       "_origin": "ast",
       "id": "stream_route_readbackenderror",
-      "community": 121,
+      "community": 277,
       "norm_label": "readbackenderror()"
     },
     {
@@ -49020,7 +49020,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "statusid_route",
-      "community": 160,
+      "community": 121,
       "norm_label": "route.ts"
     },
     {
@@ -49030,7 +49030,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "statusid_route_routecontext",
-      "community": 160,
+      "community": 121,
       "norm_label": "routecontext"
     },
     {
@@ -49040,7 +49040,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "statusid_route_patch",
-      "community": 160,
+      "community": 121,
       "norm_label": "patch()"
     },
     {
@@ -49050,7 +49050,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "statusid_route_delete",
-      "community": 160,
+      "community": 121,
       "norm_label": "delete()"
     },
     {
@@ -49060,7 +49060,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "statusid_route_mutateprojectstatus",
-      "community": 160,
+      "community": 121,
       "norm_label": "mutateprojectstatus()"
     },
     {
@@ -49070,7 +49070,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "reorder_route",
-      "community": 160,
+      "community": 121,
       "norm_label": "route.ts"
     },
     {
@@ -49080,7 +49080,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "reorder_route_routecontext",
-      "community": 160,
+      "community": 121,
       "norm_label": "routecontext"
     },
     {
@@ -49090,7 +49090,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "reorder_route_patch",
-      "community": 160,
+      "community": 121,
       "norm_label": "patch()"
     },
     {
@@ -49100,7 +49100,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "statuses_route",
-      "community": 160,
+      "community": 121,
       "norm_label": "route.ts"
     },
     {
@@ -49110,7 +49110,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "statuses_route_routecontext",
-      "community": 160,
+      "community": 121,
       "norm_label": "routecontext"
     },
     {
@@ -49120,7 +49120,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "statuses_route_post",
-      "community": 160,
+      "community": 121,
       "norm_label": "post()"
     },
     {
@@ -49130,7 +49130,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "statuses_route_projectstatuserror",
-      "community": 160,
+      "community": 121,
       "norm_label": "projectstatuserror()"
     },
     {
@@ -53470,7 +53470,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "lib_project_status_input",
-      "community": 160,
+      "community": 121,
       "norm_label": "project-status-input.ts"
     },
     {
@@ -53480,7 +53480,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "lib_project_status_input_isrecord",
-      "community": 160,
+      "community": 121,
       "norm_label": "isrecord()"
     },
     {
@@ -53490,7 +53490,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "lib_project_status_input_iscreateprojectstatusinput",
-      "community": 160,
+      "community": 121,
       "norm_label": "iscreateprojectstatusinput()"
     },
     {
@@ -53500,7 +53500,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "lib_project_status_input_isupdateprojectstatusinput",
-      "community": 160,
+      "community": 121,
       "norm_label": "isupdateprojectstatusinput()"
     },
     {
@@ -53510,7 +53510,7 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "lib_project_status_input_isreorderprojectstatusesinput",
-      "community": 160,
+      "community": 121,
       "norm_label": "isreorderprojectstatusesinput()"
     },
     {
@@ -73767,7 +73767,7 @@
       "label": "center()",
       "file_type": "code",
       "source_file": "packages/ui/tests/storybook.spec.ts",
-      "source_location": "L229",
+      "source_location": "L231",
       "_origin": "ast",
       "id": "tests_storybook_spec_center",
       "community": 291,
@@ -73777,7 +73777,7 @@
       "label": "headerOver()",
       "file_type": "code",
       "source_file": "packages/ui/tests/storybook.spec.ts",
-      "source_location": "L233",
+      "source_location": "L235",
       "_origin": "ast",
       "id": "tests_storybook_spec_headerover",
       "community": 291,
@@ -73787,7 +73787,7 @@
       "label": "positions()",
       "file_type": "code",
       "source_file": "packages/ui/tests/storybook.spec.ts",
-      "source_location": "L311",
+      "source_location": "L313",
       "_origin": "ast",
       "id": "tests_storybook_spec_positions",
       "community": 291,
@@ -74890,7 +74890,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "turbo_tasks_dev",
-      "community": 115,
+      "community": 281,
       "norm_label": "dev"
     },
     {
@@ -74900,7 +74900,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "turbo_dev_cache",
-      "community": 115,
+      "community": 281,
       "norm_label": "cache"
     },
     {
@@ -74910,7 +74910,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "turbo_dev_persistent",
-      "community": 115,
+      "community": 281,
       "norm_label": "persistent"
     },
     {
@@ -75070,7 +75070,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "turbo_tasks_generate_openapi",
-      "community": 271,
+      "community": 115,
       "norm_label": "generate:openapi"
     },
     {
@@ -75080,7 +75080,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "turbo_generate_openapi_dependson",
-      "community": 271,
+      "community": 115,
       "norm_label": "dependson"
     },
     {
@@ -75090,7 +75090,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "turbo_generate_openapi_outputs",
-      "community": 271,
+      "community": 115,
       "norm_label": "outputs"
     },
     {
