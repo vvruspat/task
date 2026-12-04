@@ -82,6 +82,19 @@ Coolify's `SOURCE_COMMIT` build argument, fetch that exact SHA, and make the sou
 every deployment. Do not replace that fetch with a branch-only `git clone`: Docker can reuse the
 clone layer and produce a healthy container with stale application code.
 
+Automatic pushes to `main` use Coolify's **General → Build → Watch Paths**. Each resource watches
+its own Dockerfile, its workspace, transitive workspaces from the Dockerfile's Turbo build filter,
+and their shared TypeScript configs. For example, `packages/ui` selects web,
+`packages/integration-telegram` selects API and bot, and `packages/api-client` selects all three.
+The images install from the same root npm manifest and lockfile, so changes to either select all
+three. Storybook-only changes, tests, and changes under `docs/` or `graphify-out/` skip deployment.
+
+The desired lists are in `deploy/coolify-watch-paths.json`. After changing workspace dependencies,
+build filters, or TypeScript config inheritance, run `node deploy/watch-paths.mjs --write`.
+CI checks the generated lists. If a list changes, apply it to the corresponding Coolify resource
+before merging, one pattern per line. For example, `jq -r '.web[]' deploy/coolify-watch-paths.json`
+prints the list for `task-web`. Manual deployments still work independently of these filters.
+
 The API accepts task file uploads when `ATTACHMENT_STORAGE_ROOT` points to a writable persistent
 directory. In Coolify, mount persistent storage at that exact path (for example
 `/var/lib/task/attachments`); otherwise local file downloads and pending Google Drive exports are
