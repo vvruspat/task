@@ -3,6 +3,7 @@ import test from "node:test";
 import type { TaskSummary, WorkspaceStatus } from "@task/api-client";
 import {
   collectWorkspaceTaskLabels,
+  collectWorkspaceTaskOptions,
   isWorkspaceCreateContext,
 } from "./workspace-create-context.ts";
 
@@ -14,6 +15,21 @@ test("workspace create context normalizes labels from route-independent task dat
   assert.deepEqual(collectWorkspaceTaskLabels(tasks), ["Master", "mix", "Production"]);
 });
 
+test("component and label suggestions are independent and ignore casing, whitespace and empty values", () => {
+  const base = taskSummary("compose", ["Make"]);
+  const tasks = [
+    { ...base, component: " Song " },
+    { ...base, component: "song" },
+    { ...base, component: " Vocal" },
+    { ...base, component: " " },
+    base,
+  ];
+  assert.deepEqual(collectWorkspaceTaskOptions(tasks, "en"), {
+    components: ["Song", "Vocal"],
+    labels: ["Make"],
+  });
+});
+
 test("workspace create context validates its external response boundary", () => {
   assert.equal(
     isWorkspaceCreateContext({
@@ -22,6 +38,15 @@ test("workspace create context validates its external response boundary", () => 
       statuses: [workspaceStatus()],
     }),
     true,
+  );
+  assert.equal(
+    isWorkspaceCreateContext({
+      components: [1],
+      labels: ["Make"],
+      projectlessProjectId: null,
+      statuses: [],
+    }),
+    false,
   );
   assert.equal(
     isWorkspaceCreateContext({ labels: [1], projectlessProjectId: null, statuses: [] }),

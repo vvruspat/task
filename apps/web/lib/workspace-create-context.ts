@@ -2,11 +2,12 @@ import type { WorkspaceStatus } from "@task/api-client";
 
 export type WorkspaceCreateContext = Readonly<{
   labels: string[];
+  components?: string[];
   projectlessProjectId: string | null;
   statuses: WorkspaceStatus[];
 }>;
 
-export { collectWorkspaceTaskLabels } from "@task/api-client";
+export { collectWorkspaceTaskLabels, collectWorkspaceTaskOptions } from "@task/api-client";
 
 export function isWorkspaceCreateContext(value: unknown): value is WorkspaceCreateContext {
   return (
@@ -15,6 +16,9 @@ export function isWorkspaceCreateContext(value: unknown): value is WorkspaceCrea
     "labels" in value &&
     Array.isArray(value.labels) &&
     value.labels.every((label) => typeof label === "string") &&
+    (!("components" in value) ||
+      (Array.isArray(value.components) &&
+        value.components.every((item) => typeof item === "string"))) &&
     "projectlessProjectId" in value &&
     (typeof value.projectlessProjectId === "string" || value.projectlessProjectId === null) &&
     "statuses" in value &&

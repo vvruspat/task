@@ -4,6 +4,7 @@ import { Button, Flex, IconButton, Popover, Text, TextField } from "@radix-ui/th
 import { Plus } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 import { useI18n } from "../../i18n/i18n.js";
+import { LabelPicker } from "../../molecules/LabelPicker/LabelPicker.js";
 
 export function SubtaskForm({
   open,
@@ -13,6 +14,7 @@ export function SubtaskForm({
   title,
   setTitle,
   component,
+  componentOptions = [],
   setComponent,
   error,
   submit,
@@ -24,6 +26,7 @@ export function SubtaskForm({
   title: string;
   setTitle: (value: string) => void;
   component: string;
+  componentOptions?: readonly string[];
   setComponent: (value: string) => void;
   error: string | null;
   submit: (event: FormEvent<HTMLFormElement>) => void;
@@ -58,12 +61,13 @@ export function SubtaskForm({
               disabled={saving}
               onChange={(event) => setTitle(event.currentTarget.value)}
             />
-            <TextField.Root
-              aria-label={t("task.component")}
-              placeholder={t("task.component")}
-              value={component}
+            <LabelPicker
+              field="component"
+              selected={component || null}
+              options={componentOptions}
+              onChange={(value: string | null) => setComponent(value ?? "")}
               disabled={saving}
-              onChange={(event) => setComponent(event.currentTarget.value)}
+              container={portalContainer}
             />
             {error !== null && (
               <Text color="red" size="2" role="alert">

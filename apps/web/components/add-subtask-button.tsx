@@ -10,8 +10,13 @@ import { isApiFailure } from "../lib/workspace-contracts";
 
 export function AddSubtaskButton({
   parent,
+  componentOptions,
   portalContainer,
-}: Readonly<{ parent: TaskSummary; portalContainer: HTMLElement | null }>): ReactNode {
+}: Readonly<{
+  componentOptions: readonly string[];
+  parent: TaskSummary;
+  portalContainer: HTMLElement | null;
+}>): ReactNode {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
@@ -71,6 +76,7 @@ export function AddSubtaskButton({
       saving={saving}
       title={title}
       setTitle={setTitle}
+      componentOptions={componentOptions}
       component={component}
       setComponent={setComponent}
       error={error}

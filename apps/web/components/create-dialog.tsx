@@ -16,7 +16,7 @@ import { isTaskSummary } from "../lib/task-summary";
 import { useWorkspaceData } from "../lib/use-workspace-data";
 import type { WorkspaceBootstrap } from "../lib/workspace-contracts";
 import {
-  collectWorkspaceTaskLabels,
+  collectWorkspaceTaskOptions,
   isWorkspaceCreateContext,
   type WorkspaceCreateContext,
 } from "../lib/workspace-create-context";
@@ -49,6 +49,7 @@ export function CreateDialog(): ReactNode {
   const [projectValue, setProjectValue] = useState(noProjectValue);
   const [statusValue, setStatusValue] = useState(defaultStatusValue);
   const [assigneeValue, setAssigneeValue] = useState(unassignedValue);
+  const [component, setComponent] = useState<string | null>(null);
   const [labels, setLabels] = useState<string[]>([]);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -56,12 +57,14 @@ export function CreateDialog(): ReactNode {
   const [contextError, setContextError] = useState<string | null>(null);
   const [createContext, setCreateContext] = useState<WorkspaceCreateContext | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const workspaceLabels = useMemo(
-    () =>
-      createContext?.labels ??
-      collectWorkspaceTaskLabels(data?.projectData.flatMap((project) => project.tasks) ?? []),
-    [createContext, data],
-  );
+  const taskOptions = useMemo(() => {
+    if (createContext?.components)
+      return { components: createContext.components, labels: createContext.labels };
+    const fallback = collectWorkspaceTaskOptions(
+      data?.projectData.flatMap((project) => project.tasks) ?? [],
+    );
+    return { components: fallback.components, labels: createContext?.labels ?? fallback.labels };
+  }, [createContext, data?.projectData]);
   const statusOptions = useMemo(
     () => getStatusOptions(data, projectValue, createContext),
     [createContext, data, projectValue],
@@ -130,6 +133,7 @@ export function CreateDialog(): ReactNode {
           ...(kind === "task"
             ? {
                 assigneeUserId: assigneeValue === unassignedValue ? null : assigneeValue,
+                component,
                 labels,
                 projectId,
                 statusId: resolvedStatusValue === defaultStatusValue ? null : resolvedStatusValue,
@@ -153,6 +157,7 @@ export function CreateDialog(): ReactNode {
       setDescription("");
       setAssigneeValue(unassignedValue);
       setStatusValue(defaultStatusValue);
+      setComponent(null);
       setLabels([]);
       setOpen(false);
       if (createdTask !== null) {
@@ -199,7 +204,12 @@ export function CreateDialog(): ReactNode {
       members={data?.workspace.members ?? []}
       labels={labels}
       setLabels={setLabels}
-      workspaceLabels={workspaceLabels}
+      workspaceLabels={taskOptions.labels}
+      componentPicker={{
+        value: component,
+        options: taskOptions.components,
+        onChange: setComponent,
+      }}
       submitting={submitting}
       submit={submit}
     />

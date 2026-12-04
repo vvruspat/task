@@ -1,45 +1,50 @@
 "use client";
 import { Badge, Button, Flex, Popover, Text, TextField } from "@radix-ui/themes";
-import { Check, Tags, X } from "lucide-react";
+import { Boxes, Check, Tags, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useI18n } from "../../i18n/i18n.js";
-export function LabelPicker({
-  selected,
-  options,
-  onChange,
-  disabled = false,
-  compact = false,
-  container,
-}: Readonly<{
-  selected: readonly string[];
+
+type PickerProps = {
   options: readonly string[];
-  onChange: (labels: string[]) => void;
   disabled?: boolean;
   compact?: boolean;
   container?: HTMLElement | null | undefined;
-}>): ReactNode {
+} & (
+  | { field?: "label"; selected: readonly string[]; onChange: (labels: string[]) => void }
+  | { field: "component"; selected: string | null; onChange: (component: string | null) => void }
+);
+export function LabelPicker(props: Readonly<PickerProps>): ReactNode {
+  const { options, disabled = false, compact = false, container } = props;
+  const component = props.field === "component";
+  const Icon = component ? Boxes : Tags;
+  const selected = component ? (props.selected ? [props.selected] : []) : props.selected;
   const { locale, t } = useI18n();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const sameLabel = (left: string, right: string): boolean =>
-    left.localeCompare(right, "ru", { sensitivity: "accent" }) === 0;
-  const filteredLabels = options.filter((label) =>
+    left.localeCompare(right, locale, { sensitivity: "accent" }) === 0;
+  const choices = [
+    ...options,
+    ...selected.filter((value) => !options.some((option) => sameLabel(option, value))),
+  ];
+  const filteredLabels = choices.filter((label) =>
     label.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale)),
   );
-  const match = options.find((option) => sameLabel(option, query.trim()));
+  const match = choices.find((option) => sameLabel(option, query.trim()));
   const canCreate = query.trim().length > 0 && match === undefined;
-  function toggleLabel(label: string): void {
+  function choose(value: string): void {
+    if (props.field === "component") props.onChange(value);
+    else props.onChange([...props.selected, value]);
+  }
+  function toggleLabel(value: string): void {
     if (disabled) return;
-    onChange(
-      selected.some((item) => sameLabel(item, label))
-        ? selected.filter((item) => !sameLabel(item, label))
-        : [...selected, label],
-    );
+    if (!selected.some((item) => sameLabel(item, value))) choose(value);
+    else if (props.field === "component") props.onChange(null);
+    else props.onChange(props.selected.filter((item) => !sameLabel(item, value)));
   }
   function createLabel(): void {
-    const label = match ?? query.trim();
-    if (!disabled && label && !selected.some((item) => sameLabel(item, label)))
-      onChange([...selected, label]);
+    const value = match ?? query.trim();
+    if (!disabled && value && !selected.some((item) => sameLabel(item, value))) choose(value);
     setQuery("");
   }
   return (
@@ -53,15 +58,27 @@ export function LabelPicker({
       <Popover.Trigger>
         {compact ? (
           <Button className="create-label-trigger" color="gray" type="button" variant="soft">
-            <Tags size={14} />
-            {selected.length === 0 ? t("task.labels") : selected.join(", ")}
+            <Icon size={14} />
+            {selected.length === 0
+              ? t(component ? "task.component" : "task.labels")
+              : selected.join(", ")}
           </Button>
         ) : (
-          <button className="label-autocomplete-trigger" type="button">
+          <button
+            className="label-autocomplete-trigger"
+            type="button"
+            aria-label={selected.length ? selected.join(", ") : undefined}
+            title={selected.length ? selected.join(", ") : undefined}
+          >
             {selected.length === 0 ? (
-              <span>{t("task.addLabels")}</span>
+              <span>{t(component ? "task.addComponent" : "task.addLabels")}</span>
             ) : (
-              selected.map((label) => <Badge key={label}>{label}</Badge>)
+              <>
+                <Badge>
+                  <span>{selected[0]}</span>
+                </Badge>
+                {selected.length > 1 && <Badge color="gray">+{selected.length - 1}</Badge>}
+              </>
             )}
           </button>
         )}
@@ -76,13 +93,14 @@ export function LabelPicker({
         <TextField.Root
           autoFocus
           disabled={disabled}
-          placeholder={t("task.findOrCreateLabel")}
+          aria-label={t(component ? "task.findOrCreateComponent" : "task.findOrCreateLabel")}
+          placeholder={t(component ? "task.findOrCreateComponent" : "task.findOrCreateLabel")}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
             if (event.key !== "Enter") return;
             event.preventDefault();
-            if (compact && query.trim()) toggleLabel(query.trim());
+            if (compact && query.trim()) toggleLabel(match ?? query.trim());
             else createLabel();
             setQuery("");
           }}
@@ -91,7 +109,7 @@ export function LabelPicker({
           <Flex className="selected-labels" gap="1" wrap="wrap">
             {selected.map((label) => (
               <button
-                aria-label={t("task.removeLabel", { label })}
+                aria-label={t(component ? "task.removeComponent" : "task.removeLabel", { label })}
                 aria-pressed
                 disabled={disabled}
                 key={label}
@@ -130,7 +148,7 @@ export function LabelPicker({
           )}
           {filteredLabels.length === 0 && !canCreate && (
             <Text size="1" color="gray">
-              {t("task.noMatchingLabels")}
+              {t(component ? "task.noMatchingComponents" : "task.noMatchingLabels")}
             </Text>
           )}
         </div>

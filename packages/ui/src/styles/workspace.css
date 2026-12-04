@@ -1702,30 +1702,51 @@ body {
   min-height: 100%;
   padding: 28px 24px;
   display: grid;
-  gap: 14px;
+  gap: var(--space-2);
   align-content: start;
   align-self: stretch;
   border-left: 1px solid var(--gray-a5);
   background: var(--gray-a2);
 }
-.issue-property > :last-child {
-  margin-left: auto;
-  max-width: 150px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.issue-property {
+  --property-height: var(--space-6);
+  min-height: var(--property-height);
+  min-width: 0;
+  font-size: var(--font-size-2);
+  line-height: var(--line-height-2);
 }
 .issue-property-value {
   min-width: 0;
   display: flex;
+  align-items: center;
   justify-content: flex-end;
 }
-.inline-property-select {
-  max-width: 170px;
+.issue-property-value > :is(.rt-Text, .issue-property-link) {
+  min-width: 0;
+  padding-inline: var(--space-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.issue-property-value
+  > :is(
+    .inline-property-select,
+    .inline-property-trigger,
+    .label-autocomplete-trigger,
+    .inline-property-input
+  ) {
+  box-sizing: border-box;
+  height: var(--property-height);
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  font: inherit;
+}
+.issue-property-value
+  > :is(.inline-property-select, .inline-property-trigger, .label-autocomplete-trigger) {
+  padding: 0 var(--space-2);
 }
 .inline-property-trigger {
-  max-width: 170px;
-  padding: 4px 6px;
   overflow: hidden;
   border-radius: var(--radius-2);
   text-overflow: ellipsis;
@@ -1739,8 +1760,8 @@ body {
   max-width: 190px;
   padding: 3px 5px;
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  flex-wrap: wrap;
   gap: 4px;
   border: 0;
   border-radius: var(--radius-2);
@@ -1753,6 +1774,14 @@ body {
 }
 .label-autocomplete-trigger .rt-Badge {
   max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.label-autocomplete-trigger .rt-Badge:first-child {
+  min-width: 0;
+  flex-shrink: 1;
+}
+.label-autocomplete-trigger .rt-Badge > span {
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -1808,7 +1837,6 @@ body {
   font-size: var(--font-size-1);
 }
 .issue-property-link {
-  max-width: 190px;
   overflow: hidden;
   color: var(--accent-11);
   font-size: var(--font-size-2);

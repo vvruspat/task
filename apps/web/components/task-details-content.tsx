@@ -112,13 +112,14 @@ export function TaskDetailsContent({
       mutationError={mutationError}
       deleteTask={deleteTask}
       mutate={mutate}
-      addSubtask={
+      addSubtask={(components) => (
         <AddSubtaskButton
+          componentOptions={components}
           key={currentTask.id}
           parent={currentTask}
           portalContainer={portalContainer ?? null}
         />
-      }
+      )}
       folders={
         data !== null && canManageWorkspaceSettings(data.currentMember.role) ? (
           <>

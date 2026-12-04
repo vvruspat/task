@@ -43,6 +43,7 @@ export function CreateItemForm({
   assigneeValue,
   setAssigneeValue,
   members,
+  componentPicker,
   labels,
   setLabels,
   workspaceLabels,
@@ -69,6 +70,11 @@ export function CreateItemForm({
   assigneeValue: string;
   setAssigneeValue: (value: string) => void;
   members: readonly Pick<WorkspaceMember, "userId" | "displayName">[];
+  componentPicker?: {
+    value: string | null;
+    options: readonly string[];
+    onChange: (value: string | null) => void;
+  };
   labels: string[];
   setLabels: (labels: string[]) => void;
   workspaceLabels: string[];
@@ -206,6 +212,15 @@ export function CreateItemForm({
                 })),
               ]}
             />
+            {componentPicker && (
+              <LabelPicker
+                compact
+                field="component"
+                selected={componentPicker.value}
+                options={componentPicker.options}
+                onChange={componentPicker.onChange}
+              />
+            )}
             <LabelPicker compact selected={labels} options={workspaceLabels} onChange={setLabels} />
           </div>
         )}

@@ -21,6 +21,7 @@ const meta = {
     projects: [project],
     assigneeValue: "none",
     members: [member],
+    componentPicker: { value: null, options: ["Web", "Audio"], onChange: fn() },
     labels: [],
     workspaceLabels: ["design", "review"],
     submitting: false,
@@ -39,6 +40,17 @@ const meta = {
     return (
       <CreateItemForm
         {...args}
+        componentPicker={
+          args.componentPicker && {
+            ...args.componentPicker,
+            onChange: (value) => {
+              if (args.componentPicker) {
+                args.componentPicker.onChange(value);
+                update({ componentPicker: { ...args.componentPicker, value } });
+              }
+            },
+          }
+        }
         setKind={(value) => {
           args.setKind(value);
           update({ kind: value });

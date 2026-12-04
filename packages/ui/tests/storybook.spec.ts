@@ -260,3 +260,96 @@ test("a long matrix title is available on hover and keyboard focus without resiz
   await page.keyboard.press("Escape");
   await expect(tooltip).toBeHidden();
 });
+
+for (const surface of ["drawer", "page"] as const) {
+  test(
+    "task properties keep a common row height while editing in the " + surface,
+    async ({ page }) => {
+      if (surface === "drawer") {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await openStory(page, "pages-savedviewsscreen--album-production");
+        await page.getByRole("button", { name: "Open task Compose", exact: true }).first().click();
+      } else {
+        await openStory(page, "pages-taskdetailsscreen--default");
+      }
+      const panel = page.locator(".issue-properties");
+      const rows = panel.locator(".issue-property");
+      async function positions(): Promise<number[]> {
+        return rows.evaluateAll((items) => {
+          const top = items[0]?.getBoundingClientRect().top ?? 0;
+          return items.map((row) => row.getBoundingClientRect().top - top);
+        });
+      }
+      const initial = await positions();
+      const heights = await rows.evaluateAll((items) =>
+        items.map((row) => row.getBoundingClientRect().height),
+      );
+      expect(new Set(heights).size).toBe(1);
+      expect(new Set(initial.slice(1).map((top, i) => top - (initial[i] ?? 0))).size).toBe(1);
+      const date = rows.filter({ hasText: "Due date" });
+      await date.getByRole("button").click();
+      await expect(date.locator('input[type="date"]')).toBeFocused();
+      expect(await positions()).toEqual(initial);
+      await date.locator("input").press("Enter");
+      const labels = rows.filter({ hasText: "Labels" });
+      await labels.getByRole("button").click();
+      const search = page.getByPlaceholder("Find or create a label…");
+      await expect(search).toBeVisible();
+      if (surface === "drawer") {
+        for (const value of ["A very long production team label", "Another lengthy album label"]) {
+          await search.fill(value);
+          await search.press("Enter");
+          await expect(page.getByRole("button", { name: "Remove label " + value })).toBeVisible();
+        }
+      }
+      await search.press("Escape");
+      await expect(search).toBeHidden();
+      expect(await positions()).toEqual(initial);
+    },
+  );
+}
+
+test("a component can be found, replaced, created and cleared in the task drawer", async ({
+  page,
+}) => {
+  await openStory(page, "pages-savedviewsscreen--album-production");
+  const task = page.getByRole("table").getByRole("cell").filter({ hasText: "DES-10" });
+  await task.getByRole("button", { name: "Open task Compose" }).click();
+  const panel = page.locator(".issue-properties");
+  const row = panel.locator(".issue-property").filter({ hasText: "Component" });
+  await row.getByRole("button", { name: "Song", exact: true }).click();
+  const search = page.getByRole("textbox", { name: "Find or create a component…" });
+  await search.fill("vOc");
+  await page.getByRole("button", { name: "Vocal", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Remove component Vocal" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove component Song" })).toHaveCount(0);
+  await search.fill("  Arrangement  ");
+  await search.press("Enter");
+  await expect(page.getByRole("button", { name: "Remove component Arrangement" })).toBeVisible();
+  await search.press("Escape");
+  await expect(row.getByRole("button", { name: "Arrangement" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Make", exact: true })).toBeVisible();
+  await expect(search).toBeHidden();
+  await page.getByRole("button", { name: "Close task", exact: true }).click();
+  await expect(task.locator("..").getByRole("rowheader", { name: "Arrangement" })).toBeVisible();
+  await task.getByRole("button", { name: "Open task Compose" }).click();
+  await row.getByRole("button", { name: "Arrangement" }).click();
+  await page.getByRole("button", { name: "Remove component Arrangement" }).click();
+  await search.press("Escape");
+  await expect(row.getByRole("button", { name: "Add component" })).toBeVisible();
+});
+
+for (const form of ["createitemform", "subtaskform"]) {
+  test("component selection in " + form + " keeps the form open", async ({ page }) => {
+    await openStory(page, "organisms-" + form + "--default");
+    await page
+      .getByRole("button", { name: form === "createitemform" ? "Component" : "Web", exact: true })
+      .click();
+    const search = page.getByRole("textbox", { name: "Find or create a component…" });
+    await search.fill("audio");
+    await search.press("Enter");
+    await search.press("Escape");
+    await expect(search).toBeHidden();
+    await expect(page.getByRole("button", { name: "Audio", exact: true })).toBeVisible();
+  });
+}

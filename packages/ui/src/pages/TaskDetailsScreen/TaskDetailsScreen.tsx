@@ -11,7 +11,12 @@ import {
   Text,
   TextField,
 } from "@radix-ui/themes";
-import type { TaskSummary, UpdateTaskInput, WorkspaceBootstrap } from "@task/api-client";
+import {
+  collectWorkspaceTaskOptions,
+  type TaskSummary,
+  type UpdateTaskInput,
+  type WorkspaceBootstrap,
+} from "@task/api-client";
 import {
   Boxes,
   CalendarDays,
@@ -31,9 +36,9 @@ import { LabelPicker } from "../../molecules/LabelPicker/LabelPicker.js";
 import { PropertyRow } from "../../molecules/PropertyRow/PropertyRow.js";
 import { ConfirmationDialog } from "../../organisms/ConfirmationDialog/ConfirmationDialog.js";
 import { MarkdownDescriptionEditor } from "../../organisms/MarkdownDescriptionEditor/MarkdownDescriptionEditor.js";
-import { collectWorkspaceTaskLabels, readTaskLabels } from "../../views/task-labels.js";
+import { readTaskLabels } from "../../views/task-labels.js";
 
-type EditableTextField = "component" | "due-date" | "title";
+type EditableTextField = "due-date" | "title";
 
 export type TaskMutation =
   | (UpdateTaskInput & { operation: "details" })
@@ -75,7 +80,7 @@ export function TaskDetailsScreen({
 
   deleteTask: () => void;
   mutate: (mutation: TaskMutation) => Promise<void>;
-  addSubtask: ReactNode;
+  addSubtask: ReactNode | ((components: readonly string[]) => ReactNode);
   folders: ReactNode;
   children: ReactNode;
   Link: ComponentType<{ href: string; className?: string; children: ReactNode }>;
@@ -106,13 +111,13 @@ export function TaskDetailsScreen({
   const parentTask = projectTasks.find((item) => item.id === currentTask.parentTaskId);
   const subtasks = projectTasks.filter((item) => item.parentTaskId === currentTask.id);
   const descendantCount = countTaskDescendants(projectTasks, currentTask.id);
-  const workspaceLabels = useMemo(
+  const options = useMemo(
     () =>
-      collectWorkspaceTaskLabels(
+      collectWorkspaceTaskOptions(
         data?.projectData.flatMap((project) => project.tasks) ?? [],
         language,
       ),
-    [data, language],
+    [data?.projectData, language],
   );
   const selectedLabels = readTaskLabels(currentTask);
 
@@ -187,7 +192,10 @@ export function TaskDetailsScreen({
                   </Text>
                   <Flex gap="2" align="center">
                     <Badge color="gray">{subtasks.length}</Badge>
-                    {canEdit && addSubtask}
+                    {canEdit &&
+                      (typeof addSubtask === "function"
+                        ? addSubtask(options.components)
+                        : addSubtask)}
                   </Flex>
                 </Flex>
                 <Flex direction="column" gap="1">
@@ -299,36 +307,20 @@ export function TaskDetailsScreen({
               )}
             </PropertyRow>
             <PropertyRow icon={<Boxes size={15} />} label={t("task.component")}>
-              {editing === "component" ? (
-                <TextField.Root
-                  autoFocus
-                  aria-label={t("task.component")}
-                  defaultValue={currentTask.component ?? ""}
-                  disabled={saving}
-                  onKeyDown={blurOnEnter}
-                  onBlur={(event) => {
-                    const component = event.currentTarget.value.trim() || null;
-                    setEditing(null);
-                    if (component !== (currentTask.component ?? null))
-                      void mutate({ operation: "details", component });
-                  }}
-                />
-              ) : (
-                <button
-                  className="inline-edit inline-property-trigger"
-                  type="button"
-                  disabled={!canEdit || saving}
-                  onClick={() => setEditing("component")}
-                >
-                  {currentTask.component ?? t("task.noComponent")}
-                </button>
-              )}
+              <LabelPicker
+                field="component"
+                selected={currentTask.component ?? null}
+                options={options.components}
+                disabled={!canEdit || saving}
+                container={portalContainer}
+                onChange={(component) => void mutate({ operation: "details", component })}
+              />
             </PropertyRow>
             <PropertyRow icon={<Tags size={15} />} label={t("task.labels")}>
               <LabelPicker
                 selected={selectedLabels}
-                options={workspaceLabels}
-                disabled={saving}
+                options={options.labels}
+                disabled={!canEdit || saving}
                 container={portalContainer}
                 onChange={updateLabels}
               />
