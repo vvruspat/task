@@ -249,6 +249,7 @@ function AlbumPreview({
         matrix={draft.layout === "matrix" ? matrix : null}
         groupChoices={matrix.choices}
         visibleTasks={visible}
+        previewTaskId={selected?.id ?? null}
         setPreviewTaskId={select}
         updateCardTask={async (item, change) => updateTask(item.id, change)}
         moveBoardTask={async (item, key) => {

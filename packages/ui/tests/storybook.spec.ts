@@ -150,8 +150,9 @@ for (const appearance of ["light", "dark"]) {
       }
       const colors = {
         matrix: resolve("color-mix(in srgb, var(--kit-accent) 12%, transparent)"),
-        done: resolve("color-mix(in srgb, #45b86d 12%, transparent)"),
-        review: resolve("color-mix(in srgb, #a168e3 12%, transparent)"),
+        done: resolve("color-mix(in srgb, #45b86d 16%, light-dark(white, #181a1d))"),
+        doneHover: resolve("color-mix(in srgb, #45b86d 22%, light-dark(white, #181a1d))"),
+        review: resolve("color-mix(in srgb, #a168e3 16%, light-dark(white, #181a1d))"),
         line: resolve("var(--kit-line)"),
         focus: resolve("var(--kit-focus)"),
         empty: resolve("var(--kit-heading-surface)"),
@@ -164,22 +165,25 @@ for (const appearance of ["light", "dark"]) {
       "background-color",
       theme.matrix,
     );
-    const outline = (color: string, width = 1): string => `${color} 0px 0px 0px ${width}px inset`;
-    const done = "rgb(69, 184, 109)";
-    const review = "rgb(161, 104, 227)";
     await expect(card).toHaveCSS("background-color", theme.done);
-    await expect(card).toHaveCSS("box-shadow", outline(done));
+    await expect(card).toHaveCSS("box-shadow", "none");
+    await expect(card).toHaveCSS("outline-style", "none");
+    await expect(card.locator(".task-comment-count")).toHaveCount(0);
+    const discussed = matrix.locator(".template-matrix-cell").filter({ hasText: "DES-22" });
+    await expect(discussed.locator(".task-comment-count")).toHaveText("1");
+    await expect(matrix.locator(".task-comment-count")).toHaveCount(1);
     const emptyCell = matrix.locator(".template-matrix-cell.missing").first();
     await expect(emptyCell).toHaveCSS("background-color", theme.empty);
-    await expect(emptyCell).toHaveCSS("box-shadow", outline(theme.line));
+    await expect(emptyCell).toHaveCSS("box-shadow", `${theme.line} 0px 0px 0px 1px inset`);
     await card.hover();
-    await expect(card).toHaveCSS("box-shadow", outline(done, 2));
-    await expect(card).toHaveCSS("background-color", theme.done);
+    await expect(card).toHaveCSS("outline-style", "none");
+    await expect(card).toHaveCSS("box-shadow", "none");
+    await expect(card).toHaveCSS("background-color", theme.doneHover);
     await card.getByRole("button", { name: /change status/i }).click();
     await page.getByRole("button", { name: "In review", exact: true }).click();
     await expect(card.getByRole("button", { name: /change status.*in review/i })).toBeVisible();
     await matrix.getByRole("columnheader").first().hover();
-    await expect(card).toHaveCSS("box-shadow", outline(review));
+    await expect(card).toHaveCSS("box-shadow", "none");
     await expect(card).toHaveCSS("background-color", theme.review);
     await card.getByRole("button", { name: /open.*compose/i }).focus();
     await page.keyboard.press("Tab");
@@ -187,13 +191,19 @@ for (const appearance of ["light", "dark"]) {
     await expect(card).toHaveCSS("outline-color", theme.focus);
     await expect(card).toHaveCSS("outline-style", "solid");
     await expect(card).toHaveCSS("outline-width", "2px");
-    await expect(card).toHaveCSS("box-shadow", outline(review));
     await page.keyboard.press("Enter");
     const drawer = page.getByRole("dialog");
     await expect(drawer).toHaveCSS("color-scheme", appearance);
     await expect(drawer).toHaveCSS("background-color", theme.surface);
+    const selectedCard = page.locator(
+      '.template-matrix-cell:has(.template-matrix-preview[aria-expanded="true"])',
+    );
+    await expect(selectedCard).toContainText("DES-10");
+    await expect(selectedCard).toHaveCSS("outline-style", "solid");
+    await expect(selectedCard).toHaveCSS("outline-color", theme.focus);
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
+    await expect(selectedCard).toHaveCount(0);
     await page.getByRole("button", { name: "Board", exact: true }).click();
     await expect(page.getByRole("button", { name: "Board", exact: true })).toHaveAttribute(
       "aria-pressed",

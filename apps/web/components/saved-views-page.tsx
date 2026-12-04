@@ -312,6 +312,7 @@ export function SavedViewsPage({ viewSlug }: Readonly<{ viewSlug?: string }>): R
       movingTaskId={movingTaskId}
       moveBoardTask={moveBoardTask}
       updateCardTask={updateCardTask}
+      previewTaskId={previewTask?.id ?? null}
       setPreviewTaskId={setPreviewTaskId}
       createOpen={createOpen}
       setCreateOpen={setCreateOpen}

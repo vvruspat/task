@@ -150,8 +150,8 @@
     "semantic_hash": ""
   },
   "packages/config/package.json": {
-    "mtime": 1783607153.7254162,
-    "ast_hash": "37268a10d5fac706c2359a012c1b299b",
+    "mtime": 1796383959.8508236,
+    "ast_hash": "1f9c5e314dbded4f4f9bcb57a3895e00",
     "semantic_hash": ""
   },
   "packages/config/src/index.ts": {
@@ -1300,8 +1300,8 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1796383602.0575757,
-    "ast_hash": "af241633ddd0f9ee89aa589b765ef009",
+    "mtime": 1796383959.8298273,
+    "ast_hash": "607917775dbdc8bc7a3cd6a497fda72b",
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram-mini-app-init-data.verifier.test.ts": {
@@ -4952,6 +4952,11 @@
   "deploy/watch-paths.mjs": {
     "mtime": 1796383885.812732,
     "ast_hash": "1d2d0b43dd5930008a44e368c8d632e4",
+    "semantic_hash": ""
+  },
+  "packages/config/turbo.json": {
+    "mtime": 1796383959.86959,
+    "ast_hash": "46038d284bac42b13d4b0fd0d5b8a91a",
     "semantic_hash": ""
   }
 }
