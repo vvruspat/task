@@ -104,12 +104,14 @@ export function MatrixView({
   data,
   draft,
   matrix,
+  previewTaskId,
   onOpenTask,
   onUpdateTask,
 }: Readonly<{
   data: WorkspaceBootstrap;
   draft: ViewDraft;
   matrix: SubtaskMatrix<TaskWithProject>;
+  previewTaskId: string | null;
   onOpenTask: OpenTaskPreview;
   onUpdateTask: UpdateCardTask;
 }>): ReactNode {
@@ -133,6 +135,7 @@ export function MatrixView({
         <MatrixTaskCell
           task={task}
           data={data}
+          selected={task.id === previewTaskId}
           onOpenTask={onOpenTask}
           onUpdateTask={onUpdateTask}
         />
@@ -144,11 +147,13 @@ export function MatrixView({
 function MatrixTaskCell({
   task,
   data,
+  selected,
   onOpenTask,
   onUpdateTask,
 }: Readonly<{
   task: TaskWithProject;
   data: WorkspaceBootstrap;
+  selected: boolean;
   onOpenTask: OpenTaskPreview;
   onUpdateTask: UpdateCardTask;
 }>): ReactNode {
@@ -164,6 +169,8 @@ function MatrixTaskCell({
         <button
           type="button"
           className="template-matrix-preview"
+          aria-haspopup="dialog"
+          aria-expanded={selected}
           aria-label={t("views.openTask", { task: task.title })}
           onClick={() => onOpenTask(task)}
         />
@@ -179,7 +186,7 @@ function MatrixTaskCell({
         />
       </div>
       <div className="template-matrix-cell-foot">
-        <TaskCommentCount task={task} />
+        {(task.commentCount ?? 0) > 0 && <TaskCommentCount task={task} />}
         <TaskAssigneePicker
           task={task}
           assignee={assignee}

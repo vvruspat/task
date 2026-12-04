@@ -33,6 +33,7 @@ export function SavedViewsScreen({
   movingTaskId,
   moveBoardTask,
   updateCardTask,
+  previewTaskId = null,
   setPreviewTaskId,
   createOpen,
   setCreateOpen,
@@ -58,6 +59,7 @@ export function SavedViewsScreen({
   movingTaskId: string | null;
   moveBoardTask: MoveBoardTask;
   updateCardTask: UpdateCardTask;
+  previewTaskId?: string | null;
   setPreviewTaskId: (id: string) => void;
   createOpen: boolean;
   setCreateOpen: (open: boolean) => void;
@@ -130,6 +132,7 @@ export function SavedViewsScreen({
             />
             {matrix !== null ? (
               <MatrixView
+                previewTaskId={previewTaskId}
                 data={data}
                 draft={draft}
                 matrix={matrix}
