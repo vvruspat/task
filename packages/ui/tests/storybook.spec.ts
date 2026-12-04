@@ -149,6 +149,9 @@ for (const appearance of ["light", "dark"]) {
         return getComputedStyle(sample).backgroundColor;
       }
       const colors = {
+        matrix: resolve("color-mix(in srgb, var(--kit-accent) 12%, transparent)"),
+        done: resolve("color-mix(in srgb, #45b86d 12%, transparent)"),
+        review: resolve("color-mix(in srgb, #a168e3 12%, transparent)"),
         line: resolve("var(--kit-line)"),
         focus: resolve("var(--kit-focus)"),
         empty: resolve("var(--kit-heading-surface)"),
@@ -157,24 +160,27 @@ for (const appearance of ["light", "dark"]) {
       sample.remove();
       return colors;
     });
-    const transparent = "rgba(0, 0, 0, 0)";
+    await expect(page.getByRole("button", { name: "Matrix", exact: true })).toHaveCSS(
+      "background-color",
+      theme.matrix,
+    );
     const outline = (color: string, width = 1): string => `${color} 0px 0px 0px ${width}px inset`;
     const done = "rgb(69, 184, 109)";
     const review = "rgb(161, 104, 227)";
-    await expect(card).toHaveCSS("background-color", transparent);
+    await expect(card).toHaveCSS("background-color", theme.done);
     await expect(card).toHaveCSS("box-shadow", outline(done));
     const emptyCell = matrix.locator(".template-matrix-cell.missing").first();
     await expect(emptyCell).toHaveCSS("background-color", theme.empty);
     await expect(emptyCell).toHaveCSS("box-shadow", outline(theme.line));
     await card.hover();
     await expect(card).toHaveCSS("box-shadow", outline(done, 2));
-    await expect(card).toHaveCSS("background-color", transparent);
+    await expect(card).toHaveCSS("background-color", theme.done);
     await card.getByRole("button", { name: /change status/i }).click();
     await page.getByRole("button", { name: "In review", exact: true }).click();
     await expect(card.getByRole("button", { name: /change status.*in review/i })).toBeVisible();
     await matrix.getByRole("columnheader").first().hover();
     await expect(card).toHaveCSS("box-shadow", outline(review));
-    await expect(card).toHaveCSS("background-color", transparent);
+    await expect(card).toHaveCSS("background-color", theme.review);
     await card.getByRole("button", { name: /open.*compose/i }).focus();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Shift+Tab");
@@ -197,6 +203,38 @@ for (const appearance of ["light", "dark"]) {
     await expect(matrix).toBeVisible();
   });
 }
+
+test("matrix status and assignee circles stay aligned and equal when the assignee changes", async ({
+  page,
+}) => {
+  await openStory(page, "pages-savedviewsscreen--album-production");
+  const card = page.locator(".template-matrix-cell:has(.template-matrix-preview)").first();
+  const assignee = card.getByRole("button", { name: /change assignee/i });
+  const controls = card.locator(".task-card-status-trigger, .task-card-assignee-trigger");
+  async function measureCircles(): Promise<Pick<DOMRect, "left" | "top" | "width" | "height">[]> {
+    return controls.evaluateAll((buttons) =>
+      buttons.flatMap((button) =>
+        [button, ...button.children].map((element) => {
+          const { left, top, width, height } = element.getBoundingClientRect();
+          return { left, top, width, height };
+        }),
+      ),
+    );
+  }
+  const assigned = await measureCircles();
+  expect(assigned).toHaveLength(4);
+  const [statusButton, , assigneeButton] = assigned;
+  if (!statusButton || !assigneeButton) throw new Error("Missing matrix card controls");
+  expect(assigneeButton.top - (statusButton.top + statusButton.height)).toBe(4);
+  for (const circle of assigned) {
+    expect(circle).toMatchObject({ width: 16, height: 16 });
+    expect(circle.left).toBe(statusButton.left);
+  }
+  await assignee.click();
+  await page.getByRole("button", { name: "Unassigned", exact: true }).click();
+  await expect(assignee).toHaveAttribute("title", "Unassigned");
+  expect(await measureCircles()).toEqual(assigned);
+});
 
 test("on narrow screens the matrix scrolls horizontally within the workspace", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
