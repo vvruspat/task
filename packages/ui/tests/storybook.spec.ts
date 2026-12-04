@@ -211,21 +211,24 @@ test("matrix status and assignee circles stay aligned and equal when the assigne
   const card = page.locator(".template-matrix-cell:has(.template-matrix-preview)").first();
   const assignee = card.getByRole("button", { name: /change assignee/i });
   const controls = card.locator(".task-card-status-trigger, .task-card-assignee-trigger");
-  async function measureCircles(): Promise<{ left: number; width: number; height: number }[]> {
+  async function measureCircles(): Promise<Pick<DOMRect, "left" | "top" | "width" | "height">[]> {
     return controls.evaluateAll((buttons) =>
       buttons.flatMap((button) =>
         [button, ...button.children].map((element) => {
-          const { left, width, height } = element.getBoundingClientRect();
-          return { left, width, height };
+          const { left, top, width, height } = element.getBoundingClientRect();
+          return { left, top, width, height };
         }),
       ),
     );
   }
   const assigned = await measureCircles();
   expect(assigned).toHaveLength(4);
+  const [statusButton, , assigneeButton] = assigned;
+  if (!statusButton || !assigneeButton) throw new Error("Missing matrix card controls");
+  expect(assigneeButton.top - (statusButton.top + statusButton.height)).toBe(4);
   for (const circle of assigned) {
     expect(circle).toMatchObject({ width: 16, height: 16 });
-    expect(circle.left).toBe(assigned[0]?.left);
+    expect(circle.left).toBe(statusButton.left);
   }
   await assignee.click();
   await page.getByRole("button", { name: "Unassigned", exact: true }).click();

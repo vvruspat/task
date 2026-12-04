@@ -1245,7 +1245,7 @@ body {
   width: 100%;
   min-height: 54px;
   padding: 6px 10px;
-  gap: 2px;
+  row-gap: 4px;
   font-size: 12px;
   line-height: 1.25;
 }
