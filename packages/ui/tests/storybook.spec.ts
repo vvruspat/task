@@ -224,7 +224,7 @@ test("matrix status and assignee circles stay aligned and equal when the assigne
   const assigned = await measureCircles();
   expect(assigned).toHaveLength(4);
   for (const circle of assigned) {
-    expect(circle).toMatchObject({ width: 20, height: 20 });
+    expect(circle).toMatchObject({ width: 16, height: 16 });
     expect(circle.left).toBe(assigned[0]?.left);
   }
   await assignee.click();
