@@ -17,5 +17,6 @@ export type SavedViewsStore = {
     userId: string,
     input: UpdateSavedViewInput,
   ): Promise<SavedViewWriteResult>;
+  setDefault(workspaceId: string, viewId: string, userId: string): Promise<SavedViewWriteResult>;
   delete(workspaceId: string, viewId: string, userId: string): Promise<SavedViewWriteResult>;
 };

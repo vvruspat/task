@@ -663,6 +663,7 @@ export type TaskApiClient = {
     input: UpdateWorkspaceStatusRequestInput,
   ): Promise<UpdateWorkspaceStatusResponse>;
   updateSavedView(input: UpdateSavedViewRequestInput): Promise<SavedView>;
+  setDefaultSavedView(input: SavedViewScopedInput): Promise<SavedView>;
   deleteSavedView(input: SavedViewScopedInput): Promise<SavedView>;
   moveTask(input: MoveTaskRequestInput): Promise<TaskDetail>;
   bulkUpdateTasks(input: BulkUpdateTasksRequestInput): Promise<TaskDetail[]>;
@@ -773,6 +774,12 @@ export function createTaskApiClient(options: TaskApiClientOptions): TaskApiClien
       request(options.fetch, baseUrl, savedViewPath(input), savedViewParser, {
         body: input.body,
         method: "PATCH",
+        requiresTrustedUserId: true,
+        trustedUserId: options.trustedUserId,
+      }),
+    setDefaultSavedView: (input) =>
+      request(options.fetch, baseUrl, `${savedViewPath(input)}/default`, savedViewParser, {
+        method: "PUT",
         requiresTrustedUserId: true,
         trustedUserId: options.trustedUserId,
       }),
@@ -2231,6 +2238,7 @@ function isSavedView(value: unknown): value is SavedView {
     (readProperty(value, "visibility") === "private" ||
       readProperty(value, "visibility") === "workspace") &&
     typeof readProperty(value, "system") === "boolean" &&
+    typeof readProperty(value, "isDefault") === "boolean" &&
     (readProperty(value, "layout") === "list" ||
       readProperty(value, "layout") === "board" ||
       readProperty(value, "layout") === "matrix") &&

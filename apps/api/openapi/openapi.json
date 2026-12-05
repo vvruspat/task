@@ -6948,6 +6948,58 @@
         "summary": "Delete a personal saved workspace view",
         "tags": ["views"]
       }
+    },
+    "/workspaces/{workspaceId}/views/{viewId}/default": {
+      "put": {
+        "operationId": "ViewsController_setDefault",
+        "parameters": [
+          {
+            "name": "x-task-user-id",
+            "in": "header",
+            "description": "Temporary trusted user context header until AuthModule owns request identity. Not an authentication mechanism.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "viewId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedViewDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or view is missing or not visible."
+          }
+        },
+        "summary": "Set a saved view as the default",
+        "tags": ["views"]
+      }
     }
   },
   "info": {
@@ -11260,6 +11312,9 @@
           "system": {
             "type": "boolean"
           },
+          "isDefault": {
+            "type": "boolean"
+          },
           "layout": {
             "type": "string",
             "enum": ["list", "board", "matrix"]
@@ -11284,6 +11339,7 @@
           "name",
           "visibility",
           "system",
+          "isDefault",
           "layout",
           "settings",
           "createdAt",

@@ -1,3 +1,4 @@
+import { defaultWorkspaceView, type WorkspaceNavigationView } from "./workspace-url.ts";
 export type WorkspaceBootstrapScope = "project" | "shell" | "templates" | "view";
 
 export type WorkspaceBootstrapRequest = Readonly<{
@@ -96,7 +97,7 @@ export function workspaceBootstrapRequestCovers(
   data: Readonly<{
     projectData: ReadonlyArray<{ projectId: string }>;
     projects: ReadonlyArray<{ id: string; slug: string }>;
-    views: ReadonlyArray<{ id: string; slug: string }>;
+    views: readonly WorkspaceNavigationView[];
   }>,
 ): boolean {
   if (requested.scope === "shell") return true;
@@ -117,11 +118,11 @@ export function workspaceBootstrapRequestCovers(
   const loadedView =
     data.views.find(
       (view) => view.id === loaded.viewSelector || view.slug === loaded.viewSelector,
-    ) ?? data.views.at(0);
+    ) ?? defaultWorkspaceView(data.views);
   const requestedView =
     data.views.find(
       (view) => view.id === requested.viewSelector || view.slug === requested.viewSelector,
-    ) ?? data.views.at(0);
+    ) ?? defaultWorkspaceView(data.views);
   return loadedView !== undefined && requestedView?.id === loadedView.id;
 }
 

@@ -105,6 +105,7 @@ export const view = {
   slug: "review-queue",
   visibility: "private",
   system: false,
+  isDefault: false,
   layout: "list",
   settings: defaultSettings,
   createdAt: timestamp,

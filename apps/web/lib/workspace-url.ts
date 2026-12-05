@@ -17,6 +17,7 @@ export type WorkspaceNavigationProject = Readonly<{
 export type WorkspaceNavigationView = Readonly<{
   id: string;
   projectId?: string | null;
+  isDefault?: boolean;
   settings?: Readonly<{ filters?: ReadonlyArray<SavedView["settings"]["filters"][number]> }>;
   slug: string;
 }>;
@@ -154,7 +155,7 @@ export function canonicalWorkspaceRoute(
   if (page === null) return null;
   if (page === "views") {
     const requestedView = data.views.find((view) => view.id === query.view);
-    const firstView = requestedView ?? data.views.at(0);
+    const firstView = requestedView ?? defaultWorkspaceView(data.views);
     if (firstView !== undefined && (pathname === "/views" || pathname.endsWith("/views"))) {
       return workspaceViewHref(data.workspace.slug, firstView.slug);
     }
@@ -184,12 +185,18 @@ export function canonicalWorkspaceRoute(
 }
 
 export function savedViewProjectId(view: WorkspaceNavigationView): string | null {
-  return (
+  const id =
     view.projectId ??
     view.settings?.filters?.find((filter) => filter.field === "project" && filter.operator === "is")
       ?.value ??
-    null
-  );
+    null;
+  return id === "none" ? null : id;
+}
+
+export function defaultWorkspaceView<T extends WorkspaceNavigationView>(
+  views: readonly T[],
+): T | undefined {
+  return views.find((view) => view.isDefault && savedViewProjectId(view) === null) ?? views.at(0);
 }
 
 export function projectTaskViewHref(
@@ -197,7 +204,8 @@ export function projectTaskViewHref(
   project: WorkspaceNavigationProject,
   views: readonly WorkspaceNavigationView[],
 ): string {
-  const view = views.find((candidate) => savedViewProjectId(candidate) === project.id);
+  const projectViews = views.filter((candidate) => savedViewProjectId(candidate) === project.id);
+  const view = projectViews.find((candidate) => candidate.isDefault) ?? projectViews.at(0);
   return view === undefined
     ? workspacePageHref(workspaceSlug, "kanban", { projectSlug: project.slug })
     : workspaceViewHref(workspaceSlug, view.slug);

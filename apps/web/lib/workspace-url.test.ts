@@ -168,3 +168,36 @@ test("project cards recognize the project filter returned by the saved-views API
     projects[0].id,
   );
 });
+
+test("explicit defaults win within their scope and direct view links keep their target", () => {
+  const personal = { id: "inbox", slug: "inbox", projectId: null, isDefault: true };
+  const matrix = {
+    id: "matrix",
+    slug: "release-matrix",
+    projectId: null,
+    isDefault: true,
+    settings: { filters: [{ field: "project", operator: "is", value: projects[0].id }] },
+  } as const;
+  const snapshot = { ...data, views: [...views, matrix, personal] };
+  assert.equal(
+    projectTaskViewHref("product", projects[0], snapshot.views),
+    "/w/product/view/release-matrix",
+  );
+  assert.equal(
+    projectTaskViewHref("product", projects[1], snapshot.views),
+    "/w/product/kanban?project=project-two",
+  );
+  assert.equal(
+    canonicalWorkspaceRoute("/views", { view: null, project: null, skill: null }, snapshot, null),
+    "/w/product/view/inbox",
+  );
+  assert.equal(
+    canonicalWorkspaceRoute(
+      "/views",
+      { view: views[0].id, project: null, skill: null },
+      snapshot,
+      null,
+    ),
+    "/w/product/view/project-one-board",
+  );
+});

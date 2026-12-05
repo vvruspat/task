@@ -1622,6 +1622,23 @@ export interface paths {
     patch: operations["ViewsController_update"];
     trace?: never;
   };
+  "/workspaces/{workspaceId}/views/{viewId}/default": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Set a saved view as the default */
+    put: operations["ViewsController_setDefault"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3184,6 +3201,7 @@ export interface components {
       /** @enum {string} */
       visibility: "private" | "workspace";
       system: boolean;
+      isDefault: boolean;
       /** @enum {string} */
       layout: "list" | "board" | "matrix";
       settings: components["schemas"]["SavedViewSettingsDto"];
@@ -8166,6 +8184,38 @@ export interface operations {
         content?: never;
       };
       /** @description Workspace, project, or view is missing or not visible. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ViewsController_setDefault: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Temporary trusted user context header until AuthModule owns request identity. Not an authentication mechanism. */
+        "x-task-user-id": string;
+      };
+      path: {
+        workspaceId: string;
+        viewId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SavedViewDto"];
+        };
+      };
+      /** @description Workspace or view is missing or not visible. */
       404: {
         headers: {
           [name: string]: unknown;

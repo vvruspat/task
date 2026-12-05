@@ -30,6 +30,10 @@ export class ViewsService {
     return this.toDto(await this.store.update(workspaceId, viewId, userId, input));
   }
 
+  async setDefault(workspaceId: string, viewId: string, userId: string): Promise<SavedViewDto> {
+    return this.toDto(await this.store.setDefault(workspaceId, viewId, userId));
+  }
+
   async delete(workspaceId: string, viewId: string, userId: string): Promise<SavedViewDto> {
     return this.toDto(await this.store.delete(workspaceId, viewId, userId));
   }

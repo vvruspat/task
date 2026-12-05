@@ -122,6 +122,15 @@ test("creating a view offers a layout and blocks an empty name", async ({ page }
   await expect(dialog).toBeHidden();
 });
 
+test("a shared view can be selected as the default from its menu", async ({ page }) => {
+  await openStory(page, "pages-savedviewsscreen--read-only");
+  const actions = page.getByRole("button", { name: "View actions" });
+  await actions.click();
+  await page.getByRole("menuitem", { name: "Set as default" }).click();
+  await actions.click();
+  await expect(page.getByRole("menuitem", { name: "Default view", exact: true })).toBeDisabled();
+});
+
 test("saving a copy keeps the source layout and suggests an independent name", async ({ page }) => {
   await openStory(page, "pages-savedviewsscreen--default");
   await page.getByRole("button", { name: "View actions" }).click();

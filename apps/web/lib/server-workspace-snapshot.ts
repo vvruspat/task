@@ -15,7 +15,7 @@ import type { ProjectData, WorkspaceBootstrap, WorkspaceRequired } from "./works
 import { findCurrentWorkspaceMember } from "./workspace-contracts";
 import type { WorkspaceServerSnapshot } from "./workspace-server-snapshot";
 
-import { savedViewProjectId } from "./workspace-url";
+import { defaultWorkspaceView, savedViewProjectId } from "./workspace-url";
 
 const projectLoadConcurrency = 4;
 type WorkspaceApiClient = ReturnType<typeof createTaskApiClient>;
@@ -232,7 +232,7 @@ function selectScopedProjects(
   if (request.scope !== "view") return [];
   const selectedView =
     views.find((view) => view.id === request.viewSelector || view.slug === request.viewSelector) ??
-    views.at(0);
+    defaultWorkspaceView(views);
   if (selectedView === undefined) return [];
   return selectedView.projectId === null || selectedView.projectId === undefined
     ? [...projects]

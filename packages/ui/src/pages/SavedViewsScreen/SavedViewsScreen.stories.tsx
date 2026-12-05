@@ -60,6 +60,7 @@ const meta = {
     saveView: fn(),
     setSaveAsOpen: fn(),
     deleteView: fn(),
+    setDefaultView: fn(),
     setPreviewTaskId: fn(),
     setCreateOpen: fn(),
   },
@@ -68,6 +69,10 @@ const meta = {
     return (
       <SavedViewsScreen
         {...args}
+        setDefaultView={() => {
+          args.setDefaultView();
+          if (args.selected) update({ selected: { ...args.selected, isDefault: true } });
+        }}
         setDraft={(value) => {
           args.setDraft(value);
           update({ draft: value });

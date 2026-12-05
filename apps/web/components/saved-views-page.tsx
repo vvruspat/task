@@ -31,7 +31,13 @@ import {
 } from "../lib/use-workspace-data";
 import type { WorkspaceBootstrap } from "../lib/workspace-contracts";
 import { useWorkspaceOverlayStore } from "../lib/workspace-overlay-store";
-import { workspaceIssueHref, workspacePageHref, workspaceViewHref } from "../lib/workspace-url";
+import {
+  defaultWorkspaceView,
+  savedViewProjectId,
+  workspaceIssueHref,
+  workspacePageHref,
+  workspaceViewHref,
+} from "../lib/workspace-url";
 import { TaskDetailsContent } from "./task-details-content";
 
 type TaskBoardOverride = { statusId: string | null; position: string };
@@ -56,7 +62,7 @@ export function SavedViewsPage({ viewSlug }: Readonly<{ viewSlug?: string }>): R
     data?.views.find((view) => view.slug === viewSlug) ??
     data?.views.find((view) => view.id === queryViewId) ??
     data?.views.find((view) => view.id === selectedId) ??
-    data?.views.at(0);
+    defaultWorkspaceView(data?.views ?? []);
   const matrix = useMemo(() => {
     if (draft?.layout !== "matrix" || data === null) return null;
     const allTasks = collectWorkspaceTasks(data, draft.projectId ?? null, taskOverrides);
@@ -176,6 +182,40 @@ export function SavedViewsPage({ viewSlug }: Readonly<{ viewSlug?: string }>): R
     setDraft(toDraft(result));
     setSaving(false);
   };
+  const setDefaultView = async (): Promise<void> => {
+    if (selected === undefined || selected.isDefault) return;
+    setSaving(true);
+    setMutationError(null);
+    try {
+      const response = await fetch(
+        `/api/views/${selected.id}/default?workspaceId=${encodeURIComponent(data.workspace.id)}`,
+        { method: "PUT" },
+      );
+      const result: unknown = await response.json();
+      if (!response.ok || !isSavedView(result) || !result.isDefault) {
+        setMutationError(readError(result, t("views.defaultError")));
+        return;
+      }
+      const projectId = savedViewProjectId(result);
+      updateWorkspaceData((current) =>
+        current.workspace.id !== result.workspaceId
+          ? current
+          : {
+              ...current,
+              views: current.views.map((view) => {
+                if (view.id === result.id) return result;
+                return view.isDefault && savedViewProjectId(view) === projectId
+                  ? { ...view, isDefault: false }
+                  : view;
+              }),
+            },
+      );
+    } catch {
+      setMutationError(t("views.defaultError"));
+    } finally {
+      setSaving(false);
+    }
+  };
   const deleteView = async (): Promise<void> => {
     if (selected === undefined) return;
     setSaving(true);
@@ -198,7 +238,7 @@ export function SavedViewsPage({ viewSlug }: Readonly<{ viewSlug?: string }>): R
       ...current,
       views: current.views.filter((view) => view.id !== selected.id),
     }));
-    const nextView = data.views.find((view) => view.id !== selected.id);
+    const nextView = defaultWorkspaceView(data.views.filter((view) => view.id !== selected.id));
     const queryProject = data.projects.find(
       (project) => project.id === queryProjectId || project.slug === queryProjectId,
     );
@@ -304,6 +344,7 @@ export function SavedViewsPage({ viewSlug }: Readonly<{ viewSlug?: string }>): R
       saveView={saveView}
       saveAsOpen={saveAsOpen}
       setSaveAsOpen={setSaveAsOpen}
+      setDefaultView={setDefaultView}
       deleteView={deleteView}
       mutationError={mutationError}
       groupChoices={groupChoices}
@@ -496,6 +537,8 @@ function isSavedView(value: unknown): value is SavedView {
     (value.visibility === "private" || value.visibility === "workspace") &&
     "system" in value &&
     typeof value.system === "boolean" &&
+    "isDefault" in value &&
+    typeof value.isDefault === "boolean" &&
     "settings" in value &&
     typeof value.settings === "object" &&
     value.settings !== null
