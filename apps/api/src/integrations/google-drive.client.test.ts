@@ -150,7 +150,11 @@ test("Google Drive folder files are paginated and scoped to direct children", as
   assert.deepEqual(page.files, []);
 });
 
-test("Google Drive folder pages reject malformed cursors", () => {
+test("Google Drive folder pages reject incomplete searches and malformed cursors", () => {
+  assert.throws(
+    () => parseGoogleDriveFolderFilePage({ files: [], incompleteSearch: true }),
+    GoogleDriveApiError,
+  );
   assert.throws(
     () => parseGoogleDriveFolderFilePage({ files: [], nextPageToken: "" }),
     GoogleDriveApiError,

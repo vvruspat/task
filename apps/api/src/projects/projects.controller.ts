@@ -1,4 +1,17 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  DefaultValuePipe,
+  Delete,
+  Get,
+  Param,
+  ParseBoolPipe,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Put,
+  Query,
+} from "@nestjs/common";
 import {
   ApiBadRequestResponse,
   ApiBody,
@@ -8,6 +21,7 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiTags,
 } from "@nestjs/swagger";
 import {
@@ -37,13 +51,20 @@ export class ProjectsController {
   @Get()
   @ApiOperation({ summary: "List active projects in a visible workspace" })
   @ApiParam({ format: "uuid", name: "workspaceId" })
+  @ApiQuery({
+    name: "includeLeft",
+    type: Boolean,
+    required: false,
+    description: "Also return projects the current user left.",
+  })
   @ApiOkResponse({ isArray: true, type: ProjectSummaryDto })
   @ApiNotFoundResponse({ description: "Workspace is missing or not visible to the current user." })
   listActiveProjects(
     @Param("workspaceId", uuidV4Pipe) workspaceId: string,
     @TrustedCurrentUserId() userId: string,
+    @Query("includeLeft", new DefaultValuePipe(false), ParseBoolPipe) includeLeft = false,
   ): Promise<ProjectSummaryDto[]> {
-    return this.projectsService.listActiveProjects(workspaceId, userId);
+    return this.projectsService.listActiveProjects(workspaceId, userId, includeLeft);
   }
 
   @Post()
@@ -79,12 +100,41 @@ export class ProjectsController {
     return this.projectsService.archiveProject(workspaceId, projectId, userId);
   }
 
+  @Delete(":projectId/participation")
+  @ApiOperation({ summary: "Remove this shared project from my project list" })
+  @ApiParam({ format: "uuid", name: "workspaceId" })
+  @ApiParam({ format: "uuid", name: "projectId" })
+  @ApiOkResponse({ type: ProjectDetailDto })
+  @ApiNotFoundResponse({ description: "Workspace or project is missing or not visible." })
+  @ApiForbiddenResponse({ description: "The project owner cannot leave their own project." })
+  leaveProject(
+    @Param("workspaceId", uuidV4Pipe) workspaceId: string,
+    @Param("projectId", uuidV4Pipe) projectId: string,
+    @TrustedCurrentUserId() userId: string,
+  ): Promise<ProjectDetailDto> {
+    return this.projectsService.setParticipation(workspaceId, projectId, userId, false);
+  }
+
+  @Put(":projectId/participation")
+  @ApiOperation({ summary: "Restore this shared project to my project list" })
+  @ApiParam({ format: "uuid", name: "workspaceId" })
+  @ApiParam({ format: "uuid", name: "projectId" })
+  @ApiOkResponse({ type: ProjectDetailDto })
+  @ApiNotFoundResponse({ description: "Workspace or project is missing or not visible." })
+  joinProject(
+    @Param("workspaceId", uuidV4Pipe) workspaceId: string,
+    @Param("projectId", uuidV4Pipe) projectId: string,
+    @TrustedCurrentUserId() userId: string,
+  ): Promise<ProjectDetailDto> {
+    return this.projectsService.setParticipation(workspaceId, projectId, userId, true);
+  }
+
   @Delete(":projectId/permanent")
   @ApiOperation({ summary: "Permanently delete a project and all related operational data" })
   @ApiParam({ format: "uuid", name: "workspaceId" })
   @ApiParam({ format: "uuid", name: "projectId" })
   @ApiOkResponse({ type: ProjectDetailDto })
-  @ApiForbiddenResponse({ description: "Only workspace owners and admins can delete projects." })
+  @ApiForbiddenResponse({ description: "Only the project owner can delete this project." })
   @ApiNotFoundResponse({ description: "Workspace or project was not found." })
   deleteProject(
     @Param("workspaceId", uuidV4Pipe) workspaceId: string,

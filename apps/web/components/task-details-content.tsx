@@ -144,7 +144,7 @@ export function TaskDetailsContent({
       }
       issueIdentifier={issueIdentifier}
     >
-      <TaskFiles task={currentTask} />
+      <TaskFiles key={currentTask.id} task={currentTask} />
       <TaskActivity data={data} task={currentTask} />
     </TaskDetailsScreen>
   );

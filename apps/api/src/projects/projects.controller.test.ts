@@ -181,6 +181,7 @@ function createReadStore(options: {
   deleteResult?: ProjectDeleteResult;
 }): ProjectReadStore {
   return {
+    setParticipation: async () => options.project ?? null,
     listActiveForWorkspace: async (): Promise<ProjectSummary[] | null> => options.projects ?? [],
     getForWorkspace: async (): Promise<ProjectDetail | null> => options.project ?? null,
     createForWorkspace: async (): Promise<ProjectCreateResult> =>

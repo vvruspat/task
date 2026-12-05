@@ -29,6 +29,7 @@ export type TaskAttachmentsStore = {
     projectId: string,
     taskId: string,
     userId: string,
+    sources?: "all" | "native",
   ): Promise<TaskAttachment[] | null>;
   createLinkForTask(
     workspaceId: string,

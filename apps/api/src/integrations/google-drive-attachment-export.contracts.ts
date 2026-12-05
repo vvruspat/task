@@ -14,14 +14,16 @@ export type GoogleDriveExportableAttachment = {
   workspaceId: string;
 };
 
-export type GoogleDriveAttachmentExportReservation = {
-  fileId: string;
-  mimeType: string;
-  name: string;
-  parentId: string;
-  resourceId: string;
-  status: "active" | "reserved";
-};
+export type GoogleDriveAttachmentExportReservation =
+  | { status: "completed" }
+  | {
+      fileId: string;
+      mimeType: string;
+      name: string;
+      parentId: string;
+      resourceId: string;
+      status: "active" | "reserved";
+    };
 
 export type ReserveGoogleDriveAttachmentExportInput = {
   actorUserId: string | null;

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   canonicalWorkspaceRoute,
+  projectTaskViewHref,
   resolveWorkspaceRouteProject,
   workspacePageFromPath,
   workspacePageHref,
@@ -140,5 +141,30 @@ test("background workspace switching cannot rewrite the requested workspace", ()
       null,
     ),
     "/w/product/agent",
+  );
+});
+
+test("project cards open their own saved view or their scoped board", () => {
+  assert.equal(
+    projectTaskViewHref("product", projects[0], views),
+    "/w/product/view/project-one-board",
+  );
+  assert.equal(
+    projectTaskViewHref("product", projects[1], views),
+    "/w/product/kanban?project=project-two",
+  );
+});
+
+test("project cards recognize the project filter returned by the saved-views API", () => {
+  const view = {
+    id: "view",
+    slug: "descent",
+    projectId: null,
+    settings: { filters: [{ field: "project", operator: "is", value: projects[0].id }] },
+  } as const;
+  assert.equal(projectTaskViewHref("studio", projects[0], [view]), "/w/studio/view/descent");
+  assert.equal(
+    resolveWorkspaceRouteProject("/w/studio/view/descent", null, null, projects, [view])?.id,
+    projects[0].id,
   );
 });

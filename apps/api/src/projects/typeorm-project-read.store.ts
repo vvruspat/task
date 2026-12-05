@@ -1,5 +1,5 @@
 import { Injectable, ServiceUnavailableException } from "@nestjs/common";
-import { type DataSource, IsNull } from "typeorm";
+import { Any, type DataSource, IsNull } from "typeorm";
 import { selectAvailableWorkspaceScopedSlug } from "../common/workspace-slug.js";
 // biome-ignore lint/style/useImportType: Nest constructor injection needs the provider value at runtime.
 import { ApiDataSourceProvider } from "../database/database.module.js";
@@ -7,6 +7,9 @@ import {
   ActivityEventEntity,
   AttachmentEntity,
   CommentEntity,
+  IntegrationOutboxEventEntity,
+  IntegrationResourceLinkEntity,
+  IntegrationResourceReferenceEntity,
   ProjectEntity,
   SavedViewEntity,
   StatusEntity,
@@ -33,7 +36,6 @@ import type {
 } from "./projects.store.js";
 
 const projectWriteRoles: ReadonlySet<WorkspaceMemberRole> = new Set(["owner", "admin", "member"]);
-const projectDeleteRoles: ReadonlySet<WorkspaceMemberRole> = new Set(["owner", "admin"]);
 
 @Injectable()
 export class TypeOrmProjectReadStore implements ProjectReadStore {
@@ -57,7 +59,15 @@ export class TypeOrmProjectReadStore implements ProjectReadStore {
       order: { position: "ASC", createdAt: "ASC" },
     });
 
-    return projects.map(toProjectSummary);
+    const departures = await dataSource.query<{ project_id: string }[]>(
+      "SELECT project_id FROM project_departures WHERE workspace_id = $1 AND user_id = $2",
+      [workspaceId, userId],
+    );
+    const left = new Set(departures.map((row) => row.project_id));
+    return projects.map((project) => ({
+      ...toProjectSummary(project),
+      leftByCurrentUser: left.has(project.id),
+    }));
   }
 
   async getForWorkspace(
@@ -82,7 +92,40 @@ export class TypeOrmProjectReadStore implements ProjectReadStore {
       return null;
     }
 
-    return toProjectSummary(project);
+    const departure = await dataSource.query<{ project_id: string }[]>(
+      "SELECT project_id FROM project_departures WHERE workspace_id = $1 AND user_id = $2 AND project_id = $3",
+      [workspaceId, userId, projectId],
+    );
+    return { ...toProjectSummary(project), leftByCurrentUser: departure.length > 0 };
+  }
+
+  async setParticipation(
+    workspaceId: string,
+    projectId: string,
+    userId: string,
+    participating: boolean,
+  ): Promise<ProjectDetail | "owner" | null> {
+    const dataSource = await this.getInitializedDataSource();
+    return dataSource.transaction(async (manager) => {
+      const member = await manager.getRepository(WorkspaceMemberEntity).findOne({
+        where: { workspaceId, userId },
+        lock: { mode: "pessimistic_read" },
+      });
+      if (member === null) return null;
+      const project = await manager.getRepository(ProjectEntity).findOne({
+        where: { id: projectId, workspaceId, archivedAt: IsNull() },
+        lock: { mode: "pessimistic_write" },
+      });
+      if (project === null) return null;
+      if (!participating && project.createdByUserId === userId) return "owner";
+      await manager.query(
+        participating
+          ? "DELETE FROM project_departures WHERE workspace_id = $1 AND user_id = $2 AND project_id = $3"
+          : "INSERT INTO project_departures (workspace_id, user_id, project_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
+        [workspaceId, userId, projectId],
+      );
+      return { ...toProjectSummary(project), leftByCurrentUser: !participating };
+    });
   }
 
   async createForWorkspace(
@@ -185,39 +228,31 @@ export class TypeOrmProjectReadStore implements ProjectReadStore {
       return { status: "forbidden" };
     }
 
-    const project = await dataSource.getRepository(ProjectEntity).findOneBy({
-      archivedAt: IsNull(),
-      id: projectId,
-      workspaceId,
+    return dataSource.transaction(async (manager): Promise<ProjectArchiveResult> => {
+      const project = await manager.getRepository(ProjectEntity).findOne({
+        where: { workspaceId, id: projectId, archivedAt: IsNull() },
+        lock: { mode: "pessimistic_write" },
+      });
+      if (project === null) return { status: "project_not_found" };
+      if (project.createdByUserId !== userId) return { status: "forbidden" };
+      project.archivedAt = new Date();
+
+      const savedProject = await manager.getRepository(ProjectEntity).save(project);
+      const activityEvent = manager.getRepository(ActivityEventEntity).create({
+        workspaceId,
+        actorUserId: userId,
+        eventType: "project.archived",
+        entityType: "project",
+        entityId: savedProject.id,
+        payload: {
+          title: savedProject.title,
+        },
+      });
+
+      await manager.getRepository(ActivityEventEntity).save(activityEvent);
+
+      return { project: toProjectSummary(savedProject), status: "archived" };
     });
-
-    if (project === null) {
-      return { status: "project_not_found" };
-    }
-
-    const archivedProject = await dataSource.transaction(
-      async (manager): Promise<ProjectEntity> => {
-        project.archivedAt = new Date();
-
-        const savedProject = await manager.getRepository(ProjectEntity).save(project);
-        const activityEvent = manager.getRepository(ActivityEventEntity).create({
-          workspaceId,
-          actorUserId: userId,
-          eventType: "project.archived",
-          entityType: "project",
-          entityId: savedProject.id,
-          payload: {
-            title: savedProject.title,
-          },
-        });
-
-        await manager.getRepository(ActivityEventEntity).save(activityEvent);
-
-        return savedProject;
-      },
-    );
-
-    return { project: toProjectSummary(archivedProject), status: "archived" };
   }
 
   async deleteForWorkspace(
@@ -226,89 +261,120 @@ export class TypeOrmProjectReadStore implements ProjectReadStore {
     userId: string,
   ): Promise<ProjectDeleteResult> {
     const dataSource = await this.getInitializedDataSource();
-    const membership = await this.getWorkspaceMembership(dataSource, workspaceId, userId);
-    if (membership === null) return { status: "project_not_found" };
-    if (!projectDeleteRoles.has(membership.role)) return { status: "forbidden" };
-
-    const project = await dataSource.getRepository(ProjectEntity).findOneBy({
-      id: projectId,
-      workspaceId,
-    });
-    if (project === null) return { status: "project_not_found" };
-    const deletedProject = toProjectSummary(project);
-
-    await dataSource.transaction(async (manager): Promise<void> => {
+    return dataSource.transaction(async (manager): Promise<ProjectDeleteResult> => {
+      const membership = await manager.getRepository(WorkspaceMemberEntity).findOne({
+        where: { userId, workspaceId },
+        lock: { mode: "pessimistic_read" },
+      });
+      if (membership === null) return { status: "project_not_found" };
+      const project = await manager.getRepository(ProjectEntity).findOne({
+        where: { id: projectId, workspaceId },
+        lock: { mode: "pessimistic_write" },
+      });
+      if (project === null) return { status: "project_not_found" };
+      if (project.createdByUserId !== userId) return { status: "forbidden" };
+      const deletedProject = toProjectSummary(project);
       const tasks = await manager.getRepository(TaskEntity).find({
         select: { id: true },
         where: { projectId, workspaceId },
+        lock: { mode: "pessimistic_write" },
       });
       const taskIds = tasks.map((task) => task.id);
-      const commentIds =
-        taskIds.length === 0
-          ? []
-          : (
-              await manager
-                .getRepository(CommentEntity)
-                .createQueryBuilder("comment")
-                .select("comment.id", "id")
-                .where("comment.workspace_id = :workspaceId", { workspaceId })
-                .andWhere("comment.task_id IN (:...taskIds)", { taskIds })
-                .getRawMany<{ id: string }>()
-            ).map((comment) => comment.id);
-
-      const attachmentTargets: Array<{
-        targetType: "comment" | "project" | "task";
-        ids: string[];
-      }> = [
+      const comments = await manager.getRepository(CommentEntity).find({
+        select: { id: true },
+        where: { workspaceId, taskId: Any(taskIds) },
+        lock: { mode: "pessimistic_write" },
+      });
+      const commentIds = comments.map((comment) => comment.id);
+      const targets = [
         { targetType: "project", ids: [projectId] },
         { targetType: "task", ids: taskIds },
         { targetType: "comment", ids: commentIds },
+      ] as const;
+      const attachments = await manager.getRepository(AttachmentEntity).find({
+        select: { id: true },
+        where: targets.map(({ targetType, ids }) => ({
+          workspaceId,
+          targetType,
+          targetId: Any([...ids]),
+        })),
+        lock: { mode: "pessimistic_write" },
+      });
+      const attachmentIds = attachments.map((attachment) => attachment.id);
+      const allTargets = [...targets, { targetType: "attachment", ids: attachmentIds } as const];
+      const linkRepository = manager.getRepository(IntegrationResourceLinkEntity);
+      const referenceRepository = manager.getRepository(IntegrationResourceReferenceEntity);
+      const linkTargets = allTargets.map(({ targetType, ids }) => ({
+        targetType,
+        targetId: Any([...ids]),
+      }));
+      const referenceTargets = [
+        { sourceType: "task_description" as const, sourceId: Any(taskIds) },
+        { sourceType: "comment" as const, sourceId: Any(commentIds) },
       ];
-      for (const target of attachmentTargets) {
-        if (target.ids.length === 0) continue;
-        await manager
-          .getRepository(AttachmentEntity)
-          .createQueryBuilder()
-          .delete()
-          .where("workspace_id = :workspaceId", { workspaceId })
-          .andWhere("target_type = :targetType", { targetType: target.targetType })
-          .andWhere("target_id IN (:...ids)", { ids: target.ids })
-          .execute();
+      const links = await linkRepository.find({
+        select: { externalResourceId: true },
+        where: linkTargets,
+      });
+      const references = await referenceRepository.find({
+        select: { externalResourceId: true },
+        where: referenceTargets,
+      });
+      await linkRepository.delete(linkTargets);
+      await referenceRepository.delete(referenceTargets);
+      const resources = [
+        ...new Set(
+          [...links, ...references].flatMap((item) =>
+            item.externalResourceId === null ? [] : [item.externalResourceId],
+          ),
+        ),
+      ];
+      if (resources.length > 0) {
+        await manager.query(
+          `DELETE FROM integration_external_resources r WHERE r.id = ANY($1::uuid[])
+           AND NOT EXISTS (SELECT 1 FROM integration_resource_links WHERE external_resource_id = r.id)
+           AND NOT EXISTS (SELECT 1 FROM integration_resource_references WHERE external_resource_id = r.id)
+           AND NOT EXISTS (SELECT 1 FROM integration_subscriptions WHERE external_resource_id = r.id)`,
+          [resources],
+        );
       }
-
-      const activityTargets: Array<{ entityType: string; ids: string[] }> = [
-        { entityType: "project", ids: [projectId] },
-        { entityType: "task", ids: taskIds },
-        { entityType: "comment", ids: commentIds },
-      ];
-      for (const target of activityTargets) {
-        if (target.ids.length === 0) continue;
+      for (const { targetType, ids } of allTargets) {
+        if (ids.length === 0) continue;
+        await manager
+          .getRepository(IntegrationOutboxEventEntity)
+          .delete({ workspaceId, entityType: targetType, entityId: Any([...ids]) });
         await manager
           .getRepository(ActivityEventEntity)
-          .createQueryBuilder()
-          .delete()
-          .where("workspace_id = :workspaceId", { workspaceId })
-          .andWhere("entity_type = :entityType", { entityType: target.entityType })
-          .andWhere("entity_id IN (:...ids)", { ids: target.ids })
-          .execute();
+          .delete({ workspaceId, entityType: targetType, entityId: Any([...ids]) });
       }
+      await manager.query(
+        `INSERT INTO pending_upload_deletions (storage_key)
+         SELECT storage_key FROM attachments WHERE workspace_id = $1 AND target_type = 'task'
+         AND target_id = ANY($2::uuid[]) AND kind = 'file'
+         AND storage_key ~ ('^workspaces/' || workspace_id || '/tasks/' || target_id || '/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$')
+         ON CONFLICT DO NOTHING`,
+        [workspaceId, taskIds],
+      );
+      await manager.getRepository(AttachmentEntity).delete({ workspaceId, id: Any(attachmentIds) });
 
-      const savedViews = await manager.getRepository(SavedViewEntity).findBy({ workspaceId });
-      const relatedViews = savedViews.filter(
+      const views = await manager.getRepository(SavedViewEntity).findBy({ workspaceId });
+      const projectViews = views.filter(
         (view) =>
           view.projectId === projectId ||
-          (Array.isArray(view.settings.filters) &&
-            view.settings.filters.some(
-              (filter) => filter.field === "project" && filter.value === projectId,
+          (view.projectId === null &&
+            view.settings.filters?.some(
+              (filter) =>
+                filter.field === "project" &&
+                filter.operator === "is" &&
+                filter.value === projectId,
             )),
       );
-      if (relatedViews.length > 0) {
-        await manager.getRepository(SavedViewEntity).remove(relatedViews);
-      }
+      if (projectViews.length > 0)
+        await manager.getRepository(SavedViewEntity).remove(projectViews);
+      await manager.getRepository(TaskEntity).delete({ workspaceId, projectId });
       await manager.getRepository(ProjectEntity).remove(project);
+      return { project: deletedProject, status: "deleted" };
     });
-
-    return { project: deletedProject, status: "deleted" };
   }
 
   async updateForWorkspace(
@@ -328,18 +394,12 @@ export class TypeOrmProjectReadStore implements ProjectReadStore {
       return { status: "forbidden" };
     }
 
-    const project = await dataSource.getRepository(ProjectEntity).findOneBy({
-      archivedAt: IsNull(),
-      id: projectId,
-      workspaceId,
-    });
-
-    if (project === null) {
-      return { status: "project_not_found" };
-    }
-
-    const updatedFields = getUpdatedProjectFields(input);
-    const updatedProject = await dataSource.transaction(async (manager): Promise<ProjectEntity> => {
+    return dataSource.transaction(async (manager): Promise<ProjectUpdateResult> => {
+      const project = await manager.getRepository(ProjectEntity).findOne({
+        where: { workspaceId, id: projectId, archivedAt: IsNull() },
+        lock: { mode: "pessimistic_write" },
+      });
+      if (project === null) return { status: "project_not_found" };
       if (input.title !== undefined) {
         project.title = input.title;
       }
@@ -364,17 +424,15 @@ export class TypeOrmProjectReadStore implements ProjectReadStore {
         entityType: "project",
         entityId: savedProject.id,
         payload: {
-          fields: updatedFields,
+          fields: getUpdatedProjectFields(input),
           title: savedProject.title,
         },
       });
 
       await manager.getRepository(ActivityEventEntity).save(activityEvent);
 
-      return savedProject;
+      return { project: toProjectSummary(savedProject), status: "updated" };
     });
-
-    return { project: toProjectSummary(updatedProject), status: "updated" };
   }
 
   private async hasWorkspaceMembership(

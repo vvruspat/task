@@ -77,6 +77,7 @@ export class TaskFileUploadService {
       projectId,
       taskId,
       userId,
+      "native",
     );
     const attachment = attachments.find(
       (candidate) =>

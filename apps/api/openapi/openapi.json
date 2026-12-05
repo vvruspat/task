@@ -801,6 +801,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "name": "includeLeft",
+            "required": false,
+            "in": "query",
+            "description": "Also return projects the current user left.",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -1053,6 +1062,111 @@
         "tags": ["projects"]
       }
     },
+    "/workspaces/{workspaceId}/projects/{projectId}/participation": {
+      "delete": {
+        "operationId": "ProjectsController_leaveProject",
+        "parameters": [
+          {
+            "name": "x-task-user-id",
+            "in": "header",
+            "description": "Temporary trusted user context header until AuthModule owns request identity. Not an authentication mechanism.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDetailDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The project owner cannot leave their own project."
+          },
+          "404": {
+            "description": "Workspace or project is missing or not visible."
+          }
+        },
+        "summary": "Remove this shared project from my project list",
+        "tags": ["projects"]
+      },
+      "put": {
+        "operationId": "ProjectsController_joinProject",
+        "parameters": [
+          {
+            "name": "x-task-user-id",
+            "in": "header",
+            "description": "Temporary trusted user context header until AuthModule owns request identity. Not an authentication mechanism.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or project is missing or not visible."
+          }
+        },
+        "summary": "Restore this shared project to my project list",
+        "tags": ["projects"]
+      }
+    },
     "/workspaces/{workspaceId}/projects/{projectId}/permanent": {
       "delete": {
         "operationId": "ProjectsController_deleteProject",
@@ -1098,7 +1212,7 @@
             }
           },
           "403": {
-            "description": "Only workspace owners and admins can delete projects."
+            "description": "Only the project owner can delete this project."
           },
           "404": {
             "description": "Workspace or project was not found."
@@ -5676,9 +5790,12 @@
           },
           "404": {
             "description": "Workspace, project, or task is missing or not visible."
+          },
+          "502": {
+            "description": "Google Drive folder contents could not be read."
           }
         },
-        "summary": "List attachments for a visible task",
+        "summary": "List task attachments and live files in its assigned Google Drive folder",
         "tags": ["attachments"]
       }
     },
@@ -7407,6 +7524,10 @@
       "ProjectSummaryDto": {
         "type": "object",
         "properties": {
+          "leftByCurrentUser": {
+            "type": "boolean",
+            "description": "Whether the current user left this project."
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -7499,6 +7620,10 @@
       "ProjectDetailDto": {
         "type": "object",
         "properties": {
+          "leftByCurrentUser": {
+            "type": "boolean",
+            "description": "Whether the current user left this project."
+          },
           "id": {
             "type": "string",
             "format": "uuid"

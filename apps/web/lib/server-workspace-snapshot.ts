@@ -15,6 +15,8 @@ import type { ProjectData, WorkspaceBootstrap, WorkspaceRequired } from "./works
 import { findCurrentWorkspaceMember } from "./workspace-contracts";
 import type { WorkspaceServerSnapshot } from "./workspace-server-snapshot";
 
+import { savedViewProjectId } from "./workspace-url";
+
 const projectLoadConcurrency = 4;
 type WorkspaceApiClient = ReturnType<typeof createTaskApiClient>;
 type LoadedProjectData = Readonly<{ projectData: ProjectData; statuses: WorkspaceStatus[] }>;
@@ -54,20 +56,43 @@ export async function loadWorkspaceSnapshotData(
     const workspaceId = workspace.id;
     const [detail, allProjects, allViews] = await Promise.all([
       api.getWorkspace({ workspaceId }),
-      api.listProjects({ workspaceId }),
+      api.listProjects({ workspaceId, includeLeft: true }),
       api.listSavedViews({ workspaceId }),
     ]);
-    const projects = allProjects.filter((project) => !isUnprojectedIssueProject(project));
-    const systemProjectIds = new Set(
-      allProjects.filter(isUnprojectedIssueProject).map((project) => project.id),
+    const leftProjects = allProjects.filter(
+      (project) => project.leftByCurrentUser && !isUnprojectedIssueProject(project),
     );
-    const views = allViews.filter(
-      (view) =>
-        view.projectId === null ||
-        view.projectId === undefined ||
-        !systemProjectIds.has(view.projectId),
+    const requestedView =
+      input.request.scope === "view"
+        ? allViews.find(
+            (view) =>
+              view.slug === input.request.viewSelector || view.id === input.request.viewSelector,
+          )
+        : undefined;
+    const requestedViewProjectId =
+      requestedView === undefined ? null : savedViewProjectId(requestedView);
+    const scopedCandidates = allProjects.filter(
+      (project) =>
+        !project.leftByCurrentUser ||
+        (input.request.scope === "project" &&
+          [project.id, project.slug, project.key].some(
+            (selector) => selector === input.request.projectSelector,
+          )) ||
+        requestedViewProjectId === project.id,
     );
-    const scopedProjects = selectScopedProjects(input.request, allProjects, views);
+    const projects = scopedCandidates.filter((project) => !isUnprojectedIssueProject(project));
+    const navigable = new Set(
+      projects.filter((project) => !project.leftByCurrentUser).map((project) => project.id),
+    );
+    const views = allViews.filter((view) => {
+      const projectId = savedViewProjectId(view);
+      return (
+        projectId === null ||
+        navigable.has(projectId) ||
+        (view === requestedView && leftProjects.some((project) => project.id === projectId))
+      );
+    });
+    const scopedProjects = selectScopedProjects(input.request, scopedCandidates, views);
     if (input.request.scope === "project" && scopedProjects.length === 0) {
       throw new WorkspaceSnapshotLoadError("The requested project is not visible.", 404);
     }
@@ -89,6 +114,7 @@ export async function loadWorkspaceSnapshotData(
       myTasks: { items: [], page: 1, pageSize: 50, total: 0 },
       projectData: loadedProjects.map((loaded) => loaded.projectData),
       projects,
+      leftProjects,
       statuses: loadedProjects.flatMap((loaded) => loaded.statuses),
       taskSkills,
       views,

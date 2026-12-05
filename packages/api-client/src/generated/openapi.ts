@@ -296,6 +296,24 @@ export interface paths {
     patch: operations["ProjectsController_updateProject"];
     trace?: never;
   };
+  "/workspaces/{workspaceId}/projects/{projectId}/participation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Restore this shared project to my project list */
+    put: operations["ProjectsController_joinProject"];
+    post?: never;
+    /** Remove this shared project from my project list */
+    delete: operations["ProjectsController_leaveProject"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/workspaces/{workspaceId}/projects/{projectId}/permanent": {
     parameters: {
       query?: never;
@@ -1302,7 +1320,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List attachments for a visible task */
+    /** List task attachments and live files in its assigned Google Drive folder */
     get: operations["AttachmentsController_listTaskAttachments"];
     put?: never;
     post?: never;
@@ -1826,6 +1844,8 @@ export interface components {
       total: number;
     };
     ProjectSummaryDto: {
+      /** @description Whether the current user left this project. */
+      leftByCurrentUser?: boolean;
       /** Format: uuid */
       id: string;
       /** Format: uuid */
@@ -1859,6 +1879,8 @@ export interface components {
       position?: string | null;
     };
     ProjectDetailDto: {
+      /** @description Whether the current user left this project. */
+      leftByCurrentUser?: boolean;
       /** Format: uuid */
       id: string;
       /** Format: uuid */
@@ -3829,7 +3851,10 @@ export interface operations {
   };
   ProjectsController_listActiveProjects: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description Also return projects the current user left. */
+        includeLeft?: boolean;
+      };
       header: {
         /** @description Temporary trusted user context header until AuthModule owns request identity. Not an authentication mechanism. */
         "x-task-user-id": string;
@@ -4028,6 +4053,77 @@ export interface operations {
       };
     };
   };
+  ProjectsController_joinProject: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Temporary trusted user context header until AuthModule owns request identity. Not an authentication mechanism. */
+        "x-task-user-id": string;
+      };
+      path: {
+        workspaceId: string;
+        projectId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectDetailDto"];
+        };
+      };
+      /** @description Workspace or project is missing or not visible. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ProjectsController_leaveProject: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Temporary trusted user context header until AuthModule owns request identity. Not an authentication mechanism. */
+        "x-task-user-id": string;
+      };
+      path: {
+        workspaceId: string;
+        projectId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectDetailDto"];
+        };
+      };
+      /** @description The project owner cannot leave their own project. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Workspace or project is missing or not visible. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   ProjectsController_deleteProject: {
     parameters: {
       query?: never;
@@ -4051,7 +4147,7 @@ export interface operations {
           "application/json": components["schemas"]["ProjectDetailDto"];
         };
       };
-      /** @description Only workspace owners and admins can delete projects. */
+      /** @description Only the project owner can delete this project. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -7217,6 +7313,13 @@ export interface operations {
       };
       /** @description Workspace, project, or task is missing or not visible. */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Google Drive folder contents could not be read. */
+      502: {
         headers: {
           [name: string]: unknown;
         };

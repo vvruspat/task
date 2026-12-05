@@ -1,7 +1,9 @@
-import { Injectable, ServiceUnavailableException } from "@nestjs/common";
-import { type DataSource, In, IsNull } from "typeorm";
+import { Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
+import { Any, type DataSource, type EntityManager, In, IsNull } from "typeorm";
 // biome-ignore lint/style/useImportType: Nest constructor injection needs the provider value at runtime.
 import { ApiDataSourceProvider } from "../database/database.module.js";
+// biome-ignore lint/style/useImportType: Nest constructor injection needs the service value at runtime.
+import { GoogleDriveFolderAssignmentService } from "../integrations/google-drive-folder-assignment.service.js";
 import {
   ActivityEventEntity,
   AttachmentEntity,
@@ -21,6 +23,7 @@ import type {
   TaskAttachment,
 } from "./attachments.contracts.js";
 import type { TaskAttachmentCreateResult, TaskAttachmentsStore } from "./attachments.store.js";
+import { mergeGoogleDriveFiles, type TaskFileExport } from "./google-drive-task-files.js";
 
 const attachmentWriteRoles: ReadonlySet<WorkspaceMemberRole> = new Set([
   "owner",
@@ -32,7 +35,10 @@ const attachmentWriteRoles: ReadonlySet<WorkspaceMemberRole> = new Set([
 export class TypeOrmTaskAttachmentsStore implements TaskAttachmentsStore {
   private initialization: Promise<DataSource> | null = null;
 
-  constructor(private readonly dataSourceProvider: ApiDataSourceProvider) {}
+  constructor(
+    private readonly dataSourceProvider: ApiDataSourceProvider,
+    private readonly driveFolders: GoogleDriveFolderAssignmentService,
+  ) {}
 
   async authorizeFileUpload(
     workspaceId: string,
@@ -53,6 +59,7 @@ export class TypeOrmTaskAttachmentsStore implements TaskAttachmentsStore {
     projectId: string,
     taskId: string,
     userId: string,
+    sources: "all" | "native" = "all",
   ): Promise<TaskAttachment[] | null> {
     const dataSource = await this.getInitializedDataSource();
     const canReadTask = await this.canReadTask(dataSource, workspaceId, projectId, taskId, userId);
@@ -66,8 +73,55 @@ export class TypeOrmTaskAttachmentsStore implements TaskAttachmentsStore {
       order: { createdAt: "ASC" },
     });
 
-    const externalFiles = await this.listExternalFilesForTask(dataSource, workspaceId, taskId);
-    return [...attachments.map(toTaskAttachment), ...externalFiles].sort(
+    const native = attachments.map(toTaskAttachment);
+    if (sources === "native") return native;
+    const [drive, yandex] = await Promise.all([
+      this.driveFolders.listAssignedTaskFiles(workspaceId, taskId),
+      this.listYandexFilesForTask(dataSource, workspaceId, taskId),
+    ]);
+    let files = native;
+    if (drive !== null) {
+      const exports =
+        native.length === 0
+          ? []
+          : await dataSource
+              .getRepository(IntegrationResourceLinkEntity)
+              .createQueryBuilder("link")
+              .innerJoin(
+                IntegrationExternalResourceEntity,
+                "resource",
+                "resource.id = link.externalResourceId",
+              )
+              .select("link.targetId", "attachmentId")
+              .addSelect("resource.providerResourceId", "providerId")
+              .addSelect(
+                "COALESCE(resource.metadata ->> 'provisioningState' = 'ready', false) OR resource.status IN ('active','deleted')",
+                "completed",
+              )
+              .where("link.targetType = 'attachment' AND link.relation = 'export'")
+              .andWhere("link.targetId = ANY(:ids)", { ids: native.map((file) => file.id) })
+              .andWhere(
+                "resource.connectionId = :connectionId AND resource.resourceKind = 'google-drive.file'",
+                { connectionId: drive.connectionId },
+              )
+              .getRawMany<TaskFileExport>();
+      const indexed =
+        drive.files.length === 0
+          ? []
+          : await dataSource.getRepository(IntegrationExternalResourceEntity).find({
+              select: { id: true, providerResourceId: true, createdAt: true },
+              where: {
+                connectionId: drive.connectionId,
+                providerResourceId: Any(drive.files.map((file) => file.id)),
+              },
+            });
+      files = mergeGoogleDriveFiles(native, drive.files, exports, indexed, {
+        workspaceId,
+        taskId,
+        connectionId: drive.connectionId,
+      });
+    }
+    return [...files, ...yandex].sort(
       (left, right) => left.createdAt.getTime() - right.createdAt.getTime(),
     );
   }
@@ -90,14 +144,9 @@ export class TypeOrmTaskAttachmentsStore implements TaskAttachmentsStore {
       return { status: "forbidden" };
     }
 
-    const task = await this.getVisibleTask(dataSource, workspaceId, projectId, taskId);
-
-    if (task === null) {
-      return { status: "task_not_found" };
-    }
-
     const savedAttachment = await dataSource.transaction(
       async (manager): Promise<AttachmentEntity> => {
+        await this.lockVisibleTask(manager, workspaceId, projectId, taskId);
         const attachmentRepository = manager.getRepository(AttachmentEntity);
         const attachment = attachmentRepository.create({
           workspaceId,
@@ -150,14 +199,9 @@ export class TypeOrmTaskAttachmentsStore implements TaskAttachmentsStore {
       return { status: "forbidden" };
     }
 
-    const task = await this.getVisibleTask(dataSource, workspaceId, projectId, taskId);
-
-    if (task === null) {
-      return { status: "task_not_found" };
-    }
-
     const savedAttachment = await dataSource.transaction(
       async (manager): Promise<AttachmentEntity> => {
+        await this.lockVisibleTask(manager, workspaceId, projectId, taskId);
         const attachmentRepository = manager.getRepository(AttachmentEntity);
         const attachment = attachmentRepository.create({
           workspaceId,
@@ -212,14 +256,9 @@ export class TypeOrmTaskAttachmentsStore implements TaskAttachmentsStore {
       return { status: "forbidden" };
     }
 
-    const task = await this.getVisibleTask(dataSource, workspaceId, projectId, taskId);
-
-    if (task === null) {
-      return { status: "task_not_found" };
-    }
-
     const savedAttachment = await dataSource.transaction(
       async (manager): Promise<AttachmentEntity> => {
+        await this.lockVisibleTask(manager, workspaceId, projectId, taskId);
         const attachmentRepository = manager.getRepository(AttachmentEntity);
         const attachment = attachmentRepository.create({
           workspaceId,
@@ -254,6 +293,28 @@ export class TypeOrmTaskAttachmentsStore implements TaskAttachmentsStore {
     );
 
     return { attachment: toTaskAttachment(savedAttachment), status: "created" };
+  }
+
+  private async lockVisibleTask(
+    manager: EntityManager,
+    workspaceId: string,
+    projectId: string,
+    taskId: string,
+  ): Promise<void> {
+    const project = await manager.getRepository(ProjectEntity).findOne({
+      select: { id: true },
+      where: { workspaceId, id: projectId, archivedAt: IsNull() },
+      lock: { mode: "pessimistic_read" },
+    });
+    const task =
+      project === null
+        ? null
+        : await manager.getRepository(TaskEntity).findOne({
+            select: { id: true },
+            where: { workspaceId, projectId, id: taskId, archivedAt: IsNull() },
+            lock: { mode: "pessimistic_read" },
+          });
+    if (task === null) throw new NotFoundException("Task was not found.");
   }
 
   private async canReadTask(
@@ -308,14 +369,14 @@ export class TypeOrmTaskAttachmentsStore implements TaskAttachmentsStore {
     });
   }
 
-  private async listExternalFilesForTask(
+  private async listYandexFilesForTask(
     dataSource: DataSource,
     workspaceId: string,
     taskId: string,
   ): Promise<TaskAttachment[]> {
     const integrations = await dataSource.getRepository(WorkspaceIntegrationEntity).find({
       select: { id: true },
-      where: { pluginKey: In(["google-drive", "yandex-disk"]), workspaceId },
+      where: { pluginKey: "yandex-disk", workspaceId },
     });
     if (integrations.length === 0) return [];
     const connections = await dataSource.getRepository(IntegrationConnectionEntity).find({
@@ -335,7 +396,7 @@ export class TypeOrmTaskAttachmentsStore implements TaskAttachmentsStore {
     const resources = await dataSource.getRepository(IntegrationExternalResourceEntity).findBy({
       connectionId: In(connections.map((connection) => connection.id)),
       id: In(discoveredLinks.map((link) => link.externalResourceId)),
-      resourceKind: In(["google-drive.file", "yandex-disk.file"]),
+      resourceKind: "yandex-disk.file",
       status: "active",
     });
     const linkByResourceId = new Map(
@@ -408,7 +469,7 @@ function toExternalTaskAttachment(
     modifiedAt: resource.modifiedAt,
     providerResourceId: resource.providerResourceId,
     sizeBytes,
-    source: resource.resourceKind === "yandex-disk.file" ? "yandex_disk" : "google_drive",
+    source: "yandex_disk",
     storageKey: null,
     targetId: taskId,
     targetType: "task",

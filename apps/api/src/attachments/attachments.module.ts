@@ -19,6 +19,7 @@ import type { TaskAttachmentsStore } from "./attachments.store.js";
 import { LocalAttachmentUploadStore } from "./local-attachment-upload.store.js";
 import { TaskFileUploadService } from "./task-file-upload.service.js";
 import { TypeOrmTaskAttachmentsStore } from "./typeorm-task-attachments.store.js";
+import { UploadDeletionWorker } from "./upload-deletion.worker.js";
 
 const attachmentsServiceProvider: Provider<AttachmentsService> = {
   provide: AttachmentsService,
@@ -55,6 +56,7 @@ const taskFileUploadServiceProvider: Provider<TaskFileUploadService> = {
     attachmentsServiceProvider,
     attachmentUploadStoreProvider,
     taskFileUploadServiceProvider,
+    UploadDeletionWorker,
   ],
   exports: [AttachmentsService],
 })

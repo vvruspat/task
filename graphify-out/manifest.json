@@ -245,8 +245,8 @@
     "semantic_hash": ""
   },
   "apps/api/openapi/openapi.json": {
-    "mtime": 1796386988.9099188,
-    "ast_hash": "44ca95e8adc9f20c575c9ef2b3d28949",
+    "mtime": 1796468022.2824447,
+    "ast_hash": "4db0e7b664b022611b8a2339f5fe91a4",
     "semantic_hash": ""
   },
   "apps/api/src/app.contracts.ts": {
@@ -305,13 +305,13 @@
     "semantic_hash": ""
   },
   "apps/api/src/data-source.test.ts": {
-    "mtime": 1796327942.8579812,
-    "ast_hash": "7a617cd4a84e354d1233bd295e280e65",
+    "mtime": 1796467620.441663,
+    "ast_hash": "cd400d9ee81ec46b59397f40ff224e3c",
     "semantic_hash": ""
   },
   "apps/api/src/data-source.ts": {
-    "mtime": 1796327720.705224,
-    "ast_hash": "d9b56f29febc50ac687cf4ca44f1a91d",
+    "mtime": 1796467281.1104386,
+    "ast_hash": "ec12f32c6ff1fe4c0bc89dd67a536556",
     "semantic_hash": ""
   },
   "apps/api/src/persistence/entities/core-entities.test.ts": {
@@ -585,23 +585,23 @@
     "semantic_hash": ""
   },
   "apps/api/src/projects/projects.contracts.ts": {
-    "mtime": 1784697769.4456446,
-    "ast_hash": "1a7bd303cddf0997b8dc9e3eb8335c1a",
+    "mtime": 1796467281.1113803,
+    "ast_hash": "4a4520012604eef85322572d875c671e",
     "semantic_hash": ""
   },
   "apps/api/src/projects/projects.controller.test.ts": {
-    "mtime": 1784697769.4460216,
-    "ast_hash": "7c368f14b1c6ac57092a79f57d5cd471",
+    "mtime": 1796467281.1124194,
+    "ast_hash": "6e0056c4427af8a3ad66cdf6981725b7",
     "semantic_hash": ""
   },
   "apps/api/src/projects/projects.controller.ts": {
-    "mtime": 1784697769.446351,
-    "ast_hash": "2d69221b13176722d1466cb168162267",
+    "mtime": 1796467975.3259838,
+    "ast_hash": "50baf8e9fdc9321b2b4c2b067edeadec",
     "semantic_hash": ""
   },
   "apps/api/src/projects/projects.dto.ts": {
-    "mtime": 1784697769.446706,
-    "ast_hash": "dd97509a0c10f34e564bdfba4bfd8b4e",
+    "mtime": 1796467620.447787,
+    "ast_hash": "c66f2e7a435709cbddfdde75167ea680",
     "semantic_hash": ""
   },
   "apps/api/src/projects/projects.module.ts": {
@@ -610,23 +610,23 @@
     "semantic_hash": ""
   },
   "apps/api/src/projects/projects.service.test.ts": {
-    "mtime": 1784697769.4473588,
-    "ast_hash": "19fa8dab41ea31d06db27dfaefb2e1ad",
+    "mtime": 1796468018.3528404,
+    "ast_hash": "c6025f9e90b07bd62d3118199f7961ba",
     "semantic_hash": ""
   },
   "apps/api/src/projects/projects.service.ts": {
-    "mtime": 1784697769.447637,
-    "ast_hash": "87d1384b8102be1bae34461501c49847",
+    "mtime": 1796467975.3225958,
+    "ast_hash": "a9b732f0251f5618be689c4e3725f287",
     "semantic_hash": ""
   },
   "apps/api/src/projects/projects.store.ts": {
-    "mtime": 1784697769.4480593,
-    "ast_hash": "b38f52212a7f9ae2b1d258d10ba499e0",
+    "mtime": 1796467620.4476495,
+    "ast_hash": "efacd140efb94f927117f214be97917a",
     "semantic_hash": ""
   },
   "apps/api/src/projects/typeorm-project-read.store.ts": {
-    "mtime": 1784697769.4484138,
-    "ast_hash": "e3a3ce816a3670a21641acc7e90d8004",
+    "mtime": 1796468018.3570626,
+    "ast_hash": "a4267b6e393ffeaaa347e1598c89aa1d",
     "semantic_hash": ""
   },
   "apps/api/src/tasks/tasks.contracts.ts": {
@@ -675,8 +675,8 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/generated/openapi.ts": {
-    "mtime": 1796386989.650115,
-    "ast_hash": "d066485f68aac52eb6a58c212a8fb31a",
+    "mtime": 1796468022.7591772,
+    "ast_hash": "0cca8c98b0b177683596e938bfcb9b29",
     "semantic_hash": ""
   },
   "apps/api/src/comments/comments.contracts.ts": {
@@ -735,8 +735,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/attachments/attachments.controller.ts": {
-    "mtime": 1787780039.6274974,
-    "ast_hash": "59a30b49530db63ca7e2c49eadde0a88",
+    "mtime": 1796467620.4421637,
+    "ast_hash": "96a7487f451c642c8f38c8afc273cb90",
     "semantic_hash": ""
   },
   "apps/api/src/attachments/attachments.dto.ts": {
@@ -745,8 +745,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/attachments/attachments.module.ts": {
-    "mtime": 1786546131.6070137,
-    "ast_hash": "afae5803c3f1ef38763f4632ddb50da0",
+    "mtime": 1796467620.4415085,
+    "ast_hash": "97193c443c6ce5b60d74535e559d51c6",
     "semantic_hash": ""
   },
   "apps/api/src/attachments/attachments.service.test.ts": {
@@ -755,18 +755,18 @@
     "semantic_hash": ""
   },
   "apps/api/src/attachments/attachments.service.ts": {
-    "mtime": 1786546026.6857982,
-    "ast_hash": "d6a84f6fad7011bdc5398fdfaf51687d",
+    "mtime": 1796467182.8920481,
+    "ast_hash": "43b48f9b4472b10ca8f0c74ed2a72449",
     "semantic_hash": ""
   },
   "apps/api/src/attachments/attachments.store.ts": {
-    "mtime": 1786546121.3329258,
-    "ast_hash": "14306e3f6057bf7e5e11765594a08ace",
+    "mtime": 1796467182.8918307,
+    "ast_hash": "70b806f3ebee78c2cec784cc7f4db5b2",
     "semantic_hash": ""
   },
   "apps/api/src/attachments/typeorm-task-attachments.store.ts": {
-    "mtime": 1787774131.1817276,
-    "ast_hash": "0f5b09088ecbf2ee73c6dc35273fef66",
+    "mtime": 1796467975.2625961,
+    "ast_hash": "bea14f9c542ce9870c5996b4495f1e71",
     "semantic_hash": ""
   },
   "apps/api/src/statuses/statuses.contracts.ts": {
@@ -1195,8 +1195,8 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/client.ts": {
-    "mtime": 1796332504.2015045,
-    "ast_hash": "6843a2dfceb3a75b1e64773808b754dd",
+    "mtime": 1796467975.2623694,
+    "ast_hash": "ef1d799606112d45e81bb0c87f7f2e9e",
     "semantic_hash": ""
   },
   "apps/api/src/agent/agent-runs.controller.ts": {
@@ -1625,8 +1625,8 @@
     "semantic_hash": ""
   },
   "apps/web/components/workspace-view.tsx": {
-    "mtime": 1796339847.6986482,
-    "ast_hash": "40d98bac8c34f29ab3ebee7756b15528",
+    "mtime": 1796467620.4560063,
+    "ast_hash": "7c5d7edd75a61a723fb8f3942d545490",
     "semantic_hash": ""
   },
   "apps/web/next-env.d.ts": {
@@ -1865,8 +1865,8 @@
     "semantic_hash": ""
   },
   "apps/web/components/issue-page.tsx": {
-    "mtime": 1796339847.6872292,
-    "ast_hash": "3cb71614fceffb130d471e5014c72c92",
+    "mtime": 1796467413.455079,
+    "ast_hash": "533374164317808614d641bdf60882d0",
     "semantic_hash": ""
   },
   "apps/web/lib/issue-url.ts": {
@@ -1910,8 +1910,8 @@
     "semantic_hash": ""
   },
   "apps/web/lib/workspace-url.ts": {
-    "mtime": 1796339847.7097638,
-    "ast_hash": "accd12457b70ae9f6b3445e6b1c60549",
+    "mtime": 1796467975.2627716,
+    "ast_hash": "550b9571797d2b46083a24e877a366f8",
     "semantic_hash": ""
   },
   "apps/api/src/persistence/migrations/1783296900000-make-statuses-project-scoped.ts": {
@@ -1960,8 +1960,8 @@
     "semantic_hash": ""
   },
   "apps/web/components/task-details-content.tsx": {
-    "mtime": 1796344469.3836837,
-    "ast_hash": "aad03026d5f5e771e5b759892afa5635",
+    "mtime": 1796467413.4544692,
+    "ast_hash": "a96a1e4371963cc0f14c1285e24cd76a",
     "semantic_hash": ""
   },
   "apps/api/src/persistence/migrations/1783296960000-add-workspace-description.ts": {
@@ -2005,8 +2005,8 @@
     "semantic_hash": ""
   },
   "apps/web/components/project-danger-zone.tsx": {
-    "mtime": 1796339847.4396036,
-    "ast_hash": "7ef92b13d6a57dbfb381f9cd20309771",
+    "mtime": 1796467620.4511933,
+    "ast_hash": "a510f9d1661ab6b8b27701cfdc0eef53",
     "semantic_hash": ""
   },
   "apps/web/lib/task-summary.ts": {
@@ -2780,8 +2780,8 @@
     "semantic_hash": ""
   },
   "apps/web/lib/workspace-url.test.ts": {
-    "mtime": 1796339205.1512856,
-    "ast_hash": "8f271fe2d40fae8935ac9ce978d9c849",
+    "mtime": 1796467975.2628896,
+    "ast_hash": "53b56123be3f78a8a6989348acd8c33a",
     "semantic_hash": ""
   },
   "apps/web/app/api/workspace/create-context/route.ts": {
@@ -2840,8 +2840,8 @@
     "semantic_hash": ""
   },
   "apps/web/lib/server-workspace-snapshot.ts": {
-    "mtime": 1796339205.1527164,
-    "ast_hash": "4e0b360a35bf68d405bbe38b244bf904",
+    "mtime": 1796467975.2624762,
+    "ast_hash": "992680755adef6ba5e4bead1c1b03a5d",
     "semantic_hash": ""
   },
   "apps/web/lib/workspace-server-snapshot-context.ts": {
@@ -2905,8 +2905,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/integrations/integrations.module.ts": {
-    "mtime": 1787774475.0819762,
-    "ast_hash": "067f1e74b15777435218e193d2510647",
+    "mtime": 1796467182.8914094,
+    "ast_hash": "3578efeaa8762964058b088d564ed104",
     "semantic_hash": ""
   },
   "apps/api/src/integrations/integrations.service.test.ts": {
@@ -3195,13 +3195,13 @@
     "semantic_hash": ""
   },
   "apps/api/src/integrations/google-drive.client.test.ts": {
-    "mtime": 1786480800.7053492,
-    "ast_hash": "fcef533b244a0b07b674fb98e928a9cc",
+    "mtime": 1796467620.447076,
+    "ast_hash": "73ea42272b1d06d76b64d3022c255ece",
     "semantic_hash": ""
   },
   "apps/api/src/integrations/google-drive.client.ts": {
-    "mtime": 1786480800.7065346,
-    "ast_hash": "b37a80f770cb2fe7512d49687fd30d2b",
+    "mtime": 1796467620.4493985,
+    "ast_hash": "8a3624b6a33c0331e71739bbd437b14d",
     "semantic_hash": ""
   },
   "apps/web/app/api/workspace/integrations/google-drive/picker-session/route.ts": {
@@ -3305,8 +3305,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/integrations/google-drive-attachment-export.contracts.ts": {
-    "mtime": 1784751507.824481,
-    "ast_hash": "5af4de8a98a67b52ccca3b16912d534c",
+    "mtime": 1796467620.440611,
+    "ast_hash": "b979b8042168f60f35c7060731a7ef15",
     "semantic_hash": ""
   },
   "apps/api/src/integrations/google-drive-attachment-export.service.test.ts": {
@@ -3315,13 +3315,13 @@
     "semantic_hash": ""
   },
   "apps/api/src/integrations/google-drive-attachment-export.service.ts": {
-    "mtime": 1784751507.8246,
-    "ast_hash": "941a7f09cc6beaffafb3b283aaa28684",
+    "mtime": 1796467413.4542449,
+    "ast_hash": "a9027a878a729718755dbae8c3324d3e",
     "semantic_hash": ""
   },
   "apps/api/src/integrations/typeorm-google-drive-attachment-export.store.ts": {
-    "mtime": 1784751507.8294194,
-    "ast_hash": "0965a16ff08661acda4f6754cd93d920",
+    "mtime": 1796467413.4543605,
+    "ast_hash": "d367cc618cca91829ab90a75e1d2b6da",
     "semantic_hash": ""
   },
   "apps/api/src/integrations/google-drive-change.processor.test.ts": {
@@ -3405,13 +3405,13 @@
     "semantic_hash": ""
   },
   "apps/api/src/integrations/typeorm-google-drive-change.store.test.ts": {
-    "mtime": 1786480451.5264893,
-    "ast_hash": "433885fbde050baed18e496e763ed11e",
+    "mtime": 1796467620.4442253,
+    "ast_hash": "c62b37555c50314e151b2a7be2a2c20e",
     "semantic_hash": ""
   },
   "apps/api/src/integrations/typeorm-google-drive-change.store.ts": {
-    "mtime": 1786480932.020434,
-    "ast_hash": "7e62b186c68f33559eccce7a8bb26341",
+    "mtime": 1796467620.4544377,
+    "ast_hash": "9366f282d123b8e1aa4aee8cbc1b06a8",
     "semantic_hash": ""
   },
   "apps/api/src/integrations/typeorm-google-drive-watch.store.test.ts": {
@@ -3810,8 +3810,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/integrations/google-drive-folder-assignment.service.ts": {
-    "mtime": 1786480800.7078512,
-    "ast_hash": "f3c4ab37bcdcb30e6a0bcc5c57981640",
+    "mtime": 1796467975.2626896,
+    "ast_hash": "51cdd703cec55fb47546903f313a2e46",
     "semantic_hash": ""
   },
   "apps/api/src/persistence/migrations/1783298580000-add-project-integration-resource-links.ts": {
@@ -3840,8 +3840,8 @@
     "semantic_hash": ""
   },
   "apps/web/components/task-files.tsx": {
-    "mtime": 1796339847.689103,
-    "ast_hash": "87845120134a00c301202044cc74cd1a",
+    "mtime": 1796467413.45459,
+    "ast_hash": "99927d096ac47eddcc78471e2ef4db6c",
     "semantic_hash": ""
   },
   "graphify-out/memory/query_20260809_191204_\u0430_\u0434\u0430\u0432\u0430\u0439_\u043a\u043d\u043e\u043f\u043a\u0443_connect_\u043f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0442\u044c_\u0435\u0441\u043b\u0438_\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b.md": {
@@ -3860,8 +3860,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/attachments/local-attachment-upload.store.ts": {
-    "mtime": 1787780039.6276515,
-    "ast_hash": "ba124ef7b56af87bdce967a02def5dee",
+    "mtime": 1796467620.4416442,
+    "ast_hash": "22205483d5ccc58d0437cd09a4efe00a",
     "semantic_hash": ""
   },
   "apps/api/src/attachments/task-file-upload-body-parser.test.ts": {
@@ -3880,8 +3880,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/attachments/task-file-upload.service.ts": {
-    "mtime": 1786546184.7483857,
-    "ast_hash": "d5dd33e0c9cc20557508d97fb9052e33",
+    "mtime": 1796467182.89227,
+    "ast_hash": "19faee3f3b39b65217b55a86c4f0fa91",
     "semantic_hash": ""
   },
   "apps/web/app/api/workspace/tasks/[taskId]/attachments/[attachmentId]/content/route.ts": {
@@ -4030,8 +4030,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/integrations/google-drive-reconnect.integration.test.ts": {
-    "mtime": 1793559137.7465835,
-    "ast_hash": "0706a758fe93125f104780c9dcd80ca0",
+    "mtime": 1796468018.351688,
+    "ast_hash": "099a1d3ee62561b5dec5edd9532c6a34",
     "semantic_hash": ""
   },
   "apps/web/lib/app-redirect.test.ts": {
@@ -4095,8 +4095,8 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/workspace-bootstrap.ts": {
-    "mtime": 1796339205.1446013,
-    "ast_hash": "582c2dfeec9d7fdba256e7f49be0de0e",
+    "mtime": 1796467346.9613874,
+    "ast_hash": "3d15232b80c8dceafbb6a70dce3e36b6",
     "semantic_hash": ""
   },
   "packages/ui/.storybook/fixtures.ts": {
@@ -4190,8 +4190,8 @@
     "semantic_hash": ""
   },
   "packages/ui/src/i18n/messages.ts": {
-    "mtime": 1796344243.7519825,
-    "ast_hash": "eefac208d035e0ca18c8839d4d95998d",
+    "mtime": 1796467620.4602494,
+    "ast_hash": "81e447623d944e0a6f5de7e2f49986ef",
     "semantic_hash": ""
   },
   "packages/ui/src/molecules/FormField/FormField.stories.tsx": {
@@ -4560,13 +4560,13 @@
     "semantic_hash": ""
   },
   "packages/ui/src/organisms/ProjectCard/ProjectCard.stories.tsx": {
-    "mtime": 1796339847.7360072,
-    "ast_hash": "cd1ea4769ecf9eb8fbda198265ccaca9",
+    "mtime": 1796467620.454545,
+    "ast_hash": "0056e2e6c45412a5a420832ceece82a9",
     "semantic_hash": ""
   },
   "packages/ui/src/organisms/ProjectCard/ProjectCard.tsx": {
-    "mtime": 1796341726.3939006,
-    "ast_hash": "3249ab1ab19f9e494bf0ca22ec2c2a0a",
+    "mtime": 1796467620.4552615,
+    "ast_hash": "735abba05292ccb1a72cd6d2f595bb18",
     "semantic_hash": ""
   },
   "packages/ui/src/organisms/StatusEditor/StatusEditor.stories.tsx": {
@@ -4967,6 +4967,36 @@
   "apps/tg-bot/src/agent-progress-reply.ts": {
     "mtime": 1796386986.7719617,
     "ast_hash": "3fbc50fdc6132d146f109c2fd6f1b48c",
+    "semantic_hash": ""
+  },
+  "apps/api/src/attachments/google-drive-task-files.test.ts": {
+    "mtime": 1796467620.441449,
+    "ast_hash": "d70c2f9ffc2cbfa377c3aeff21932f28",
+    "semantic_hash": ""
+  },
+  "apps/api/src/attachments/google-drive-task-files.ts": {
+    "mtime": 1796467620.4416406,
+    "ast_hash": "ab91355f1ea92ad34635e110d70f3307",
+    "semantic_hash": ""
+  },
+  "apps/api/src/attachments/upload-deletion.worker.ts": {
+    "mtime": 1796467620.4416564,
+    "ast_hash": "d12ae224fbc26bb4ebaac760c096c67a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/integrations/google-drive-id.ts": {
+    "mtime": 1796467413.4527853,
+    "ast_hash": "8fa42eae45fb0603caea7b39479528a0",
+    "semantic_hash": ""
+  },
+  "apps/api/src/persistence/migrations/1783298700000-add-project-departures.ts": {
+    "mtime": 1796467620.4439793,
+    "ast_hash": "a67c90f1bfd85f24b3b2a0cf5d7234c3",
+    "semantic_hash": ""
+  },
+  "apps/web/app/api/projects/[projectId]/participation/route.ts": {
+    "mtime": 1796467620.4482868,
+    "ast_hash": "32ff5493fd28080952a1c847bba34a55",
     "semantic_hash": ""
   }
 }

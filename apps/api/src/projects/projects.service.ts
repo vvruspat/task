@@ -7,14 +7,20 @@ import type { ProjectReadStore } from "./projects.store.js";
 export class ProjectsService {
   constructor(private readonly readStore: ProjectReadStore) {}
 
-  async listActiveProjects(workspaceId: string, userId: string): Promise<ProjectSummaryDto[]> {
+  async listActiveProjects(
+    workspaceId: string,
+    userId: string,
+    includeLeft = false,
+  ): Promise<ProjectSummaryDto[]> {
     const projects = await this.readStore.listActiveForWorkspace(workspaceId, userId);
 
     if (projects === null) {
       throw new NotFoundException("Workspace was not found.");
     }
 
-    return projects.map((project) => new ProjectSummaryDto(project));
+    return projects
+      .filter((project) => includeLeft || !project.leftByCurrentUser)
+      .map((project) => new ProjectSummaryDto(project));
   }
 
   async getProject(
@@ -67,6 +73,24 @@ export class ProjectsService {
     return new ProjectDetailDto(result.project);
   }
 
+  async setParticipation(
+    workspaceId: string,
+    projectId: string,
+    userId: string,
+    participating: boolean,
+  ): Promise<ProjectDetailDto> {
+    const project = await this.readStore.setParticipation(
+      workspaceId,
+      projectId,
+      userId,
+      participating,
+    );
+    if (project === "owner")
+      throw new ForbiddenException("The project owner can delete this project.");
+    if (project === null) throw new NotFoundException("Project was not found.");
+    return new ProjectDetailDto(project);
+  }
+
   async deleteProject(
     workspaceId: string,
     projectId: string,
@@ -76,7 +100,7 @@ export class ProjectsService {
     if (result.status === "project_not_found")
       throw new NotFoundException("Project was not found.");
     if (result.status === "forbidden") {
-      throw new ForbiddenException("Only workspace owners and admins can delete projects.");
+      throw new ForbiddenException("Only the project owner can delete this project.");
     }
     if (!("project" in result)) throw new NotFoundException("Project was not found.");
     return new ProjectDetailDto(result.project);

@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import { type DataSource, type EntityManager, In } from "typeorm";
 // biome-ignore lint/style/useImportType: Nest constructor injection needs the provider value at runtime.
@@ -17,6 +16,7 @@ import type {
   RecordGoogleDriveChangesInput,
 } from "./google-drive-change.store.js";
 import type { GoogleDriveChange, GoogleDriveChangedFile } from "./google-drive-changes.client.js";
+import { stableGoogleDriveId } from "./google-drive-id.js";
 
 const googleDriveFileResourceKind = "google-drive.file";
 const googleDriveFolderResourceKind = "google-drive.folder";
@@ -284,6 +284,7 @@ function createDiscoveredResource(
   if (file === null || file.name === null || file.mimeType === null) {
     throw new Error("Cannot register a Google Drive file without complete metadata.");
   }
+  resource.id = stableGoogleDriveId(`file:${connectionId}:${file.id}`);
   resource.connectionId = connectionId;
   resource.lastSyncedAt = syncedAt;
   resource.metadata = { discoveredFrom: "managed_container" };
@@ -388,11 +389,6 @@ async function resolveTaskIdsForResources(
   return result;
 }
 
-export function stableGoogleDriveActivityEventId(identity: string): string {
-  const hash = createHash("sha256").update(identity).digest("hex").slice(0, 32);
-  return `${hash.slice(0, 8)}-${hash.slice(8, 12)}-5${hash.slice(13, 16)}-8${hash.slice(17, 20)}-${hash.slice(20, 32)}`;
-}
-
 function applyChangeToResource(
   resource: IntegrationExternalResourceEntity,
   change: GoogleDriveChange,
@@ -470,7 +466,7 @@ function createDriveActivityEvent(
     entityId: taskId,
     entityType: "task",
     eventType: `integration.google_drive.resource_${kind}`,
-    id: stableGoogleDriveActivityEventId(identity),
+    id: stableGoogleDriveId(identity),
     payload: {
       changeTime: change.time,
       integrationProvider: "google-drive",

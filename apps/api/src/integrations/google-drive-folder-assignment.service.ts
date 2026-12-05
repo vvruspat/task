@@ -182,13 +182,7 @@ export class GoogleDriveFolderAssignmentService {
   }> {
     try {
       const providerCursor = await this.changesClient.getStartPageToken(accessToken);
-      const files: GoogleDriveFile[] = [];
-      let pageToken: string | null = null;
-      do {
-        const page = await this.driveClient.listFolderFiles(accessToken, folderId, pageToken);
-        files.push(...page.files.filter((file) => file.mimeType !== googleDriveFolderMimeType));
-        pageToken = page.nextPageToken;
-      } while (pageToken !== null);
+      const files = await this.listFolderFiles(accessToken, folderId);
       const syncedAt = new Date();
       return {
         changes: files.map((file) => googleDriveFileToChange(file, syncedAt)),
@@ -201,6 +195,67 @@ export class GoogleDriveFolderAssignmentService {
       }
       throw error;
     }
+  }
+
+  async listAssignedTaskFiles(
+    workspaceId: string,
+    taskId: string,
+  ): Promise<{ connectionId: string; files: GoogleDriveFile[] } | null> {
+    const { manager } = await this.getInitializedDataSource();
+    const integration = await manager.getRepository(WorkspaceIntegrationEntity).findOneBy({
+      workspaceId,
+      pluginKey: googleDrivePluginKey,
+      status: In(["connected", "error"]),
+    });
+    if (integration === null) return null;
+    const connection = await manager.getRepository(IntegrationConnectionEntity).findOne({
+      where: {
+        workspaceIntegrationId: integration.id,
+        status: integration.status === "error" ? "error" : "connected",
+      },
+      order: { updatedAt: "DESC" },
+    });
+    if (connection === null) return null;
+    const assignment = await findFolderAssignment(manager, connection.id, "task", taskId);
+    if (assignment === null) return null;
+    const grant = await this.getAccessGrant(workspaceId, integration.id);
+    if (grant.connectionId !== connection.id) {
+      throw new ConflictException("Google Drive connection changed. Refresh files again.");
+    }
+    const files = await this.listFolderFiles(
+      grant.accessToken,
+      assignment.resource.providerResourceId,
+    );
+    const current = await findFolderAssignment(manager, connection.id, "task", taskId);
+    if (current?.resource.id !== assignment.resource.id) {
+      throw new ConflictException("The assigned Google Drive folder changed. Refresh files again.");
+    }
+    return { connectionId: connection.id, files };
+  }
+
+  private async listFolderFiles(accessToken: string, folderId: string): Promise<GoogleDriveFile[]> {
+    const files = new Map<string, GoogleDriveFile>();
+    const tokens = new Set<string>();
+    let token: string | null = null;
+    try {
+      do {
+        const page = await this.driveClient.listFolderFiles(accessToken, folderId, token);
+        for (const file of page.files) {
+          if (file.mimeType !== googleDriveFolderMimeType) files.set(file.id, file);
+        }
+        token = page.nextPageToken;
+        if (token !== null) {
+          if (tokens.has(token)) throw new GoogleDriveApiError("Repeated Drive page token.");
+          tokens.add(token);
+        }
+      } while (token !== null);
+    } catch (error: unknown) {
+      if (error instanceof GoogleDriveApiError) {
+        throw new BadGatewayException("Google Drive folder contents are unavailable.");
+      }
+      throw error;
+    }
+    return [...files.values()];
   }
 
   private async getWritableFolder(

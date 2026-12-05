@@ -85,6 +85,7 @@ import { CreateTelegramChatMessages1783298460000 } from "./persistence/migration
 import { CreateTelegramConnectIntents1783298520000 } from "./persistence/migrations/1783298520000-create-telegram-connect-intents.js";
 import { AddProjectIntegrationResourceLinks1783298580000 } from "./persistence/migrations/1783298580000-add-project-integration-resource-links.js";
 import { AddTaskComponent1783298640000 } from "./persistence/migrations/1783298640000-add-task-component.js";
+import { AddProjectDepartures1783298700000 } from "./persistence/migrations/1783298700000-add-project-departures.js";
 
 const apiEntities = [
   WorkspaceEntity,
@@ -172,6 +173,7 @@ const apiMigrations = [
   CreateTelegramConnectIntents1783298520000,
   AddProjectIntegrationResourceLinks1783298580000,
   AddTaskComponent1783298640000,
+  AddProjectDepartures1783298700000,
 ] as const;
 
 export function createTypeOrmDataSourceOptions(database: ApiDatabaseConfig): DataSourceOptions {

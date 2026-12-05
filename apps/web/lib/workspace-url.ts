@@ -1,3 +1,4 @@
+import type { SavedView } from "@task/api-client";
 import { issueIdentifier, issueTitleSlug } from "./issue-url.ts";
 
 function segment(value: string): string {
@@ -16,6 +17,7 @@ export type WorkspaceNavigationProject = Readonly<{
 export type WorkspaceNavigationView = Readonly<{
   id: string;
   projectId?: string | null;
+  settings?: Readonly<{ filters?: ReadonlyArray<SavedView["settings"]["filters"][number]> }>;
   slug: string;
 }>;
 
@@ -88,7 +90,8 @@ export function resolveWorkspaceRouteProject(
   if (directProject !== undefined) return directProject;
 
   const viewSlug = pathname.match(/^\/w\/[^/]+\/view\/([^/]+)$/)?.[1];
-  const viewProjectId = views.find((view) => view.slug === decodeSegment(viewSlug))?.projectId;
+  const view = views.find((item) => item.slug === decodeSegment(viewSlug));
+  const viewProjectId = view === undefined ? null : savedViewProjectId(view);
   const viewProject = projects.find((project) => project.id === viewProjectId);
   if (viewProject !== undefined) return viewProject;
 
@@ -178,6 +181,26 @@ export function canonicalWorkspaceRoute(
   const currentHref =
     currentParameters.length === 0 ? pathname : `${pathname}?${currentParameters}`;
   return desiredHref === currentHref ? null : desiredHref;
+}
+
+export function savedViewProjectId(view: WorkspaceNavigationView): string | null {
+  return (
+    view.projectId ??
+    view.settings?.filters?.find((filter) => filter.field === "project" && filter.operator === "is")
+      ?.value ??
+    null
+  );
+}
+
+export function projectTaskViewHref(
+  workspaceSlug: string,
+  project: WorkspaceNavigationProject,
+  views: readonly WorkspaceNavigationView[],
+): string {
+  const view = views.find((candidate) => savedViewProjectId(candidate) === project.id);
+  return view === undefined
+    ? workspacePageHref(workspaceSlug, "kanban", { projectSlug: project.slug })
+    : workspaceViewHref(workspaceSlug, view.slug);
 }
 
 export function workspaceProjectHref(workspaceSlug: string, projectSlug: string): string {

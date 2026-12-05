@@ -23,6 +23,7 @@ export type CreateGoogleDriveFolderInput = {
 };
 
 export type GoogleDriveFile = {
+  createdAt?: string;
   appProperties: Readonly<Record<string, string>>;
   id: string;
   mimeType: string;
@@ -252,7 +253,7 @@ export class GoogleDriveClient {
     const params = new URLSearchParams({
       corpora: "user",
       fields:
-        "files(id,name,mimeType,webViewLink,parents,modifiedTime,version,trashed,appProperties),nextPageToken",
+        "files(id,name,mimeType,webViewLink,parents,createdTime,modifiedTime,version,trashed,appProperties),nextPageToken,incompleteSearch",
       includeItemsFromAllDrives: "true",
       orderBy: "createdTime asc",
       pageSize: "1000",
@@ -288,6 +289,8 @@ export function parseGoogleDriveFolderFilePage(value: unknown): GoogleDriveFolde
   if (!isRecord(value) || !Array.isArray(value["files"])) {
     throw new GoogleDriveApiError("Google Drive returned malformed folder contents.");
   }
+  if (value["incompleteSearch"] === true)
+    throw new GoogleDriveApiError("Google Drive folder listing is incomplete.");
   const nextPageToken = value["nextPageToken"];
   if (
     nextPageToken !== undefined &&
@@ -367,6 +370,7 @@ export function parseGoogleDriveFile(value: unknown): GoogleDriveFile {
   const id = value["id"];
   const mimeType = value["mimeType"];
   const modifiedTime = value["modifiedTime"];
+  const createdTime = value["createdTime"];
   const name = value["name"];
   const parents = value["parents"];
   const trashed = value["trashed"];
@@ -383,6 +387,7 @@ export function parseGoogleDriveFile(value: unknown): GoogleDriveFile {
     mimeType.length === 0 ||
     mimeType.length > 255 ||
     trashed !== false ||
+    (createdTime !== undefined && !isIsoTimestamp(createdTime)) ||
     (appProperties !== undefined && !isStringRecord(appProperties)) ||
     (webViewLink !== undefined && !isHttpsUrl(webViewLink)) ||
     (version !== undefined && typeof version !== "string") ||
@@ -393,6 +398,7 @@ export function parseGoogleDriveFile(value: unknown): GoogleDriveFile {
   }
   return {
     appProperties: appProperties ?? {},
+    ...(createdTime === undefined ? {} : { createdAt: createdTime }),
     id,
     mimeType,
     modifiedAt: modifiedTime ?? null,

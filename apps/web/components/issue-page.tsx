@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import { isCanonicalIssueRoute, issueHref, issueIdentifier } from "../lib/issue-url";
 import { useWorkspaceData } from "../lib/use-workspace-data";
 import { isApiFailure } from "../lib/workspace-contracts";
-import { workspaceIssueHref, workspaceProjectHref } from "../lib/workspace-url";
+import { projectTaskViewHref, workspaceIssueHref } from "../lib/workspace-url";
 import { TaskDetailsContent } from "./task-details-content";
 
 type IssueState =
@@ -143,7 +143,7 @@ export function IssuePage({
           router.back();
           return;
         }
-        router.replace(workspaceProjectHref(data.workspace.slug, projectSummary.slug));
+        router.replace(projectTaskViewHref(data.workspace.slug, projectSummary, data.views));
       }}
       onTaskUpdated={(updatedTask) => setState({ status: "ready", task: updatedTask })}
     />
