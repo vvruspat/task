@@ -99,7 +99,7 @@ export class GoogleDriveAttachmentExportService {
     const attachment = await this.store.findAttachment(context.workspaceId, attachmentId);
     if (attachment === null) return;
     let reservation = await this.store.findReservation(context.access.connectionId, attachment.id);
-    if (reservation?.status === "active") return;
+    if (reservation !== null && reservation.status !== "reserved") return;
 
     const content = await this.contentProvider.read(attachment);
     if (content === null) return;
@@ -123,7 +123,7 @@ export class GoogleDriveAttachmentExportService {
         workspaceId: context.workspaceId,
       });
     }
-    if (reservation.status === "active") return;
+    if (reservation.status !== "reserved") return;
 
     const file = await this.driveClient.uploadFile(context.access.accessToken, {
       appProperties: {

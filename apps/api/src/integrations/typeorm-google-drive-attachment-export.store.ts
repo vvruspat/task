@@ -189,6 +189,9 @@ function toExportableAttachment(attachment: AttachmentEntity): GoogleDriveExport
 function toReservation(
   resource: IntegrationExternalResourceEntity,
 ): GoogleDriveAttachmentExportReservation {
+  if (resource.metadata["provisioningState"] === "ready" || resource.status === "deleted") {
+    return { status: "completed" };
+  }
   const mimeType = resource.mimeType;
   const parentId = resource.parentProviderResourceId;
   if (mimeType === null || parentId === null) {

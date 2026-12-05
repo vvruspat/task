@@ -50,6 +50,12 @@ export class ParseUpdateProjectBodyPipe implements PipeTransform<unknown, Update
 }
 
 export class ProjectSummaryDto implements ProjectSummary {
+  @ApiPropertyOptional({
+    type: Boolean,
+    description: "Whether the current user left this project.",
+  })
+  readonly leftByCurrentUser?: boolean;
+
   @ApiProperty({ format: "uuid" })
   readonly id: string;
 
@@ -87,6 +93,7 @@ export class ProjectSummaryDto implements ProjectSummary {
   readonly updatedAt: Date;
 
   constructor(project: ProjectSummary) {
+    if (project.leftByCurrentUser !== undefined) this.leftByCurrentUser = project.leftByCurrentUser;
     this.id = project.id;
     this.workspaceId = project.workspaceId;
     this.key = project.key;

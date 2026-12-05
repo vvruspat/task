@@ -49,6 +49,17 @@ test("ProjectsService maps visible active projects to DTOs", async () => {
   assert.equal(response[0]?.title, projectSummary.title);
 });
 
+test("the normal project list omits departures while the rejoin list includes them", async () => {
+  const service = new ProjectsService(
+    createReadStore({ projects: [{ ...projectSummary, leftByCurrentUser: true }] }),
+  );
+  assert.deepEqual(await service.listActiveProjects(workspaceId, userId), []);
+  assert.equal(
+    (await service.listActiveProjects(workspaceId, userId, true))[0]?.leftByCurrentUser,
+    true,
+  );
+});
+
 test("ProjectsService returns one visible project DTO", async () => {
   const service = new ProjectsService(createReadStore({ project: projectSummary }));
 
@@ -202,6 +213,7 @@ function createReadStore(options: {
   deleteResult?: ProjectDeleteResult;
 }): ProjectReadStore {
   return {
+    setParticipation: async () => options.project ?? null,
     listActiveForWorkspace: async (): Promise<ProjectSummary[] | null> =>
       options.projects === undefined ? [] : options.projects,
     getForWorkspace: async (): Promise<ProjectDetail | null> =>

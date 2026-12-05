@@ -507,6 +507,10 @@ export type CompleteTelegramBrowserConnectResponse =
 
 export type TaskApiClient = {
   archiveProject(input: ArchiveProjectRequestInput): Promise<ArchiveProjectResponse>;
+  setProjectParticipation(
+    input: ProjectScopedInput,
+    participating: boolean,
+  ): Promise<ProjectDetail>;
   deleteProject(input: DeleteProjectRequestInput): Promise<DeleteProjectResponse>;
   archiveTask(input: ArchiveTaskRequestInput): Promise<TaskDetail>;
   addTaskSubtasks(input: AddTaskSubtasksRequestInput): Promise<TaskDetail[]>;
@@ -563,7 +567,7 @@ export type TaskApiClient = {
   subscribeToTask(input: TaskScopedInput): Promise<TaskSubscription>;
   unsubscribeFromTask(input: TaskScopedInput): Promise<TaskSubscription>;
   listTaskComments(input: TaskScopedInput): Promise<TaskComment[]>;
-  listProjects(input: WorkspaceScopedInput): Promise<ProjectSummary[]>;
+  listProjects(input: WorkspaceScopedInput & { includeLeft?: boolean }): Promise<ProjectSummary[]>;
   listSavedViews(input: WorkspaceScopedInput): Promise<SavedView[]>;
   listStatuses(input: ProjectScopedInput): Promise<WorkspaceStatus[]>;
   listWorkspaceMembers(input: WorkspaceScopedInput): Promise<WorkspaceMember[]>;
@@ -659,6 +663,7 @@ export type TaskApiClient = {
     input: UpdateWorkspaceStatusRequestInput,
   ): Promise<UpdateWorkspaceStatusResponse>;
   updateSavedView(input: UpdateSavedViewRequestInput): Promise<SavedView>;
+  setDefaultSavedView(input: SavedViewScopedInput): Promise<SavedView>;
   deleteSavedView(input: SavedViewScopedInput): Promise<SavedView>;
   moveTask(input: MoveTaskRequestInput): Promise<TaskDetail>;
   bulkUpdateTasks(input: BulkUpdateTasksRequestInput): Promise<TaskDetail[]>;
@@ -698,6 +703,18 @@ export function createTaskApiClient(options: TaskApiClientOptions): TaskApiClien
         projectDetailParser,
         {
           method: "DELETE",
+          requiresTrustedUserId: true,
+          trustedUserId: options.trustedUserId,
+        },
+      ),
+    setProjectParticipation: (input, participating) =>
+      request(
+        options.fetch,
+        baseUrl,
+        `/workspaces/${encodePathSegment(input.workspaceId)}/projects/${encodePathSegment(input.projectId)}/participation`,
+        projectDetailParser,
+        {
+          method: participating ? "PUT" : "DELETE",
           requiresTrustedUserId: true,
           trustedUserId: options.trustedUserId,
         },
@@ -757,6 +774,12 @@ export function createTaskApiClient(options: TaskApiClientOptions): TaskApiClien
       request(options.fetch, baseUrl, savedViewPath(input), savedViewParser, {
         body: input.body,
         method: "PATCH",
+        requiresTrustedUserId: true,
+        trustedUserId: options.trustedUserId,
+      }),
+    setDefaultSavedView: (input) =>
+      request(options.fetch, baseUrl, `${savedViewPath(input)}/default`, savedViewParser, {
+        method: "PUT",
         requiresTrustedUserId: true,
         trustedUserId: options.trustedUserId,
       }),
@@ -1131,7 +1154,7 @@ export function createTaskApiClient(options: TaskApiClientOptions): TaskApiClien
       request(
         options.fetch,
         baseUrl,
-        `/workspaces/${encodePathSegment(input.workspaceId)}/projects`,
+        `/workspaces/${encodePathSegment(input.workspaceId)}/projects${input.includeLeft === true ? "?includeLeft=true" : ""}`,
         projectSummaryArrayParser,
         {
           method: "GET",
@@ -2215,6 +2238,7 @@ function isSavedView(value: unknown): value is SavedView {
     (readProperty(value, "visibility") === "private" ||
       readProperty(value, "visibility") === "workspace") &&
     typeof readProperty(value, "system") === "boolean" &&
+    typeof readProperty(value, "isDefault") === "boolean" &&
     (readProperty(value, "layout") === "list" ||
       readProperty(value, "layout") === "board" ||
       readProperty(value, "layout") === "matrix") &&
@@ -2422,6 +2446,8 @@ function isConfirmationRequest(value: unknown): value is ConfirmationRequestDeta
 function isProjectDetail(value: unknown): value is ProjectDetail {
   return (
     isJsonObject(value) &&
+    (readProperty(value, "leftByCurrentUser") === undefined ||
+      typeof readProperty(value, "leftByCurrentUser") === "boolean") &&
     hasString(value, "id") &&
     hasString(value, "workspaceId") &&
     hasString(value, "key") &&

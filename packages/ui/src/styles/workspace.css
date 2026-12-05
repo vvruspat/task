@@ -429,7 +429,22 @@ body {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
+.project-card-container {
+  position: relative;
+}
+.project-card-settings {
+  position: absolute;
+  inset-inline-end: 16px;
+  inset-block-end: 16px;
+  font-size: 12px;
+}
+.project-card-container:has(.project-card-settings) small {
+  display: block;
+  padding-inline-end: 7em;
+}
 .project-card {
+  display: block;
+  height: 100%;
   padding: 16px;
   background: var(--kit-surface);
   color: inherit;

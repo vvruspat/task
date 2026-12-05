@@ -1,26 +1,41 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test, { type TestContext } from "node:test";
 import type { DataSource } from "typeorm";
+import { LocalAttachmentUploadStore } from "../attachments/local-attachment-upload.store.js";
+import { TypeOrmTaskAttachmentsStore } from "../attachments/typeorm-task-attachments.store.js";
+import { UploadDeletionWorker } from "../attachments/upload-deletion.worker.js";
 import { createApiDataSource } from "../data-source.js";
 import { ApiDataSourceProvider } from "../database/database.module.js";
 import {
+  AttachmentEntity,
   IntegrationConnectionEntity,
   IntegrationEventDeliveryEntity,
   IntegrationExternalResourceEntity,
   IntegrationOutboxEventEntity,
+  IntegrationResourceLinkEntity,
+  StatusEntity,
+  TaskEntity,
   UserEntity,
   WorkspaceEntity,
   WorkspaceIntegrationEntity,
   WorkspaceMemberEntity,
 } from "../persistence/entities/index.js";
+import { TypeOrmProjectReadStore } from "../projects/typeorm-project-read.store.js";
 import { DatabaseIntegrationSecretProvider } from "./database-integration-secret.provider.js";
+import { GoogleDriveClient } from "./google-drive.client.js";
 import { GoogleDriveAccessService } from "./google-drive-access.service.js";
+import { GoogleDriveChangesClient } from "./google-drive-changes.client.js";
+import { GoogleDriveFolderAssignmentService } from "./google-drive-folder-assignment.service.js";
 import { GoogleDriveOAuthClient, GoogleDriveOAuthError } from "./google-drive-oauth.client.js";
 import { GoogleDriveOAuthService } from "./google-drive-oauth.service.js";
 import { IntegrationOutboxPublisher } from "./integration-outbox.publisher.js";
 import { IntegrationsConfigProvider, parseIntegrationsConfig } from "./integrations.config.js";
 import { googleDriveOAuthScopes } from "./plugins/google-drive.integration-plugin.js";
+import { TypeOrmGoogleDriveChangeStore } from "./typeorm-google-drive-change.store.js";
 
 const databaseUrl = process.env["GOOGLE_DRIVE_TEST_DATABASE_URL"];
 
@@ -44,6 +59,191 @@ test("Google Drive reconnect preserves resources and recovers exports in Postgre
     await dataSource.destroy();
   });
   await dataSource.runMigrations();
+
+  await context.test(
+    "refresh reads the assigned folder and project deletion removes only tAsk content",
+    async (t) => {
+      const { workspaceId, userId, connection, access, oauth } = await createFixture(t, dataSource);
+      const provider = new ApiDataSourceProvider();
+      t.mock.method(provider, "getDataSource", () => dataSource);
+      const projects = new TypeOrmProjectReadStore(provider);
+      await dataSource
+        .getRepository(WorkspaceMemberEntity)
+        .update({ workspaceId, userId }, { role: "member" });
+      const created = await projects.createForWorkspace(workspaceId, userId, { title: "Descent" });
+      assert.equal(created.status, "created");
+      const projectId = created.project.id;
+      const member = await dataSource.getRepository(UserEntity).save(new UserEntity());
+      await dataSource
+        .getRepository(WorkspaceMemberEntity)
+        .insert({ workspaceId, userId: member.id, role: "admin" });
+      assert.equal(
+        (await projects.deleteForWorkspace(workspaceId, projectId, member.id)).status,
+        "forbidden",
+      );
+      assert.equal(await projects.setParticipation(workspaceId, projectId, userId, false), "owner");
+      assert.equal(
+        await projects.setParticipation(workspaceId, projectId, randomUUID(), false),
+        null,
+      );
+      await Promise.all(
+        [1, 2].map(() => projects.setParticipation(workspaceId, projectId, member.id, false)),
+      );
+      assert.equal(
+        (await projects.getForWorkspace(workspaceId, projectId, member.id))?.leftByCurrentUser,
+        true,
+      );
+      assert.equal(
+        (await projects.getForWorkspace(workspaceId, projectId, userId))?.leftByCurrentUser,
+        false,
+      );
+      await projects.setParticipation(workspaceId, projectId, member.id, true);
+      assert.equal(
+        (await projects.listActiveForWorkspace(workspaceId, member.id))?.[0]?.leftByCurrentUser,
+        false,
+      );
+
+      const status = await dataSource.getRepository(StatusEntity).findOneByOrFail({ projectId });
+      const task = await dataSource.getRepository(TaskEntity).save(
+        dataSource.getRepository(TaskEntity).create({
+          workspaceId,
+          projectId,
+          title: "Mastering",
+          statusId: status.id,
+          createdByUserId: userId,
+          number: 1,
+        }),
+      );
+      const directory = await mkdtemp(join(tmpdir(), "task-project-uploads-"));
+      t.after(() => rm(directory, { recursive: true, force: true }));
+      const uploads = new LocalAttachmentUploadStore({ storageRoot: directory });
+      const stored = await uploads.store({
+        workspaceId,
+        taskId: task.id,
+        bytes: Buffer.from("audio"),
+      });
+      const attachments = dataSource.getRepository(AttachmentEntity);
+      const exported = await attachments.save(
+        attachments.create({
+          workspaceId,
+          targetId: task.id,
+          kind: "file",
+          title: "Descent.wav",
+          storageKey: stored.storageKey,
+          createdByUserId: userId,
+        }),
+      );
+      const local = await attachments.save(
+        attachments.create({
+          workspaceId,
+          targetId: task.id,
+          kind: "link",
+          title: "Local reference",
+          url: "https://example.com",
+          createdByUserId: userId,
+        }),
+      );
+      const resources = dataSource.getRepository(IntegrationExternalResourceEntity);
+      const folder = await resources.save(
+        resources.create({
+          connectionId: connection.id,
+          resourceKind: "google-drive.folder",
+          name: "Mastering",
+          providerResourceId: "folder",
+        }),
+      );
+      const copy = await resources.save(
+        resources.create({
+          connectionId: connection.id,
+          resourceKind: "google-drive.file",
+          name: "Descent.wav",
+          providerResourceId: "export",
+          parentProviderResourceId: "folder",
+          metadata: { provisioningState: "ready" },
+        }),
+      );
+      const links = dataSource.getRepository(IntegrationResourceLinkEntity);
+      await links.save([
+        links.create({
+          targetType: "task",
+          targetId: task.id,
+          relation: "managed_container",
+          externalResourceId: folder.id,
+        }),
+        links.create({
+          targetType: "attachment",
+          targetId: exported.id,
+          relation: "export",
+          externalResourceId: copy.id,
+        }),
+      ]);
+      t.mock.method(oauth, "refreshAccessToken", async () => ({
+        accessToken: "test",
+        expiresInSeconds: 1000,
+        scopes: [...googleDriveOAuthScopes],
+      }));
+      let empty = false;
+      const client = new GoogleDriveClient();
+      const pages: Array<string | null> = [];
+      t.mock.method(
+        client,
+        "listFolderFiles",
+        async (_token: string, id: string, page: string | null) => {
+          assert.equal(id, "folder");
+          pages.push(page);
+          const files =
+            empty || page === null
+              ? []
+              : [
+                  {
+                    id: "export",
+                    name: "Current.wav",
+                    mimeType: "audio/wav",
+                    modifiedAt: null,
+                    appProperties: {},
+                    parentId: id,
+                    version: "2",
+                    webViewLink: null,
+                  },
+                ];
+          return { nextPageToken: empty || page !== null ? null : "next", files };
+        },
+      );
+      const folders = new GoogleDriveFolderAssignmentService(
+        provider,
+        access,
+        client,
+        new GoogleDriveChangesClient(),
+        new TypeOrmGoogleDriveChangeStore(provider),
+        new IntegrationOutboxPublisher(provider),
+      );
+      const store = new TypeOrmTaskAttachmentsStore(provider, folders);
+      assert.equal(await store.listForTask(workspaceId, projectId, task.id, randomUUID()), null);
+      assert.deepEqual(pages, []);
+      const before = await store.listForTask(workspaceId, projectId, task.id, member.id);
+      assert.deepEqual(before?.map((row) => row.title).sort(), ["Current.wav", "Local reference"]);
+      assert.deepEqual(pages, [null, "next"]);
+      empty = true;
+      const after = await store.listForTask(workspaceId, projectId, task.id, member.id);
+      assert.deepEqual(
+        after?.map((row) => row.id),
+        [local.id],
+      );
+
+      assert.equal(
+        (await projects.deleteForWorkspace(workspaceId, projectId, userId)).status,
+        "deleted",
+      );
+      assert.equal(await store.listForTask(workspaceId, projectId, task.id, member.id), null);
+      assert.equal(await links.countBy({ targetId: exported.id }), 0);
+      assert.equal(await links.countBy({ targetId: task.id }), 0);
+      assert.equal(await attachments.countBy({ targetId: task.id }), 0);
+      assert.equal(await resources.countBy({ id: copy.id }), 0);
+      assert.equal(await resources.countBy({ id: folder.id }), 0);
+      await new UploadDeletionWorker(provider, uploads).runOnce();
+      await assert.rejects(readFile(join(directory, stored.storageKey)), { code: "ENOENT" });
+    },
+  );
 
   await context.test(
     "connected owners can reauthorize without interrupting the current connection",

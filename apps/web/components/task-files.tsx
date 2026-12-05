@@ -4,7 +4,7 @@ import type { TaskAttachment, TaskSummary } from "@task/api-client";
 import { FilePanel, type FilePanelItem } from "@task/ui";
 import { useI18n } from "@task/ui/i18n";
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export function TaskFiles({ task }: Readonly<{ task: TaskSummary }>): ReactNode {
   const { t } = useI18n();
@@ -13,7 +13,11 @@ export function TaskFiles({ task }: Readonly<{ task: TaskSummary }>): ReactNode 
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
+  const latestLoad = useRef<AbortController | null>(null);
   const load = useCallback(async (): Promise<void> => {
+    latestLoad.current?.abort();
+    const controller = new AbortController();
+    latestLoad.current = controller;
     setLoading(true);
     try {
       const query = new URLSearchParams({
@@ -22,23 +26,26 @@ export function TaskFiles({ task }: Readonly<{ task: TaskSummary }>): ReactNode 
       });
       const response = await fetch(
         `/api/workspace/tasks/${encodeURIComponent(task.id)}/attachments?${query.toString()}`,
-        { cache: "no-store" },
+        { cache: "no-store", signal: controller.signal },
       );
       const value: unknown = await response.json();
       if (!response.ok || !isTaskAttachmentArray(value)) {
         throw new Error(readResponseError(value, t("files.loadError")));
       }
+      if (controller.signal.aborted) return;
       setFiles(value);
       setError(null);
     } catch (loadError: unknown) {
+      if (controller.signal.aborted) return;
       setError(loadError instanceof Error ? loadError.message : t("files.loadError"));
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   }, [t, task.id, task.projectId, task.workspaceId]);
 
   useEffect(() => {
     void load();
+    return () => latestLoad.current?.abort();
   }, [load]);
 
   const uploadFiles = useCallback(

@@ -34,12 +34,14 @@ export class AttachmentsService {
     projectId: string,
     taskId: string,
     userId: string,
+    sources: "all" | "native" = "all",
   ): Promise<TaskAttachmentDto[]> {
     const attachments = await this.attachmentsStore.listForTask(
       workspaceId,
       projectId,
       taskId,
       userId,
+      sources,
     );
 
     if (attachments === null) {

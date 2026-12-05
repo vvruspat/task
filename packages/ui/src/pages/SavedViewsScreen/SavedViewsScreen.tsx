@@ -1,7 +1,7 @@
 "use client";
 import { Badge, Button, DropdownMenu, IconButton, Text } from "@radix-ui/themes";
 import type { SavedView, WorkspaceBootstrap } from "@task/api-client";
-import { CopyPlus, MoreHorizontal, Trash2, Users } from "lucide-react";
+import { Check, CopyPlus, MoreHorizontal, Star, Trash2, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { useI18n } from "../../i18n/i18n.js";
 import type {
@@ -25,6 +25,7 @@ export function SavedViewsScreen({
   saveView,
   saveAsOpen,
   setSaveAsOpen,
+  setDefaultView,
   deleteView,
   mutationError,
   groupChoices,
@@ -51,6 +52,7 @@ export function SavedViewsScreen({
   saveView: () => void;
   saveAsOpen: boolean;
   setSaveAsOpen: (open: boolean) => void;
+  setDefaultView: () => void;
   deleteView: () => void;
   mutationError: string | null;
   groupChoices: MatrixChoices;
@@ -105,6 +107,13 @@ export function SavedViewsScreen({
                   <DropdownMenu.Content align="end">
                     <DropdownMenu.Item onSelect={() => setSaveAsOpen(true)}>
                       <CopyPlus size={14} /> {t("views.saveAs")}
+                    </DropdownMenu.Item>
+                    <DropdownMenu.Item
+                      disabled={saving || selected.isDefault}
+                      onSelect={setDefaultView}
+                    >
+                      {selected.isDefault ? <Check size={14} /> : <Star size={14} />}
+                      {t(selected.isDefault ? "views.default" : "views.setDefault")}
                     </DropdownMenu.Item>
                     {canManageSelected && (
                       <>

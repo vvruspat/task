@@ -10,6 +10,11 @@ const meta = {
         {content}
       </a>
     ),
+    settingsLink: (
+      <a href="#settings" aria-label="Settings for Web app">
+        Settings
+      </a>
+    ),
     title: "Web app",
     status: "Active",
     description: "Review **navigation** and keyboard shortcuts.",

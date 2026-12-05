@@ -46,6 +46,12 @@ export type ProjectUpdateResult =
     };
 
 export type ProjectReadStore = {
+  setParticipation(
+    workspaceId: string,
+    projectId: string,
+    userId: string,
+    participating: boolean,
+  ): Promise<ProjectDetail | "owner" | null>;
   listActiveForWorkspace(workspaceId: string, userId: string): Promise<ProjectSummary[] | null>;
   getForWorkspace(
     workspaceId: string,

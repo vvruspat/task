@@ -28,6 +28,7 @@ import { useWorkspaceOverlayStore } from "../lib/workspace-overlay-store";
 import { useWorkspaceSelectionStore } from "../lib/workspace-selection-store";
 import {
   canonicalWorkspaceRoute,
+  defaultWorkspaceView,
   resolveWorkspaceRouteProject,
   workspacePageFromPath,
   workspacePageHref,
@@ -115,7 +116,8 @@ export function WorkspaceShell({ children }: Readonly<{ children: ReactNode }>):
   );
   const routeViewSlug = pathname.match(/^\/w\/[^/]+\/view\/([^/]+)$/)?.[1];
   const selectedViewId =
-    searchParams.get("view") ?? (pathname === "/views" ? workspaceData?.views.at(0)?.id : null);
+    searchParams.get("view") ??
+    (pathname === "/views" ? defaultWorkspaceView(workspaceData?.views ?? [])?.id : null);
   const breadcrumbs = buildWorkspaceBreadcrumbs(pathname, workspaceData, t);
   useEffect(() => {
     setSidebarCompact(window.localStorage.getItem(sidebarCompactStorageKey) === "true");

@@ -163,6 +163,8 @@ export class SavedViewDto implements SavedView {
   readonly visibility: SavedViewVisibility;
   @ApiProperty()
   readonly system: boolean;
+  @ApiProperty()
+  readonly isDefault: boolean;
   @ApiProperty({ enum: savedViewLayouts })
   readonly layout: SavedViewLayout;
   @ApiProperty({ type: SavedViewSettingsDto })
@@ -182,6 +184,7 @@ export class SavedViewDto implements SavedView {
     this.description = view.description;
     this.visibility = view.visibility;
     this.system = view.system;
+    this.isDefault = view.isDefault;
     this.layout = view.layout;
     this.settings = new SavedViewSettingsDto(view.settings);
     this.createdAt = view.createdAt;

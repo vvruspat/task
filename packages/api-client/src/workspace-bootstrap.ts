@@ -19,6 +19,7 @@ export type WorkspaceBootstrap = {
   currentMember: WorkspaceMember;
   myTasks: MyTasksPage;
   projects: ProjectSummary[];
+  leftProjects?: ProjectSummary[];
   statuses: WorkspaceStatus[];
   taskSkills: TaskSkillSummary[];
   confirmations: ConfirmationRequestSummary[];

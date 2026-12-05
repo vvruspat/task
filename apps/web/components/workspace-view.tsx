@@ -29,7 +29,7 @@ import {
   type WorkspaceBootstrap,
 } from "../lib/workspace-contracts";
 import { useWorkspaceOverlayStore } from "../lib/workspace-overlay-store";
-import { workspaceProjectHref } from "../lib/workspace-url";
+import { projectTaskViewHref, workspaceProjectHref } from "../lib/workspace-url";
 import { GoogleDriveFolderAssignmentControl } from "./google-drive-folder-assignment";
 import { ProjectDangerZone } from "./project-danger-zone";
 import { ProjectStatusesManager } from "./project-statuses-manager";
@@ -152,26 +152,50 @@ function findProjectData(data: WorkspaceBootstrap, projectId?: string): ProjectD
 function Projects({ data }: Readonly<{ data: WorkspaceBootstrap }>): ReactNode {
   const { locale, t } = useI18n();
   return (
-    <Box className="project-grid">
-      {data.projects.map((project) => (
-        <ProjectCard
-          key={project.id}
-          link={(content) => (
-            <Link
-              className="project-card"
-              href={workspaceProjectHref(data.workspace.slug, project.slug)}
-            >
-              {content}
-            </Link>
-          )}
-          title={project.title}
-          status={project.status ?? t("common.active")}
-          description={project.description ?? null}
-          emptyDescription={t("common.noDescription")}
-          updated={t("common.updated", { date: formatDate(project.updatedAt, locale) })}
-        />
-      ))}
-    </Box>
+    <>
+      <Box className="project-grid">
+        {data.projects
+          .filter((project) => !project.leftByCurrentUser)
+          .map((project) => (
+            <ProjectCard
+              key={project.id}
+              link={(content) => (
+                <Link
+                  className="project-card"
+                  href={projectTaskViewHref(data.workspace.slug, project, data.views)}
+                >
+                  {content}
+                </Link>
+              )}
+              settingsLink={
+                <Link
+                  href={workspaceProjectHref(data.workspace.slug, project.slug)}
+                  aria-label={t("project.settingsFor", { name: project.title })}
+                >
+                  {t("project.settings")}
+                </Link>
+              }
+              title={project.title}
+              status={project.status ?? t("common.active")}
+              description={project.description ?? null}
+              emptyDescription={t("common.noDescription")}
+              updated={t("common.updated", { date: formatDate(project.updatedAt, locale) })}
+            />
+          ))}
+      </Box>
+      {(data.leftProjects?.length ?? 0) > 0 && (
+        <details>
+          <summary>{t("project.leftProjects")}</summary>
+          <Flex direction="column" gap="2" p="2">
+            {data.leftProjects?.map((project) => (
+              <Link key={project.id} href={workspaceProjectHref(data.workspace.slug, project.slug)}>
+                {project.title}
+              </Link>
+            ))}
+          </Flex>
+        </details>
+      )}
+    </>
   );
 }
 function ProjectDetail({
@@ -188,6 +212,17 @@ function ProjectDetail({
   const projectSummary = data.projects.find((item) => item.id === project.projectId);
   return (
     <Flex direction="column" gap="4">
+      {projectSummary !== undefined && (
+        <ProjectDangerZone
+          workspaceId={data.workspace.id}
+          workspaceSlug={data.workspace.slug}
+          projectId={project.projectId}
+          projectTitle={projectSummary.title}
+          canDelete={projectSummary.createdByUserId === data.currentMember.userId}
+          hasLeft={projectSummary.leftByCurrentUser === true}
+          refresh={refresh}
+        />
+      )}
       {projectSummary !== undefined && (
         <Card className="panel project-description-panel">
           <PanelTitle title={t("common.description")} />
@@ -234,15 +269,6 @@ function ProjectDetail({
         projectId={project.projectId}
         statuses={data.statuses.filter((status) => status.projectId === project.projectId)}
       />
-      {projectSummary !== undefined && (
-        <ProjectDangerZone
-          workspaceId={data.workspace.id}
-          workspaceSlug={data.workspace.slug}
-          projectId={project.projectId}
-          projectTitle={projectSummary.title}
-          refresh={refresh}
-        />
-      )}
     </Flex>
   );
 }

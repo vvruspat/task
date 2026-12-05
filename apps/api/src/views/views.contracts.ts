@@ -90,6 +90,7 @@ export type SavedView = {
   description: string | null;
   visibility: SavedViewVisibility;
   system: boolean;
+  isDefault: boolean;
   layout: SavedViewLayout;
   settings: SavedViewSettings;
   createdAt: Date;

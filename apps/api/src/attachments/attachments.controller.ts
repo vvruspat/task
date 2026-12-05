@@ -10,6 +10,7 @@ import {
   StreamableFile,
 } from "@nestjs/common";
 import {
+  ApiBadGatewayResponse,
   ApiBadRequestResponse,
   ApiBody,
   ApiConsumes,
@@ -61,11 +62,14 @@ export class AttachmentsController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: "List attachments for a visible task" })
+  @ApiOperation({
+    summary: "List task attachments and live files in its assigned Google Drive folder",
+  })
   @ApiParam({ format: "uuid", name: "workspaceId" })
   @ApiParam({ format: "uuid", name: "projectId" })
   @ApiParam({ format: "uuid", name: "taskId" })
   @ApiOkResponse({ isArray: true, type: TaskAttachmentDto })
+  @ApiBadGatewayResponse({ description: "Google Drive folder contents could not be read." })
   @ApiNotFoundResponse({ description: "Workspace, project, or task is missing or not visible." })
   listTaskAttachments(
     @Param("workspaceId", uuidV4Pipe) workspaceId: string,

@@ -1,10 +1,10 @@
-import type { SavedView } from "@task/api-client";
 import type { MessageKey } from "@task/ui/messages";
 import {
+  projectTaskViewHref,
+  type WorkspaceNavigationView,
   type WorkspacePage,
   workspacePageFromPath,
   workspacePageHref,
-  workspaceViewHref,
 } from "./workspace-url.ts";
 
 export type WorkspaceBreadcrumb = {
@@ -14,7 +14,7 @@ export type WorkspaceBreadcrumb = {
 
 export type WorkspaceBreadcrumbData = {
   projects: ReadonlyArray<{ id: string; key: string; slug: string; title: string }>;
-  views: ReadonlyArray<Pick<SavedView, "layout" | "name" | "projectId" | "slug">>;
+  views: ReadonlyArray<WorkspaceNavigationView & { name: string }>;
   workspace: { name: string; slug: string };
 };
 
@@ -75,11 +75,10 @@ export function buildWorkspaceBreadcrumbs(
     const decodedIdentifier = decodeSegment(issueIdentifier).toUpperCase();
     const projectKey = decodedIdentifier.split("-")[0];
     const project = data?.projects.find((item) => item.key === projectKey);
-    const projectView =
-      project === undefined
-        ? undefined
-        : data?.views.find((view) => view.projectId === project.id && view.layout === "board");
-    const projectHref = projectBreadcrumbHref(data, project, projectView);
+    const projectHref =
+      data !== null && project !== undefined
+        ? projectTaskViewHref(data.workspace.slug, project, data.views)
+        : "/projects";
     return [
       workspaceCrumb,
       { href: projectHref, label: project?.title ?? t("common.project") },
@@ -121,18 +120,6 @@ export function buildWorkspaceBreadcrumbs(
     workspaceCrumb,
     { label: routeLabel === undefined ? t("common.workspace") : t(routeLabel) },
   ];
-}
-
-function projectBreadcrumbHref(
-  data: WorkspaceBreadcrumbData | null,
-  project: WorkspaceBreadcrumbData["projects"][number] | undefined,
-  projectView: WorkspaceBreadcrumbData["views"][number] | undefined,
-): string {
-  if (data === null || project === undefined) return "/projects";
-  if (projectView !== undefined) {
-    return workspaceViewHref(data.workspace.slug, projectView.slug);
-  }
-  return workspacePageHref(data.workspace.slug, "kanban", { projectSlug: project.slug });
 }
 
 function decodeSegment(value: string): string {

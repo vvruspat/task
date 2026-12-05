@@ -192,6 +192,7 @@ const integrationsServiceProvider: Provider<IntegrationsService> = {
     TelegramConnectService,
   ],
   exports: [
+    GoogleDriveFolderAssignmentService,
     attachmentContentProviderToken,
     DatabaseIntegrationSecretProvider,
     IntegrationAgentToolsService,

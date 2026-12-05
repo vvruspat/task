@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Put,
+} from "@nestjs/common";
 import {
   ApiBadRequestResponse,
   ApiBody,
@@ -78,6 +88,20 @@ export class ViewsController {
     @Body(new ParseUpdateSavedViewBodyPipe()) input: UpdateSavedViewInput,
   ): Promise<SavedViewDto> {
     return this.viewsService.update(workspaceId, viewId, userId, input);
+  }
+
+  @Put(":viewId/default")
+  @ApiOperation({ summary: "Set a saved view as the default" })
+  @ApiParam({ format: "uuid", name: "workspaceId" })
+  @ApiParam({ format: "uuid", name: "viewId" })
+  @ApiOkResponse({ type: SavedViewDto })
+  @ApiNotFoundResponse({ description: "Workspace or view is missing or not visible." })
+  setDefault(
+    @Param("workspaceId", uuidV4Pipe) workspaceId: string,
+    @Param("viewId", uuidV4Pipe) viewId: string,
+    @TrustedCurrentUserId() userId: string,
+  ): Promise<SavedViewDto> {
+    return this.viewsService.setDefault(workspaceId, viewId, userId);
   }
 
   @Delete(":viewId")

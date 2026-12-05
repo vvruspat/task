@@ -20,7 +20,7 @@ const data: WorkspaceBreadcrumbData = {
   ],
   views: [
     {
-      layout: "board",
+      id: "album-view",
       name: "Альбом мечты",
       projectId: "project-id",
       slug: "album-dream",

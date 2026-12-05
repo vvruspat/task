@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   createTaskApiClient,
+  type SavedView,
   TaskApiClientError,
   type TaskApiFetch,
   type TaskApiRequestInit,
@@ -53,6 +54,23 @@ test("createTaskApiClient accepts saved views ordered by parent task title", asy
 
   assert.deepEqual(await client.listSavedViews({ workspaceId }), [view]);
   assert.equal(fetcher.calls[0]?.url, `https://task.example/workspaces/${workspaceId}/views`);
+});
+
+test("sets the default saved view for the authenticated member", async () => {
+  const view = { ...savedViewRecord(), isDefault: true };
+  const fetcher = new RecordingFetch(single(view));
+  const client = createTaskApiClient({
+    baseUrl: "https://task.example",
+    fetch: fetcher.fetch,
+    trustedUserId,
+  });
+  assert.deepEqual(await client.setDefaultSavedView({ workspaceId, viewId: view.id }), view);
+  assert.equal(
+    fetcher.calls[0]?.url,
+    `https://task.example/workspaces/${workspaceId}/views/${view.id}/default`,
+  );
+  assert.equal(fetcher.calls[0]?.init.method, "PUT");
+  assert.equal(fetcher.calls[0]?.init.headers["x-task-user-id"], trustedUserId);
 });
 
 test("createTaskApiClient manages email invitations and keeps previews public", async () => {
@@ -1714,7 +1732,7 @@ function workspaceSummary(): unknown {
   };
 }
 
-function savedViewRecord(): unknown {
+function savedViewRecord(): SavedView {
   return {
     id: taskId,
     workspaceId,
@@ -1725,6 +1743,7 @@ function savedViewRecord(): unknown {
     description: null,
     visibility: "private",
     system: false,
+    isDefault: false,
     layout: "list",
     settings: {
       grouping: "none",

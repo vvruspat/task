@@ -1,4 +1,5 @@
 export type ProjectSummary = {
+  leftByCurrentUser?: boolean;
   id: string;
   workspaceId: string;
   key: string;

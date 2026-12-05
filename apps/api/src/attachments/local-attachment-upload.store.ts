@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, open, rm } from "node:fs/promises";
-import { resolve } from "node:path";
+import { mkdir, open, realpath, rm } from "node:fs/promises";
+import { basename, dirname, resolve } from "node:path";
 import { ServiceUnavailableException } from "@nestjs/common";
 import type { AttachmentContentConfig } from "../integrations/integrations.config.js";
 import type {
@@ -33,7 +33,19 @@ export class LocalAttachmentUploadStore implements AttachmentUploadStore {
 
   async remove(storageKey: string): Promise<void> {
     const storageRoot = this.requireStorageRoot();
-    await rm(resolve(storageRoot, storageKey), { force: true });
+    const root = await realpath(storageRoot);
+    const uuid = "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}";
+    if (!new RegExp(`^workspaces/${uuid}/tasks/${uuid}/${uuid}$`, "u").test(storageKey)) {
+      throw new Error("Invalid managed upload key.");
+    }
+    const parent = dirname(resolve(root, storageKey));
+    try {
+      if ((await realpath(parent)) !== parent)
+        throw new Error("Unexpected managed upload directory.");
+      await rm(resolve(parent, basename(storageKey)), { force: true });
+    } catch (error: unknown) {
+      if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error;
+    }
   }
 
   private requireStorageRoot(): string {
