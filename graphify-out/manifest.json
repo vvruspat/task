@@ -1300,8 +1300,8 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1796468836.1629055,
-    "ast_hash": "c866452d3b271cf79c259425d85c9ab9",
+    "mtime": 1796469049.4461339,
+    "ast_hash": "607917775dbdc8bc7a3cd6a497fda72b",
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram-mini-app-init-data.verifier.test.ts": {
