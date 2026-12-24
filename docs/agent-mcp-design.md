@@ -1,5 +1,7 @@
 # Agent and MCP design
 
+See [Hermes monitoring](./hermes-monitoring.md) for the separate opt-in background path, project permissions and rollout stages.
+
 ## Role of the agent
 
 The LLM agent is not a chatbot bolted onto the tracker. It is the main operator of the system.

@@ -8,6 +8,7 @@
 - [Technical architecture](./technical-architecture.md) - стек, структура turborepo, backend/frontend/bot/MCP/LLM.
 - [Implementation roadmap](./implementation-roadmap.md) - текущий прогресс, оставшиеся фазы MVP и следующие задачи.
 - [Agent and MCP design](./agent-mcp-design.md) - как Telegram-бот и LLM создают проекты, задачи, шаблоны, файлы и summary через MCP tools.
+- [Мониторинг Telegram через Hermes](./hermes-monitoring.md) — устройство, настройка и проверка пилота.
 - [Data model draft](./data-model.md) - черновая модель PostgreSQL/TypeORM.
 
 ## Главная идея

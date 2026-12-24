@@ -2794,6 +2794,12 @@ function isWorkspaceIntegrationConnection(value: unknown): value is WorkspaceInt
   const telegramSettings = isJsonObject(value)
     ? readProperty(value, "telegramSettings")
     : undefined;
+  const projects = isJsonObject(telegramSettings)
+    ? readProperty(telegramSettings, "monitorProjectIds")
+    : undefined;
+  const configured = isJsonObject(telegramSettings)
+    ? readProperty(telegramSettings, "monitorConfigured")
+    : undefined;
   return (
     isJsonObject(value) &&
     hasString(value, "id") &&
@@ -2804,6 +2810,9 @@ function isWorkspaceIntegrationConnection(value: unknown): value is WorkspaceInt
     hasNullableString(value, "lastError") &&
     (telegramSettings === null ||
       (isJsonObject(telegramSettings) &&
+        (projects === undefined ||
+          (Array.isArray(projects) && projects.every((id: unknown) => typeof id === "string"))) &&
+        (configured === undefined || typeof configured === "boolean") &&
         typeof readProperty(telegramSettings, "conversationHistoryAccess") === "boolean"))
   );
 }

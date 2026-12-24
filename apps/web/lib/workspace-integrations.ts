@@ -191,6 +191,10 @@ export function isWorkspaceIntegrationConnection(
     hasNullableString(value, "lastError") &&
     (telegramSettings === null ||
       (isObject(telegramSettings) &&
+        (telegramSettings["monitorProjectIds"] === undefined ||
+          isStringArray(telegramSettings["monitorProjectIds"])) &&
+        (telegramSettings["monitorConfigured"] === undefined ||
+          typeof telegramSettings["monitorConfigured"] === "boolean") &&
         typeof telegramSettings["conversationHistoryAccess"] === "boolean"))
   );
 }

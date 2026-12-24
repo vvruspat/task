@@ -1,11 +1,11 @@
+import type { UpdateTelegramConnectionSettingsInput } from "@task/api-client";
 import { NextResponse } from "next/server";
 import { createServerTaskApi, taskApiErrorResponse } from "../../../../../../lib/server-task-api";
 
-type TelegramChatSettingsInput = {
+type TelegramChatSettingsInput = UpdateTelegramConnectionSettingsInput & {
   workspaceId: string;
   integrationId: string;
   connectionId: string;
-  conversationHistoryAccess: boolean;
 };
 
 export async function PATCH(request: Request): Promise<NextResponse> {
@@ -18,7 +18,12 @@ export async function PATCH(request: Request): Promise<NextResponse> {
   try {
     return NextResponse.json(
       await result.api.updateTelegramConnectionSettings({
-        body: { conversationHistoryAccess: input.conversationHistoryAccess },
+        body: {
+          conversationHistoryAccess: input.conversationHistoryAccess,
+          ...(input.monitorProjectIds === undefined
+            ? {}
+            : { monitorProjectIds: input.monitorProjectIds }),
+        },
         connectionId: input.connectionId,
         integrationId: input.integrationId,
         workspaceId: input.workspaceId,
@@ -35,6 +40,9 @@ function isTelegramChatSettingsInput(value: unknown): value is TelegramChatSetti
     hasNonEmptyString(value, "workspaceId") &&
     hasNonEmptyString(value, "integrationId") &&
     hasNonEmptyString(value, "connectionId") &&
+    (value["monitorProjectIds"] === undefined ||
+      (Array.isArray(value["monitorProjectIds"]) &&
+        value["monitorProjectIds"].every((id: unknown) => typeof id === "string"))) &&
     typeof value["conversationHistoryAccess"] === "boolean"
   );
 }

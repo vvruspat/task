@@ -12,6 +12,7 @@ tasks, templates, agent history, and workspace settings.
 - [Technical architecture](./docs/technical-architecture.md)
 - [Data model](./docs/data-model.md)
 - [Agent and MCP design](./docs/agent-mcp-design.md)
+- [Hermes monitoring architecture and pilot setup](./docs/hermes-monitoring.md)
 
 ## Repository Layout
 

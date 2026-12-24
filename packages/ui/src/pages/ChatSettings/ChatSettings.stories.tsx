@@ -13,15 +13,26 @@ const meta = {
     checked: true,
     saveState: "idle",
     updateHistoryAccess: fn(),
+    projects: [
+      { id: "north", title: "North" },
+      { id: "beacon", title: "Beacon" },
+    ],
+    monitorConfigured: true,
+    monitorProjectIds: ["north"],
+    updateMonitorProjects: fn(),
   },
   render: function Interactive(args) {
     const [, update] = useArgs();
     return (
       <ChatSettings
         {...args}
+        updateMonitorProjects={(ids) => {
+          args.updateMonitorProjects(ids);
+          update({ monitorProjectIds: ids });
+        }}
         updateHistoryAccess={(value) => {
           args.updateHistoryAccess(value);
-          update({ checked: value });
+          update({ checked: value, ...(!value ? { monitorProjectIds: [] } : {}) });
         }}
       />
     );
@@ -30,5 +41,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
+export const NoProjects: Story = { args: { projects: [], monitorProjectIds: [] } };
+export const NotConfigured: Story = { args: { monitorConfigured: false, monitorProjectIds: [] } };
+export const NoHistory: Story = { args: { checked: false, monitorProjectIds: [] } };
 export const Saving: Story = { args: { saveState: "saving" } };
 export const SaveError: Story = { args: { error: "Could not save chat settings." } };

@@ -307,6 +307,56 @@ test("processTelegramUpdate stores ordinary group messages without replying", as
   });
 });
 
+test("a connection token in an audio caption is never recorded or monitored", async () => {
+  const backendClient = new RecordingTelegramBackendClient({ status: "telegram_user_unlinked" });
+  const replySender = new RecordingTelegramReplySender({ messageId: "45" });
+  const { from, chat, message_id } = telegramUpdate.message;
+  const message = {
+    from,
+    chat,
+    message_id,
+    audio: { file_id: "handle", file_unique_id: "track" },
+    caption: `/connect ${"a".repeat(43)}`,
+  };
+  const result = await processTelegramUpdate(
+    { update_id: 3, message },
+    { backendClient, replySender },
+  );
+  assert.equal(result.kind, "reply_sent");
+  assert.equal(backendClient.lastRecordMessageRequest, null);
+  assert.equal(backendClient.lastAgentRunRequest, null);
+});
+
+test("passive tracks and WAV documents only forward monitoring metadata, never file handles", async () => {
+  const track = { file_id: "raw-handle", file_unique_id: "stable-track", title: "Autumn" };
+  for (const [media, fileName] of [
+    [{ audio: track }, "Autumn"],
+    [
+      { document: { ...track, file_name: "mix.WAV", mime_type: "application/octet-stream" } },
+      "mix.WAV",
+    ],
+  ] as const) {
+    const backendClient = new RecordingTelegramBackendClient(
+      { status: "telegram_user_unlinked" },
+      agentRunResponse,
+    );
+    const replySender = new RecordingTelegramReplySender({ messageId: "45" });
+    const { from, chat, message_id } = telegramUpdate.message;
+    const result = await processTelegramUpdate(
+      { update_id: 3, message: { from, chat, message_id, ...media } },
+      { backendClient, replySender },
+    );
+    assert.equal(result.kind, "message_observed");
+    assert.deepEqual(backendClient.lastRecordMessageRequest?.body.audio, {
+      fileName,
+      fileUniqueId: track.file_unique_id,
+    });
+    assert.equal(backendClient.lastRecordMessageRequest?.body.text, "");
+    assert.equal(backendClient.lastAgentRunRequest, null);
+    assert.equal(replySender.lastAction, null);
+  }
+});
+
 test("processTelegramUpdate does not block ordinary messages when history storage fails", async () => {
   const backendClient = new RecordingTelegramBackendClient(
     {

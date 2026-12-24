@@ -1,0 +1,41 @@
+"""Install a paused, local-only monitor job with the Hermes Python environment."""
+import os
+from pathlib import Path
+
+from cron.jobs import create_job, list_jobs
+from hermes_constants import get_hermes_home
+from hermes_cli.config import load_config_readonly
+
+
+def install() -> None:
+    if not os.environ.get("HERMES_HOME"):
+        raise SystemExit("Set HERMES_HOME to the dedicated monitor profile")
+    home = get_hermes_home()
+    cfg = load_config_readonly()
+    if (cfg["memory"]["memory_enabled"] or cfg["memory"]["user_profile_enabled"]
+            or cfg["auxiliary"]["background_review"]["enabled"]
+            or cfg.get("mcp_servers") or cfg["memory"].get("provider")):
+        raise SystemExit("Use the dedicated tool-free monitor configuration")
+    source = Path(__file__).resolve().parent
+    name = "tAsk audio review"
+    if any(job.get("name") == name for job in list_jobs(include_disabled=True, include_paused=True)):
+        raise SystemExit("Monitor already installed")
+    path = home / "scripts" / "task_monitor.py"
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    content = (source / path.name).read_bytes()
+    if path.exists():
+        if path.read_bytes() != content:
+            raise SystemExit("A different script already exists at the target path")
+    else:
+        with path.open("xb") as target:
+            target.write(content)
+    job = create_job(
+        name=name, schedule="every 1m", deliver="local", enabled_toolsets=[],
+        script=path.name, prompt=(source / "prompt.txt").read_text(encoding="utf-8"),
+        catch_up=False, paused=True, paused_reason="Verify tAsk workspace and model setup",
+    )
+    print("Created paused tAsk monitor", job["id"])
+
+
+if __name__ == "__main__":
+    install()

@@ -446,3 +446,24 @@ for (const form of ["createitemform", "subtaskform"]) {
     await expect(page.getByRole("button", { name: "Audio", exact: true })).toBeVisible();
   });
 }
+
+test("Hermes monitor selection follows chat history consent", async ({ page }) => {
+  await openStory(page, "pages-chatsettings--default");
+  const north = page.getByRole("checkbox", { name: "North" });
+  const beacon = page.getByRole("checkbox", { name: "Beacon" });
+  await expect(north).toBeChecked();
+  await beacon.press("Space");
+  await expect(beacon).toBeChecked();
+  await expect(north).toBeChecked();
+  await page.getByRole("button", { name: "Stop monitoring and clear queue" }).click();
+  await expect(north).not.toBeChecked();
+  await expect(beacon).not.toBeChecked();
+  await north.click();
+  const history = page.getByRole("switch");
+  await history.click();
+  await expect(north).toHaveCount(0);
+  await history.click();
+  await expect(north).not.toBeChecked();
+  await openStory(page, "pages-chatsettings--not-configured");
+  await expect(beacon).toBeDisabled();
+});

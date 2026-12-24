@@ -1,6 +1,7 @@
 "use client";
 
-import { Card, Flex, Switch, Text } from "@radix-ui/themes";
+import { Button, Card, CheckboxGroup, Flex, Switch, Text } from "@radix-ui/themes";
+import type { ProjectSummary } from "@task/api-client";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import { useI18n } from "../../i18n/i18n.js";
@@ -13,6 +14,10 @@ export function ChatSettings({
   checked,
   saveState,
   updateHistoryAccess,
+  projects,
+  monitorConfigured,
+  monitorProjectIds,
+  updateMonitorProjects,
 }: Readonly<{
   backLink: (children: ReactNode) => ReactNode;
   chatName: string;
@@ -20,6 +25,10 @@ export function ChatSettings({
   checked: boolean | null;
   saveState: "idle" | "saving" | "saved";
   updateHistoryAccess: (checked: boolean) => void;
+  projects: readonly Pick<ProjectSummary, "id" | "title">[];
+  monitorProjectIds: string[];
+  monitorConfigured: boolean;
+  updateMonitorProjects: (ids: string[]) => void;
 }>): ReactNode {
   const { t } = useI18n();
 
@@ -58,6 +67,56 @@ export function ChatSettings({
               disabled={saveState === "saving"}
               onCheckedChange={(checked) => void updateHistoryAccess(checked)}
             />
+          </Flex>
+        </Card>
+      )}
+      {checked === true && (
+        <Card className="panel">
+          <Flex direction="column" gap="3">
+            <Text weight="bold" id="monitor-projects">
+              {t("integrations.monitorTitle")}
+            </Text>
+            <Text color="gray" size="2">
+              {t("integrations.monitorDescription")}
+            </Text>
+            {!monitorConfigured && <Text size="2">{t("integrations.monitorUnavailable")}</Text>}
+            {monitorProjectIds.length > 0 && (
+              <Flex>
+                <Button
+                  size="1"
+                  variant="soft"
+                  type="button"
+                  disabled={saveState === "saving"}
+                  onClick={() => updateMonitorProjects([])}
+                >
+                  {t("integrations.monitorStop")}
+                </Button>
+              </Flex>
+            )}
+            {projects.length === 0 ? (
+              <Text size="2">{t("integrations.monitorEmpty")}</Text>
+            ) : (
+              <CheckboxGroup.Root
+                aria-labelledby="monitor-projects"
+                value={monitorProjectIds}
+                disabled={saveState === "saving"}
+                onValueChange={updateMonitorProjects}
+              >
+                {projects.map((project) => (
+                  <CheckboxGroup.Item
+                    key={project.id}
+                    value={project.id}
+                    disabled={
+                      saveState === "saving" ||
+                      !monitorConfigured ||
+                      (monitorProjectIds.length >= 8 && !monitorProjectIds.includes(project.id))
+                    }
+                  >
+                    {project.title}
+                  </CheckboxGroup.Item>
+                ))}
+              </CheckboxGroup.Root>
+            )}
           </Flex>
         </Card>
       )}

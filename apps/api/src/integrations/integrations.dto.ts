@@ -1,10 +1,11 @@
 import { BadRequestException, type PipeTransform } from "@nestjs/common";
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import {
   type IntegrationPlugin,
   integrationAuthKinds,
   integrationCapabilityKinds,
 } from "@task/integration-sdk";
+import { z } from "zod";
 import type {
   IntegrationCatalogItem,
   TelegramConnectionSettings,
@@ -80,7 +81,12 @@ export class TelegramConnectionSettingsDto implements TelegramConnectionSettings
   @ApiProperty()
   readonly conversationHistoryAccess: boolean;
 
+  @ApiPropertyOptional({ type: [String], maxItems: 8, uniqueItems: true })
+  readonly monitorProjectIds?: string[];
+  @ApiPropertyOptional({ type: Boolean }) readonly monitorConfigured?: boolean;
   constructor(value: TelegramConnectionSettings) {
+    if (value.monitorConfigured !== undefined) this.monitorConfigured = value.monitorConfigured;
+    if (value.monitorProjectIds !== undefined) this.monitorProjectIds = value.monitorProjectIds;
     this.conversationHistoryAccess = value.conversationHistoryAccess;
   }
 }
@@ -113,6 +119,13 @@ export class WorkspaceIntegrationConnectionDto implements WorkspaceIntegrationCo
 export class UpdateTelegramConnectionSettingsDto implements UpdateTelegramConnectionSettingsInput {
   @ApiProperty()
   readonly conversationHistoryAccess: boolean = false;
+  @ApiPropertyOptional({
+    type: [String],
+    maxItems: 8,
+    uniqueItems: true,
+    description: "Select active projects to monitor audio in this chat. Empty disables monitoring.",
+  })
+  readonly monitorProjectIds?: string[];
 }
 
 export class ParseUpdateTelegramConnectionSettingsBodyPipe
@@ -129,7 +142,18 @@ export class ParseUpdateTelegramConnectionSettingsBodyPipe
     if (typeof conversationHistoryAccess !== "boolean") {
       throw new BadRequestException("conversationHistoryAccess must be a boolean.");
     }
-    return { conversationHistoryAccess };
+    if (!("monitorProjectIds" in value)) return { conversationHistoryAccess };
+    const result = z.array(z.uuid().toLowerCase()).max(8).safeParse(value.monitorProjectIds);
+    if (
+      !result.success ||
+      new Set(result.data).size !== result.data.length ||
+      (!conversationHistoryAccess && result.data.length > 0)
+    ) {
+      throw new BadRequestException(
+        "Monitoring requires history access and up to eight distinct project IDs.",
+      );
+    }
+    return { conversationHistoryAccess, monitorProjectIds: result.data };
   }
 }
 

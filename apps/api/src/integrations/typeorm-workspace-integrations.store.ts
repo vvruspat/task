@@ -11,6 +11,11 @@ import {
   WorkspaceIntegrationEntity,
   WorkspaceMemberEntity,
 } from "../persistence/entities/index.js";
+import { monitorConfig } from "../telegram/telegram-monitor.config.js";
+import {
+  listMonitorProjects,
+  replaceMonitorProjects,
+} from "../telegram/telegram-monitor-settings.js";
 import type {
   UpdateTelegramConnectionSettingsInput,
   WorkspaceIntegration,
@@ -48,41 +53,48 @@ export class TypeOrmWorkspaceIntegrationsStore implements WorkspaceIntegrationsS
     if (integrations.length === 0) return [];
 
     const integrationIds = integrations.map((integration) => integration.id);
-    const [connections, telegramChats, subscriptionCounts, deliveryCounts, webhookCounts] =
-      await Promise.all([
-        dataSource.getRepository(IntegrationConnectionEntity).find({
-          order: { createdAt: "ASC" },
-          where: { workspaceIntegrationId: In(integrationIds) },
-        }),
-        dataSource.getRepository(TelegramChatEntity).find({ where: { workspaceId } }),
-        dataSource
-          .getRepository(IntegrationSubscriptionEntity)
-          .createQueryBuilder("subscription")
-          .innerJoin(
-            IntegrationConnectionEntity,
-            "connection",
-            "connection.id = subscription.connectionId",
-          )
-          .select("connection.workspaceIntegrationId", "integrationId")
-          .addSelect("subscription.status", "status")
-          .addSelect("COUNT(*)", "count")
-          .where("connection.workspaceIntegrationId IN (:...integrationIds)", { integrationIds })
-          .groupBy("connection.workspaceIntegrationId")
-          .addGroupBy("subscription.status")
-          .getRawMany<IntegrationStatusCountRow>(),
-        countByInstallationAndStatus(
-          dataSource,
-          IntegrationEventDeliveryEntity,
-          "delivery",
-          integrationIds,
-        ),
-        countByInstallationAndStatus(
-          dataSource,
-          IntegrationWebhookReceiptEntity,
-          "webhook",
-          integrationIds,
-        ),
-      ]);
+    const [
+      connections,
+      telegramChats,
+      subscriptionCounts,
+      deliveryCounts,
+      webhookCounts,
+      monitors,
+    ] = await Promise.all([
+      dataSource.getRepository(IntegrationConnectionEntity).find({
+        order: { createdAt: "ASC" },
+        where: { workspaceIntegrationId: In(integrationIds) },
+      }),
+      dataSource.getRepository(TelegramChatEntity).find({ where: { workspaceId } }),
+      dataSource
+        .getRepository(IntegrationSubscriptionEntity)
+        .createQueryBuilder("subscription")
+        .innerJoin(
+          IntegrationConnectionEntity,
+          "connection",
+          "connection.id = subscription.connectionId",
+        )
+        .select("connection.workspaceIntegrationId", "integrationId")
+        .addSelect("subscription.status", "status")
+        .addSelect("COUNT(*)", "count")
+        .where("connection.workspaceIntegrationId IN (:...integrationIds)", { integrationIds })
+        .groupBy("connection.workspaceIntegrationId")
+        .addGroupBy("subscription.status")
+        .getRawMany<IntegrationStatusCountRow>(),
+      countByInstallationAndStatus(
+        dataSource,
+        IntegrationEventDeliveryEntity,
+        "delivery",
+        integrationIds,
+      ),
+      countByInstallationAndStatus(
+        dataSource,
+        IntegrationWebhookReceiptEntity,
+        "webhook",
+        integrationIds,
+      ),
+      listMonitorProjects(dataSource.manager, workspaceId),
+    ]);
 
     const connectionsByIntegrationId = groupConnectionsByIntegrationId(connections);
     const telegramChatsByProviderAccountId = new Map(
@@ -95,6 +107,7 @@ export class TypeOrmWorkspaceIntegrationsStore implements WorkspaceIntegrationsS
           integration,
           connectionsByIntegrationId.get(integration.id) ?? [],
           telegramChatsByProviderAccountId,
+          monitors,
         ),
       ]),
     );
@@ -179,16 +192,35 @@ export class TypeOrmWorkspaceIntegrationsStore implements WorkspaceIntegrationsS
       });
       if (connection === null) return { status: "connection_not_found" };
       const chatRepository = manager.getRepository(TelegramChatEntity);
-      const chat = await chatRepository.findOneBy({
-        telegramChatId: connection.providerAccountId,
-        workspaceId,
+      const chat = await chatRepository.findOne({
+        lock: { mode: "pessimistic_write" },
+        where: {
+          telegramChatId: connection.providerAccountId,
+          workspaceId,
+        },
       });
       if (chat === null) return { status: "connection_not_found" };
+      if (input.monitorProjectIds?.length) {
+        if (integration.status !== "connected" || connection.status !== "connected")
+          return { status: "connection_not_found" };
+        if (monitorConfig()?.workspaceId !== workspaceId || !chat.historyAccessEnabled)
+          return { status: "forbidden" };
+      }
       chat.historyAccessEnabled = input.conversationHistoryAccess;
       await chatRepository.save(chat);
+      if (!input.conversationHistoryAccess || input.monitorProjectIds !== undefined) {
+        await replaceMonitorProjects(
+          manager,
+          chat,
+          connection,
+          userId,
+          input.conversationHistoryAccess ? (input.monitorProjectIds ?? []) : [],
+        );
+      }
+      const projects = (await listMonitorProjects(manager, workspaceId)).get(connectionId) ?? [];
       return {
         status: "updated",
-        connection: mapWorkspaceIntegrationConnection(integration, connection, chat),
+        connection: mapWorkspaceIntegrationConnection(integration, connection, chat, projects),
       };
     });
   }
@@ -229,6 +261,7 @@ function createOperationalSnapshot(
   integration: WorkspaceIntegration,
   connections: IntegrationConnectionEntity[],
   telegramChatsByProviderAccountId: ReadonlyMap<string, TelegramChatEntity>,
+  monitors: ReadonlyMap<string, string[]>,
 ): WorkspaceIntegrationOperationalSnapshot {
   return {
     connection: summarizeIntegrationConnections(connections),
@@ -237,6 +270,7 @@ function createOperationalSnapshot(
         integration,
         connection,
         telegramChatsByProviderAccountId.get(connection.providerAccountId) ?? null,
+        monitors.get(connection.id) ?? [],
       ),
     ),
     deliveries: {
@@ -267,6 +301,7 @@ function mapWorkspaceIntegrationConnection(
   integration: Pick<WorkspaceIntegration, "pluginKey">,
   connection: IntegrationConnectionEntity,
   telegramChat: TelegramChatEntity | null,
+  monitorProjectIds: string[],
 ): WorkspaceIntegrationConnection {
   return {
     connectedAt: connection.connectedAt,
@@ -277,7 +312,13 @@ function mapWorkspaceIntegrationConnection(
     status: connection.status,
     telegramSettings:
       integration.pluginKey === "telegram" && telegramChat !== null
-        ? { conversationHistoryAccess: telegramChat.historyAccessEnabled }
+        ? {
+            conversationHistoryAccess: telegramChat.historyAccessEnabled,
+            monitorProjectIds,
+            monitorConfigured:
+              monitorConfig()?.workspaceId === telegramChat.workspaceId &&
+              connection.status === "connected",
+          }
         : null,
   };
 }

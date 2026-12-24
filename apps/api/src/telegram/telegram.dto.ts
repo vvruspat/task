@@ -1,7 +1,9 @@
 import { BadRequestException, type PipeTransform } from "@nestjs/common";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { z } from "zod";
 import type {
   LinkedTelegramIdentity,
+  ObservedAudio,
   RecordTelegramChatMessageInput,
   RecordTelegramChatMessageResult,
   ResolveTelegramContextInput,
@@ -87,7 +89,14 @@ export class ParseTelegramConfirmationCallbackBodyPipe
   }
 }
 
+export class ObservedAudioDto implements ObservedAudio {
+  @ApiProperty({ maxLength: 256 }) readonly fileUniqueId: string = "";
+  @ApiProperty({ maxLength: 512 }) readonly fileName: string = "";
+}
+
 export class RecordTelegramChatMessageDto implements RecordTelegramChatMessageInput {
+  @ApiPropertyOptional({ type: ObservedAudioDto })
+  readonly audio?: ObservedAudioDto;
   @ApiProperty({ example: "-100987654321" })
   readonly telegramChatId: string = "";
 
@@ -126,7 +135,13 @@ export class ParseRecordTelegramChatMessageBodyPipe
 
 export class RecordTelegramChatMessageResultDto implements RecordTelegramChatMessageResult {
   @ApiProperty({
-    enum: ["stored", "duplicate", "history_access_disabled", "telegram_chat_unlinked"],
+    enum: [
+      "stored",
+      "monitoring_disabled",
+      "duplicate",
+      "history_access_disabled",
+      "telegram_chat_unlinked",
+    ],
   })
   readonly status: RecordTelegramChatMessageResult["status"];
 
@@ -314,7 +329,20 @@ function parseRecordTelegramChatMessageInput(value: unknown): RecordTelegramChat
     "senderDisplayName",
     maxTelegramSenderDisplayNameLength,
   );
-  const text = readRequiredTrimmedString(value, "text", maxTelegramMessageTextLength);
+  const audio = z
+    .strictObject({
+      fileUniqueId: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/u),
+      fileName: z.string().trim().min(1).max(512),
+    })
+    .optional()
+    .safeParse(value["audio"]);
+  if (!audio.success || (audio.data !== undefined && value["senderIsBot"] !== false)) {
+    throw new BadRequestException("Invalid Telegram audio metadata.");
+  }
+  const text =
+    audio.data !== undefined && value["text"] === ""
+      ? ""
+      : readRequiredTrimmedString(value, "text", maxTelegramMessageTextLength);
   const senderIsBot = value["senderIsBot"];
   if (typeof senderIsBot !== "boolean") {
     throw new BadRequestException("Telegram senderIsBot must be a boolean.");
@@ -328,6 +356,7 @@ function parseRecordTelegramChatMessageInput(value: unknown): RecordTelegramChat
     senderTelegramId: readTelegramId(value, "senderTelegramId", telegramUserIdPattern),
     senderDisplayName,
     senderIsBot,
+    ...(audio.data === undefined ? {} : { audio: audio.data }),
     text,
     sentAt: readOptionalIsoDate(value, "sentAt"),
   };
