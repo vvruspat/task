@@ -6,6 +6,7 @@ import type {
 } from "../persistence/types/core-persistence.types.js";
 
 export type CreateTelegramAgentRunInput = {
+  ambient?: boolean;
   telegramId: string;
   telegramChatId: string;
   telegramThreadId?: string | null;

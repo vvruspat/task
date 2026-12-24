@@ -32,6 +32,7 @@ import type {
   MonitorPoll,
   MonitorResult,
   MonitorRuleRequest,
+  MonitorRuleResult,
 } from "./telegram-monitor.contracts.js";
 // biome-ignore lint/style/useImportType: Nest requires the provider value for injection.
 import { TypeOrmTelegramContextStore } from "./typeorm-telegram-context.store.js";
@@ -46,12 +47,14 @@ class MonitorContextDto implements MonitorContext {
   @ApiProperty({ type: [String] }) readonly projects: string[] = [];
 }
 export class MonitorPollDto implements MonitorPoll {
+  @ApiPropertyOptional() readonly scheduled?: boolean;
   @ApiPropertyOptional() readonly automation?: boolean;
   @ApiProperty() readonly wakeAgent: boolean;
   @ApiProperty({ type: String, nullable: true }) readonly batchId: string | null;
   @ApiProperty({ type: MonitorContextDto, nullable: true })
   readonly context: MonitorContextDto | null;
   constructor(batch: MonitorBatch | null) {
+    if (batch?.scheduled) this.scheduled = true;
     if (batch?.automation) this.automation = true;
     this.wakeAgent = batch !== null;
     this.batchId = batch?.batchId ?? null;
@@ -109,10 +112,14 @@ export class TelegramMonitorDelivery {
         body: JSON.stringify({
           chat_id: target.chatId,
           text,
-          reply_parameters: {
-            message_id: Number(target.messageId),
-            allow_sending_without_reply: false,
-          },
+          ...(target.messageId === null
+            ? {}
+            : {
+                reply_parameters: {
+                  message_id: Number(target.messageId),
+                  allow_sending_without_reply: false,
+                },
+              }),
           ...(target.threadId === null ? {} : { message_thread_id: Number(target.threadId) }),
           link_preview_options: { is_disabled: true },
         }),
@@ -134,6 +141,9 @@ export class TelegramMonitorService {
     private readonly delivery: TelegramMonitorDelivery,
   ) {}
   async manage(request: MonitorRuleRequest): Promise<string> {
+    return (await this.manageResult(request)).message;
+  }
+  async manageResult(request: MonitorRuleRequest): Promise<MonitorRuleResult> {
     return this.store.manageMonitorRules(request);
   }
   async poll(secret: unknown): Promise<MonitorPollDto> {

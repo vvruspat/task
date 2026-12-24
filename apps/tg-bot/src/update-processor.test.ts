@@ -268,6 +268,46 @@ test("processTelegramUpdate ignores a duplicate update while its agent run is ac
   assert.equal(replySender.lastAction, null);
 });
 
+test("owner text can go to Hermes without a mention, progress chatter or a mandatory reply", async () => {
+  for (const responseText of ["", "Готово"]) {
+    const backendClient = new RecordingTelegramBackendClient(
+      {
+        status: "resolved",
+        userId: agentRunResponse.userId,
+        workspaceId: agentRunResponse.workspaceId,
+        defaultProjectId: null,
+      },
+      { ...agentRunResponse, responseText },
+      null,
+      { status: "stored", routeToHermes: true },
+    );
+    const replySender = new RecordingTelegramReplySender({ messageId: "45" });
+    const message = {
+      ...telegramUpdate.message,
+      document: undefined,
+      entities: [],
+      text: "Гермес, возьми это на себя",
+    };
+    await processTelegramUpdate(
+      { ...telegramUpdate, message: { ...message, forward_origin: { type: "user" } } },
+      { backendClient, replySender },
+    );
+    assert.deepEqual([backendClient.lastAgentRunRequest], [null]);
+    const result = await processTelegramUpdate(
+      { ...telegramUpdate, message },
+      { backendClient, replySender },
+    );
+    assert.equal(result.kind, responseText ? "agent_run_reply_sent" : "message_observed");
+    const request = backendClient.lastAgentRunRequest;
+    assert.equal(request?.body.ambient, true);
+    assert.equal(request?.body.inputText, message.text);
+    assert.deepEqual(
+      replySender.sends.map((action) => action.text),
+      responseText ? [responseText] : [],
+    );
+  }
+});
+
 test("processTelegramUpdate stores ordinary group messages without replying", async () => {
   const backendClient = new RecordingTelegramBackendClient(
     {

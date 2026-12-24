@@ -1,6 +1,6 @@
 # Agent and MCP design
 
-See [Hermes monitoring](./hermes-monitoring.md) for the separate opt-in background path, project permissions and rollout stages.
+See [Hermes in Telegram](./hermes-monitoring.md) for interactive routing, background rules, timed posts, permissions and rollout.
 
 ## Role of the agent
 
@@ -23,6 +23,8 @@ The agent must not:
 - trust Telegram username as identity.
 
 ## MCP in the Web and Telegram agent
+
+In the configured Telegram workspace Hermes handles requests before legacy command parsing. A signed request starts an isolated worker with a short-lived MCP session bound to the initiating user, chat and topic. The API owns authorization and delivery. A failed turn never falls back to another agent.
 
 Each OpenRouter run opens a scoped MCP session inside the API using the SDK's in-memory transport. The runtime discovers tools with `tools/list` and executes them with `tools/call`. External MCP clients connect to the standalone server over stdio. Both entry points use the same task mutation handlers and task field schemas.
 

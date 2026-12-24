@@ -70,6 +70,7 @@ export class TypeOrmAgentRunStore implements AgentRunStore {
       userId: identity.userId,
       defaultProjectId: chat.defaultProjectId,
       conversationHistoryAccess: chat.historyAccessEnabled,
+      ...(input.ambient ? { owner: membership.role === "owner" } : {}),
     };
   }
 

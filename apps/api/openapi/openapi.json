@@ -10464,6 +10464,10 @@
       "CreateTelegramAgentRunDto": {
         "type": "object",
         "properties": {
+          "ambient": {
+            "type": "boolean",
+            "description": "Owner message without an explicit bot invocation"
+          },
           "telegramId": {
             "type": "string",
             "example": "123456789"
@@ -11257,6 +11261,9 @@
               "history_access_disabled",
               "telegram_chat_unlinked"
             ]
+          },
+          "routeToHermes": {
+            "type": "boolean"
           }
         },
         "required": ["status"]
@@ -11411,6 +11418,9 @@
       "MonitorPollDto": {
         "type": "object",
         "properties": {
+          "scheduled": {
+            "type": "boolean"
+          },
           "automation": {
             "type": "boolean"
           },

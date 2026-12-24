@@ -85,6 +85,7 @@ export type RecordTelegramChatMessageInput = {
 };
 
 export type RecordTelegramChatMessageResult = {
+  routeToHermes?: boolean;
   status:
     | "stored"
     | "monitoring_disabled"

@@ -23,18 +23,20 @@ import type {
   TelegramIdentityLinkStatus,
 } from "./telegram.contracts.js";
 import type { TelegramContextStore } from "./telegram.store.js";
-import { monitorConfig } from "./telegram-monitor.config.js";
+import { hermesTelegramEnabled, monitorConfig } from "./telegram-monitor.config.js";
 import type {
   MonitorBatch,
   MonitorDecision,
   MonitorDestination,
   MonitorRuleRequest,
+  MonitorRuleResult,
 } from "./telegram-monitor.contracts.js";
 import {
   finishMonitorBatch,
   manageMonitorRules,
   matchingRuleIds,
   takeMonitorContext,
+  telegramConnectionJoin,
 } from "./telegram-monitor.store.js";
 
 @Injectable()
@@ -196,6 +198,22 @@ export class TypeOrmTelegramContextStore implements TelegramContextStore {
             [rules, message.id, attachment],
           );
         }
+        if (
+          input.observation &&
+          !input.senderIsBot &&
+          input.text &&
+          !input.text.startsWith("/") &&
+          hermesTelegramEnabled(chat.workspaceId)
+        ) {
+          const [owner] = await entityManager.query<{ found: boolean }[]>(
+            `SELECT true AS found FROM telegram_chats c ${telegramConnectionJoin}
+             JOIN workspace_members u ON u.workspace_id=c.workspace_id AND u.role='owner'
+             JOIN telegram_identities t ON t.user_id=u.user_id
+             WHERE c.id=$1 AND t.telegram_id=$2 LIMIT 1`,
+            [chat.id, input.senderTelegramId],
+          );
+          if (owner?.found) return { status: "stored", routeToHermes: true };
+        }
         return { status: "stored" };
       });
     } catch (error: unknown) {
@@ -209,7 +227,7 @@ export class TypeOrmTelegramContextStore implements TelegramContextStore {
     return db.transaction(work);
   }
 
-  async manageMonitorRules(input: MonitorRuleRequest): Promise<string> {
+  async manageMonitorRules(input: MonitorRuleRequest): Promise<MonitorRuleResult> {
     return this.monitorTransaction((manager) => manageMonitorRules(manager, input));
   }
   async takeMonitorContext(workspaceId: string): Promise<MonitorBatch | null> {

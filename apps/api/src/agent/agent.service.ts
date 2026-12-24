@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import type { ConfirmationRequestSummaryDto } from "../confirmations/confirmations.dto.js";
 import type { ConfirmationsService } from "../confirmations/confirmations.service.js";
+import { hermesTelegramEnabled } from "../telegram/telegram-monitor.config.js";
 import type { TelegramMonitorService } from "../telegram/telegram-monitor.controller.js";
 import { parseMonitorCommand } from "../telegram/telegram-monitor-rules.js";
 import type {
@@ -42,6 +43,7 @@ export class AgentService {
     private readonly agentRuntime: AgentRuntime,
     private readonly confirmationsService: ConfirmationsService,
     private readonly monitor?: Pick<TelegramMonitorService, "manage">,
+    private readonly hermes?: AgentRuntime,
   ) {}
 
   async createTelegramRun(
@@ -62,18 +64,29 @@ export class AgentService {
       throw new ForbiddenException("Telegram user is not a member of the chat workspace.");
     }
 
+    const useHermes = hermesTelegramEnabled(context.workspaceId);
+    if (useHermes && !this.hermes)
+      throw new ServiceUnavailableException("Hermes is not connected.");
+    if (
+      input.ambient &&
+      (!useHermes || !context.owner || !context.conversationHistoryAccess || !input.sourceMessageId)
+    ) {
+      throw new ForbiddenException("Unaddressed Telegram message is not eligible.");
+    }
     const sourceThreadId = telegramConversationThreadId(
       input.telegramChatId,
       input.telegramThreadId,
     );
 
+    // Do not copy unaddressed chat text into the workspace-wide agent run log.
+    const auditText = input.ambient ? "[Telegram · без упоминания]" : input.inputText;
     if (input.sourceMessageId !== undefined && input.sourceMessageId !== null) {
       const claim = await this.agentRunStore.claimTelegramRun({
         workspaceId: context.workspaceId,
         userId: context.userId,
         sourceThreadId,
         sourceMessageId: input.sourceMessageId,
-        inputText: input.inputText,
+        inputText: auditText,
       });
 
       if (claim.status === "existing") {
@@ -82,7 +95,8 @@ export class AgentService {
     }
 
     onProgress?.({ id: "request", label: "Готовлю запрос", state: "running" });
-    const command = parseMonitorCommand(input.inputText);
+    const command = useHermes ? null : parseMonitorCommand(input.inputText);
+    const runtime = useHermes && this.hermes ? this.hermes : this.agentRuntime;
     const runtimeResult = sanitizeAgentRuntimeResult(
       command && this.monitor && input.sourceMessageId
         ? {
@@ -102,7 +116,7 @@ export class AgentService {
             error: null,
             toolCalls: [],
           }
-        : await this.agentRuntime.handleTelegramRequest({
+        : await runtime.handleTelegramRequest({
             input,
             context: {
               workspaceId: context.workspaceId,
@@ -121,7 +135,7 @@ export class AgentService {
       userId: context.userId,
       sourceThreadId,
       sourceMessageId: input.sourceMessageId ?? null,
-      inputText: input.inputText,
+      inputText: auditText,
       runtimeResult,
     });
 

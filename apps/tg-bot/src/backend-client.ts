@@ -393,7 +393,13 @@ function readRecordTelegramChatMessageResponse(value: unknown): RecordTelegramCh
   ) {
     throw new TelegramBackendClientError("Telegram chat message record status is invalid.");
   }
-  return { status };
+  if (record["routeToHermes"] !== undefined && typeof record["routeToHermes"] !== "boolean") {
+    throw new TelegramBackendClientError("Invalid Telegram agent routing flag.");
+  }
+  return {
+    status,
+    ...(status === "stored" && record["routeToHermes"] === true ? { routeToHermes: true } : {}),
+  };
 }
 
 function readRecord(value: unknown, label: string): Record<string, unknown> {

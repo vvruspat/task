@@ -15,6 +15,8 @@ import type {
   MonitorTool,
 } from "../telegram/telegram-monitor.contracts.js";
 // biome-ignore lint/style/useImportType: Nest constructor injection requires the provider value.
+import { HermesTelegramRuntime } from "./hermes-telegram.runtime.js";
+// biome-ignore lint/style/useImportType: Nest constructor injection requires the provider value.
 import { MonitorMcpService } from "./monitor-mcp.service.js";
 
 export class MonitorSessionRequestDto implements MonitorSessionRequest {
@@ -37,7 +39,10 @@ export class MonitorSessionDto implements MonitorSession {
 @ApiTags("telegram")
 @Controller("internal/telegram/monitor")
 export class MonitorMcpController {
-  constructor(private readonly service: MonitorMcpService) {}
+  constructor(
+    private readonly service: MonitorMcpService,
+    private readonly hermes: HermesTelegramRuntime,
+  ) {}
   @Post("session")
   @HttpCode(200)
   @Header("Cache-Control", "no-store")
@@ -61,7 +66,10 @@ export class MonitorMcpController {
     @Body() body: unknown,
     @Res() reply: FastifyReply,
   ): Promise<void> {
-    const response = await this.service.handle(authorization, body);
+    const response =
+      typeof authorization === "string" && authorization.startsWith("Bearer turn-")
+        ? await this.hermes.handleMcp(authorization.slice(7), body)
+        : await this.service.handle(authorization, body);
     await reply
       .code(response.status)
       .header("Cache-Control", "no-store")

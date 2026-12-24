@@ -96,6 +96,9 @@ export class TelegramAgentRunPhotoAttachmentDto implements TelegramAgentRunPhoto
 
 @ApiExtraModels(TelegramAgentRunDocumentAttachmentDto, TelegramAgentRunPhotoAttachmentDto)
 export class CreateTelegramAgentRunDto implements CreateTelegramAgentRunInput {
+  @ApiPropertyOptional({ description: "Owner message without an explicit bot invocation" })
+  readonly ambient?: boolean;
+
   @ApiProperty({ example: "123456789" })
   readonly telegramId: string = "";
 
@@ -425,7 +428,11 @@ export function parseCreateTelegramAgentRunInput(value: unknown): CreateTelegram
     throw new BadRequestException("Agent request payload must be an object.");
   }
 
+  if ("ambient" in value && typeof value["ambient"] !== "boolean") {
+    throw new BadRequestException("ambient must be a boolean.");
+  }
   return {
+    ...(value["ambient"] === true ? { ambient: true } : {}),
     telegramId: readPatternString(value, "telegramId", telegramUserIdPattern),
     telegramChatId: readPatternString(value, "telegramChatId", telegramChatIdPattern),
     telegramThreadId: readOptionalMatchingString(
