@@ -3,11 +3,19 @@ terminal:
   env_passthrough:
     - TASK_API_URL
     - HERMES_MONITOR_SECRET
+    - TASK_MONITOR_MODEL
+    - TASK_MONITOR_MODEL_URL
+    - TASK_MONITOR_MODEL_KEY
+    - TASK_HERMES_SOURCE
 memory:
   memory_enabled: false
   user_profile_enabled: false
 auxiliary:
   background_review:
     enabled: false
+# Expose the exact rule tools directly so the agent can verify its tool list.
+tools:
+  tool_search:
+    enabled: "off"
 platform_toolsets:
   cron: []

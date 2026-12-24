@@ -9,6 +9,7 @@ import type { TelegramContextStore } from "./telegram.store.js";
 import { TelegramMiniAppInitDataVerifier } from "./telegram-mini-app-init-data.verifier.js";
 import {
   TelegramMonitorController,
+  TelegramMonitorDelivery,
   TelegramMonitorService,
 } from "./telegram-monitor.controller.js";
 import { TypeOrmTelegramContextStore } from "./typeorm-telegram-context.store.js";
@@ -42,11 +43,12 @@ const telegramServiceProvider: Provider<TelegramService> = {
   controllers: [TelegramController, TelegramMiniAppController, TelegramMonitorController],
   providers: [
     TelegramMonitorService,
+    TelegramMonitorDelivery,
     BotSharedSecretGuard,
     TypeOrmTelegramContextStore,
     telegramMiniAppInitDataVerifierProvider,
     telegramServiceProvider,
   ],
-  exports: [TelegramService],
+  exports: [TelegramService, TelegramMonitorService, TypeOrmTelegramContextStore],
 })
 export class TelegramModule {}

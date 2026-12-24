@@ -20,6 +20,9 @@ export async function PATCH(request: Request): Promise<NextResponse> {
       await result.api.updateTelegramConnectionSettings({
         body: {
           conversationHistoryAccess: input.conversationHistoryAccess,
+          ...(input.preserveMonitorRules === undefined
+            ? {}
+            : { preserveMonitorRules: input.preserveMonitorRules }),
           ...(input.monitorProjectIds === undefined
             ? {}
             : { monitorProjectIds: input.monitorProjectIds }),
@@ -40,6 +43,8 @@ function isTelegramChatSettingsInput(value: unknown): value is TelegramChatSetti
     hasNonEmptyString(value, "workspaceId") &&
     hasNonEmptyString(value, "integrationId") &&
     hasNonEmptyString(value, "connectionId") &&
+    (value["preserveMonitorRules"] === undefined ||
+      typeof value["preserveMonitorRules"] === "boolean") &&
     (value["monitorProjectIds"] === undefined ||
       (Array.isArray(value["monitorProjectIds"]) &&
         value["monitorProjectIds"].every((id: unknown) => typeof id === "string"))) &&

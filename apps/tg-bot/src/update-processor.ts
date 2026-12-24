@@ -232,20 +232,17 @@ async function recordTelegramMessage(
 ): Promise<RecordTelegramChatMessageResponse | null> {
   const text = message.text?.trim() ?? "";
   const attachment = message.attachments[0];
-  const audio =
-    passive &&
-    !text.startsWith("/") &&
-    !message.sender.isBot &&
-    attachment?.kind === "document" &&
-    attachment.fileUniqueId &&
-    (attachment.mimeType?.toLowerCase().startsWith("audio/") ||
-      /\.(?:mp3|wav|flac|aiff?|m4a|ogg|opus)$/iu.test(attachment.fileName ?? ""))
-      ? {
-          fileUniqueId: attachment.fileUniqueId,
-          fileName: (attachment.fileName?.trim() || "audio").slice(0, 512),
-        }
-      : undefined;
-  if (!text && !audio) return null;
+  const description =
+    attachment?.kind === "photo"
+      ? "photo"
+      : attachment?.kind === "document"
+        ? ["document", attachment.mimeType, attachment.fileName]
+            .filter(Boolean)
+            .join(" ")
+            .slice(0, 512)
+        : null;
+  const observe = passive && !text.startsWith("/") && !message.sender.isBot;
+  if (!text && !(observe && description)) return null;
   return backendClient.recordTelegramChatMessage({
     body: {
       telegramChatId: message.chat.telegramChatId,
@@ -256,7 +253,7 @@ async function recordTelegramMessage(
       senderDisplayName: telegramSenderDisplayName(message.sender),
       senderIsBot: message.sender.isBot,
       text,
-      ...(audio ? { audio } : {}),
+      ...(observe ? { observation: { attachment: description } } : {}),
       sentAt: null,
     },
   });

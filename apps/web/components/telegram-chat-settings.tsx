@@ -61,7 +61,11 @@ export function TelegramChatSettings({
     void load();
   }, [load]);
 
-  const updateSettings = async (checked: boolean, monitorProjectIds?: string[]): Promise<void> => {
+  const updateSettings = async (
+    checked: boolean,
+    monitorProjectIds?: string[],
+    preserveMonitorRules?: boolean,
+  ): Promise<void> => {
     if (
       data === null ||
       integration === null ||
@@ -89,6 +93,7 @@ export function TelegramChatSettings({
           connectionId: connection.id,
           conversationHistoryAccess: checked,
           monitorProjectIds,
+          preserveMonitorRules,
           integrationId: integration.installation.id,
           workspaceId: data.workspace.id,
         }),
@@ -144,7 +149,8 @@ export function TelegramChatSettings({
       projects={[...(data?.projects ?? []), ...(data?.leftProjects ?? [])]}
       monitorConfigured={connection?.telegramSettings?.monitorConfigured ?? false}
       monitorProjectIds={connection?.telegramSettings?.monitorProjectIds ?? []}
-      updateMonitorProjects={(ids) => void updateSettings(true, ids)}
+      updateMonitorProjects={(ids) => void updateSettings(true, ids, true)}
+      stopMonitoring={() => void updateSettings(true, [])}
     />
   );
 }

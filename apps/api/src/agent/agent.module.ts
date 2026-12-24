@@ -22,6 +22,7 @@ import { TasksModule } from "../tasks/tasks.module.js";
 import { TasksService } from "../tasks/tasks.service.js";
 import { TelegramModule } from "../telegram/telegram.module.js";
 import { TelegramService } from "../telegram/telegram.service.js";
+import { TelegramMonitorService } from "../telegram/telegram-monitor.controller.js";
 import { WorkspacesModule } from "../workspaces/workspaces.module.js";
 import { WorkspacesService } from "../workspaces/workspaces.service.js";
 import { AgentController } from "./agent.controller.js";
@@ -36,6 +37,8 @@ import type { AgentRunStore } from "./agent.store.js";
 import { AgentChatsController } from "./agent-chats.controller.js";
 import { AgentRunsController } from "./agent-runs.controller.js";
 import { BackendAgentToolOperationDispatcher } from "./backend-agent-tool-dispatcher.js";
+import { MonitorMcpController } from "./monitor-mcp.controller.js";
+import { MonitorMcpService } from "./monitor-mcp.service.js";
 import { TypeOrmAgentRunStore } from "./typeorm-agent-run.store.js";
 import { WebAgentController } from "./web-agent.controller.js";
 
@@ -103,8 +106,9 @@ const agentServiceProvider: Provider<AgentService> = {
     agentRunStore: AgentRunStore,
     agentRuntime: AgentRuntime,
     confirmationsService: ConfirmationsService,
-  ): AgentService => new AgentService(agentRunStore, agentRuntime, confirmationsService),
-  inject: [TypeOrmAgentRunStore, agentRuntimeToken, ConfirmationsService],
+    monitor: TelegramMonitorService,
+  ): AgentService => new AgentService(agentRunStore, agentRuntime, confirmationsService, monitor),
+  inject: [TypeOrmAgentRunStore, agentRuntimeToken, ConfirmationsService, TelegramMonitorService],
 };
 
 @Module({
@@ -122,8 +126,15 @@ const agentServiceProvider: Provider<AgentService> = {
     TelegramModule,
     WorkspacesModule,
   ],
-  controllers: [AgentController, AgentChatsController, AgentRunsController, WebAgentController],
+  controllers: [
+    MonitorMcpController,
+    AgentController,
+    AgentChatsController,
+    AgentRunsController,
+    WebAgentController,
+  ],
   providers: [
+    MonitorMcpService,
     BotSharedSecretGuard,
     backendAgentToolOperationDispatcherProvider,
     agentRuntimeProvider,

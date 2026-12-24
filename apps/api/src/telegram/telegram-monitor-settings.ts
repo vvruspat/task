@@ -25,13 +25,27 @@ export async function listMonitorProjects(
   return new Map(rows.map((row) => [row.connectionId, row.projects]));
 }
 
-// Called with the chat row locked. Replacing the subscription also removes its pending data.
+// Connection timestamps distinguish a new authorization for the same Telegram chat.
+export async function discardOldMonitor(
+  manager: EntityManager,
+  chatId: string,
+  connectionId: string,
+): Promise<void> {
+  await manager.query(
+    `DELETE FROM telegram_monitors m WHERE chat_id=$1 AND NOT EXISTS
+    (SELECT 1 FROM integration_connections i WHERE i.id=$2 AND i.id=m.connection_id AND i.connected_at=m.connected_at)`,
+    [chatId, connectionId],
+  );
+}
+
+// The chat lock serializes scope changes with rule creation and passive ingress.
 export async function replaceMonitorProjects(
   manager: EntityManager,
   chat: TelegramChatEntity,
   connection: IntegrationConnectionEntity,
   userId: string,
   projectIds: string[],
+  preserveMonitorRules: boolean,
 ): Promise<void> {
   if (projectIds.length) {
     const current = await manager.query<{ id: string }[]>(
@@ -49,13 +63,28 @@ export async function replaceMonitorProjects(
     )
       return;
   }
-  await manager.query("DELETE FROM telegram_monitors WHERE chat_id=$1", [chat.id]);
-  if (projectIds.length === 0) return;
+  if (projectIds.length === 0 && !preserveMonitorRules) {
+    await manager.query("DELETE FROM telegram_monitors WHERE chat_id=$1", [chat.id]);
+    return;
+  }
   if (connection.status !== "connected" || !chat.historyAccessEnabled)
     throw new BadRequestException("Monitoring requires an active chat and history access.");
+  // Keep the rules on a project change, but invalidate all work prepared with the previous scope.
+  await discardOldMonitor(manager, chat.id, connection.id);
+  await manager.query(
+    "DELETE FROM telegram_monitor_events e USING telegram_monitor_rules r WHERE r.chat_id=$1 AND e.rule_id=r.id",
+    [chat.id],
+  );
+  await manager.query(
+    "UPDATE telegram_monitor_rules SET automation=false, allowed_tools=NULL,allowed_writes=NULL,allow_reply=false, project_scope=NULL WHERE chat_id=$1 AND automation",
+    [chat.id],
+  );
+  await manager.query("DELETE FROM telegram_monitor_projects WHERE chat_id=$1", [chat.id]);
+  if (!projectIds.length) return;
   await manager.query(
     `INSERT INTO telegram_monitors (chat_id,workspace_id,connection_id,enabled_by,connected_at)
- SELECT $1,$2,id,$3,connected_at FROM integration_connections WHERE id=$4 AND status='connected'`,
+ SELECT $1,$2,id,$3,connected_at FROM integration_connections WHERE id=$4 AND status='connected'
+ ON CONFLICT(chat_id) DO UPDATE SET enabled_by=EXCLUDED.enabled_by`,
     [chat.id, chat.workspaceId, userId, connection.id],
   );
   const projects = await manager.query<{ id: string }[]>(

@@ -123,9 +123,14 @@ export class UpdateTelegramConnectionSettingsDto implements UpdateTelegramConnec
     type: [String],
     maxItems: 8,
     uniqueItems: true,
-    description: "Select active projects to monitor audio in this chat. Empty disables monitoring.",
+    description:
+      "Optional project IDs for context and task access. Changing the selection disables automatic actions. An empty list stops all rules unless preserveMonitorRules is set.",
   })
   readonly monitorProjectIds?: string[];
+  @ApiPropertyOptional({
+    description: "Keep chat rules when clearing the optional project context.",
+  })
+  readonly preserveMonitorRules?: boolean;
 }
 
 export class ParseUpdateTelegramConnectionSettingsBodyPipe
@@ -142,6 +147,12 @@ export class ParseUpdateTelegramConnectionSettingsBodyPipe
     if (typeof conversationHistoryAccess !== "boolean") {
       throw new BadRequestException("conversationHistoryAccess must be a boolean.");
     }
+    const preserve = "preserveMonitorRules" in value ? value.preserveMonitorRules : undefined;
+    if (
+      preserve !== undefined &&
+      (typeof preserve !== "boolean" || !("monitorProjectIds" in value))
+    )
+      throw new BadRequestException("Invalid monitor rule setting.");
     if (!("monitorProjectIds" in value)) return { conversationHistoryAccess };
     const result = z.array(z.uuid().toLowerCase()).max(8).safeParse(value.monitorProjectIds);
     if (
@@ -153,7 +164,11 @@ export class ParseUpdateTelegramConnectionSettingsBodyPipe
         "Monitoring requires history access and up to eight distinct project IDs.",
       );
     }
-    return { conversationHistoryAccess, monitorProjectIds: result.data };
+    return {
+      conversationHistoryAccess,
+      monitorProjectIds: result.data,
+      ...(preserve === undefined ? {} : { preserveMonitorRules: preserve }),
+    };
   }
 }
 

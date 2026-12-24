@@ -52,17 +52,16 @@ test("ParseRecordTelegramChatMessageBodyPipe rejects empty text and malformed me
     text: "Сообщение",
   };
 
-  const audio = { fileUniqueId: "unique-1", fileName: "audio.mp3" };
-  assert.deepEqual(pipe.transform({ ...valid, text: "", audio }).audio, audio);
-  assert.throws(() => pipe.transform({ ...valid, audio, senderIsBot: true }), BadRequestException);
-  assert.throws(
-    () => pipe.transform({ ...valid, audio: { ...audio, fileName: " " } }),
-    BadRequestException,
-  );
-  assert.throws(
-    () => pipe.transform({ ...valid, audio: { ...audio, fileId: "private" } }),
-    BadRequestException,
-  );
+  const observation = { attachment: "document: notes.pdf" };
+  assert.deepEqual(pipe.transform({ ...valid, text: "", observation }).observation, observation);
+  for (const invalid of [
+    { ...valid, observation, senderIsBot: true },
+    { ...valid, observation: { attachment: " " } },
+    { ...valid, observation: { ...observation, fileId: "private" } },
+    { ...valid, text: "", observation: { attachment: null } },
+  ]) {
+    assert.throws(() => pipe.transform(invalid), BadRequestException);
+  }
   assert.throws(() => pipe.transform({ ...valid, text: " " }), BadRequestException);
   assert.throws(() => pipe.transform({ ...valid, senderIsBot: "false" }), BadRequestException);
   assert.throws(() => pipe.transform({ ...valid, sentAt: "not-a-date" }), BadRequestException);

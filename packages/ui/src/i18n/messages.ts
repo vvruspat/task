@@ -186,10 +186,10 @@ export const en = {
   "integrations.telegramHistoryAccess": "Access to conversation history",
   "integrations.telegramHistoryAccessDescription":
     "When enabled, tAsk starts storing new text messages from this chat and lets the agent read them on demand. Earlier messages are unavailable; turning it off stops new storage.",
-  "integrations.monitorTitle": "Hermes audio monitoring",
-  "integrations.monitorStop": "Stop monitoring and clear queue",
+  "integrations.monitorTitle": "Hermes chat rules",
+  "integrations.monitorStop": "Delete chat rules and clear queue",
   "integrations.monitorDescription":
-    "Select up to 8 projects. Hermes can send audio filenames, captions, direct replies and project and task titles to the model for review. Results stay in Hermes. Clear all projects or disable history to stop and discard queued items.",
+    "Set rules in Telegram. Hermes can send messages and attachment details to the model. Auto rules can act as their author without further approval. Select up to 8 projects to limit task access. An empty selection allows all accessible projects. Changing projects disables actions. Turning off history deletes chat rules.",
   "integrations.monitorUnavailable": "Monitoring is unavailable for this workspace or chat.",
   "integrations.monitorEmpty": "No active projects.",
   "integrations.telegramHistoryAccessSaveError": "Could not update chat settings.",
@@ -840,10 +840,10 @@ export const ru: Record<MessageKey, string> = {
   "integrations.telegramHistoryAccess": "Доступ к истории переписки",
   "integrations.telegramHistoryAccessDescription":
     "После включения tAsk начнёт сохранять новые текстовые сообщения из этого чата и сможет читать их по запросу агента. Более ранние сообщения недоступны; выключение остановит сохранение новых.",
-  "integrations.monitorTitle": "Мониторинг аудиофайлов в Hermes",
-  "integrations.monitorStop": "Остановить мониторинг и очистить очередь",
+  "integrations.monitorTitle": "Правила чата для Hermes",
+  "integrations.monitorStop": "Удалить правила чата и очистить очередь",
   "integrations.monitorDescription":
-    "Выберите до 8 проектов. Hermes сможет передавать модели имена новых аудиофайлов, подписи, прямые ответы и названия проектов и задач. Результаты останутся в Hermes. Чтобы остановить мониторинг и очистить очередь, снимите все отметки или отключите историю.",
+    "Задавайте правила в Telegram. Hermes передаёт модели сообщения и описания вложений. Автоправила действуют от имени автора без повторного подтверждения. Выберите до 8 проектов, чтобы ограничить доступ к задачам. Без выбора доступны все проекты автора. Смена проектов отключит действия, отключение истории удалит правила чата.",
   "integrations.monitorUnavailable": "Мониторинг недоступен для этого пространства или чата.",
   "integrations.monitorEmpty": "Нет активных проектов.",
   "integrations.telegramHistoryAccessSaveError": "Не удалось сохранить настройки чата.",
