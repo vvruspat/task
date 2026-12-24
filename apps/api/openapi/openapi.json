@@ -6734,6 +6734,39 @@
         "tags": ["telegram"]
       }
     },
+    "/internal/telegram/monitor/poll": {
+      "post": {
+        "operationId": "TelegramMonitorController_poll",
+        "parameters": [
+          {
+            "name": "x-task-monitor-secret",
+            "in": "header",
+            "description": "Dedicated monitor credential scoped to one workspace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorPollDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or disabled monitor credentials."
+          }
+        },
+        "summary": "Consume one ready audio observation for a Hermes cron pre-check",
+        "tags": ["telegram"]
+      }
+    },
     "/workspaces/{workspaceId}/views": {
       "get": {
         "operationId": "ViewsController_list",
@@ -8539,6 +8572,17 @@
         "properties": {
           "conversationHistoryAccess": {
             "type": "boolean"
+          },
+          "monitorProjectIds": {
+            "maxItems": 8,
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "monitorConfigured": {
+            "type": "boolean"
           }
         },
         "required": ["conversationHistoryAccess"]
@@ -8795,6 +8839,15 @@
         "properties": {
           "conversationHistoryAccess": {
             "type": "boolean"
+          },
+          "monitorProjectIds": {
+            "maxItems": 8,
+            "uniqueItems": true,
+            "description": "Select active projects to monitor audio in this chat. Empty disables monitoring.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": ["conversationHistoryAccess"]
@@ -10979,9 +11032,26 @@
         },
         "required": ["status"]
       },
+      "ObservedAudioDto": {
+        "type": "object",
+        "properties": {
+          "fileUniqueId": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "fileName": {
+            "type": "string",
+            "maxLength": 512
+          }
+        },
+        "required": ["fileUniqueId", "fileName"]
+      },
       "RecordTelegramChatMessageDto": {
         "type": "object",
         "properties": {
+          "audio": {
+            "$ref": "#/components/schemas/ObservedAudioDto"
+          },
           "telegramChatId": {
             "type": "string",
             "example": "-100987654321"
@@ -11037,7 +11107,13 @@
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["stored", "duplicate", "history_access_disabled", "telegram_chat_unlinked"]
+            "enum": [
+              "stored",
+              "monitoring_disabled",
+              "duplicate",
+              "history_access_disabled",
+              "telegram_chat_unlinked"
+            ]
           }
         },
         "required": ["status"]
@@ -11154,6 +11230,63 @@
           }
         },
         "required": ["telegramId", "userId"]
+      },
+      "MonitorProjectDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["title", "tasks"]
+      },
+      "MonitorContextDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "replies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonitorProjectDto"
+            }
+          }
+        },
+        "required": ["fileName", "caption", "replies", "projects"]
+      },
+      "MonitorPollDto": {
+        "type": "object",
+        "properties": {
+          "wakeAgent": {
+            "type": "boolean"
+          },
+          "context": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MonitorContextDto"
+              }
+            ]
+          }
+        },
+        "required": ["wakeAgent", "context"]
       },
       "MatrixGroupOrderDto": {
         "type": "object",

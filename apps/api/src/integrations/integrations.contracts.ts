@@ -17,6 +17,8 @@ export type WorkspaceIntegrationConnectionHealth = {
 };
 
 export type TelegramConnectionSettings = {
+  monitorConfigured?: boolean;
+  monitorProjectIds?: string[];
   conversationHistoryAccess: boolean;
 };
 
@@ -30,7 +32,10 @@ export type WorkspaceIntegrationConnection = {
   telegramSettings: TelegramConnectionSettings | null;
 };
 
-export type UpdateTelegramConnectionSettingsInput = TelegramConnectionSettings;
+export type UpdateTelegramConnectionSettingsInput = Omit<
+  TelegramConnectionSettings,
+  "monitorConfigured"
+>;
 
 export type WorkspaceIntegrationSubscriptionHealth = {
   activeCount: number;

@@ -293,6 +293,18 @@ function readOptionalTelegramIntegerAsString(
 
 function readAttachments(message: Record<string, unknown>): TelegramAttachmentContext[] {
   const attachments: TelegramAttachmentContext[] = [];
+  const audio = readProperty(message, "audio");
+  if (audio !== undefined && audio !== null) {
+    const track = readRecord(audio, "telegram audio");
+    const metadata = readDocumentAttachment(track);
+    return [
+      {
+        ...metadata,
+        mimeType: metadata.mimeType?.startsWith("audio/") ? metadata.mimeType : "audio/unknown",
+        fileName: metadata.fileName ?? readOptionalNullableStringAsNull(track, "title") ?? "audio",
+      },
+    ];
+  }
   const document = readProperty(message, "document");
   const photo = readOptionalArray(message, "photo");
   if (document !== undefined && document !== null)

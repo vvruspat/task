@@ -386,6 +386,7 @@ function readRecordTelegramChatMessageResponse(value: unknown): RecordTelegramCh
   const status = record["status"];
   if (
     status !== "stored" &&
+    status !== "monitoring_disabled" &&
     status !== "duplicate" &&
     status !== "history_access_disabled" &&
     status !== "telegram_chat_unlinked"

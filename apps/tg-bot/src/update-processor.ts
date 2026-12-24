@@ -121,8 +121,12 @@ async function processTelegramConversationEventUnsafe(
     return processTelegramConfirmationCallback(event.callback, options);
   }
 
-  const recording = await recordTelegramMessageSafely(event.message, options);
-  if (!event.invokesAgent && readTelegramConnectCommand(event.message.text) === null) {
+  // Connection commands may contain a one-time credential. Keep them out of history and monitoring.
+  const connecting = readTelegramConnectCommand(event.message.text) !== null;
+  const recording = connecting
+    ? null
+    : await recordTelegramMessageSafely(event.message, options, !event.invokesAgent);
+  if (!event.invokesAgent && !connecting) {
     return { kind: "message_observed", recording };
   }
 
@@ -211,9 +215,10 @@ async function processTelegramConversationEventUnsafe(
 async function recordTelegramMessageSafely(
   message: TelegramResolvedMessageAction["message"],
   options: TelegramUpdateProcessorOptions,
+  passive: boolean,
 ): Promise<RecordTelegramChatMessageResponse | null> {
   try {
-    return await recordTelegramMessage(message, options.backendClient);
+    return await recordTelegramMessage(message, options.backendClient, passive);
   } catch (error: unknown) {
     logTelegramProcessingError(error, options);
     return null;
@@ -223,8 +228,24 @@ async function recordTelegramMessageSafely(
 async function recordTelegramMessage(
   message: TelegramResolvedMessageAction["message"],
   backendClient: TelegramBackendClient,
+  passive: boolean,
 ): Promise<RecordTelegramChatMessageResponse | null> {
-  if (message.text === null || message.text.trim().length === 0) return null;
+  const text = message.text?.trim() ?? "";
+  const attachment = message.attachments[0];
+  const audio =
+    passive &&
+    !text.startsWith("/") &&
+    !message.sender.isBot &&
+    attachment?.kind === "document" &&
+    attachment.fileUniqueId &&
+    (attachment.mimeType?.toLowerCase().startsWith("audio/") ||
+      /\.(?:mp3|wav|flac|aiff?|m4a|ogg|opus)$/iu.test(attachment.fileName ?? ""))
+      ? {
+          fileUniqueId: attachment.fileUniqueId,
+          fileName: (attachment.fileName?.trim() || "audio").slice(0, 512),
+        }
+      : undefined;
+  if (!text && !audio) return null;
   return backendClient.recordTelegramChatMessage({
     body: {
       telegramChatId: message.chat.telegramChatId,
@@ -234,7 +255,8 @@ async function recordTelegramMessage(
       senderTelegramId: message.sender.telegramId,
       senderDisplayName: telegramSenderDisplayName(message.sender),
       senderIsBot: message.sender.isBot,
-      text: message.text,
+      text,
+      ...(audio ? { audio } : {}),
       sentAt: null,
     },
   });

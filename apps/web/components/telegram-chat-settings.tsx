@@ -61,7 +61,7 @@ export function TelegramChatSettings({
     void load();
   }, [load]);
 
-  const updateHistoryAccess = async (checked: boolean): Promise<void> => {
+  const updateSettings = async (checked: boolean, monitorProjectIds?: string[]): Promise<void> => {
     if (
       data === null ||
       integration === null ||
@@ -73,7 +73,13 @@ export function TelegramChatSettings({
     const previous = connection;
     setConnection({
       ...connection,
-      telegramSettings: { conversationHistoryAccess: checked },
+      telegramSettings: {
+        ...connection.telegramSettings,
+        conversationHistoryAccess: checked,
+        monitorProjectIds: checked
+          ? (monitorProjectIds ?? connection.telegramSettings?.monitorProjectIds ?? [])
+          : [],
+      },
     });
     setSaveState("saving");
     setError(null);
@@ -82,6 +88,7 @@ export function TelegramChatSettings({
         body: JSON.stringify({
           connectionId: connection.id,
           conversationHistoryAccess: checked,
+          monitorProjectIds,
           integrationId: integration.installation.id,
           workspaceId: data.workspace.id,
         }),
@@ -133,7 +140,11 @@ export function TelegramChatSettings({
           : (connection.telegramSettings?.conversationHistoryAccess ?? false)
       }
       saveState={saveState}
-      updateHistoryAccess={updateHistoryAccess}
+      updateHistoryAccess={updateSettings}
+      projects={[...(data?.projects ?? []), ...(data?.leftProjects ?? [])]}
+      monitorConfigured={connection?.telegramSettings?.monitorConfigured ?? false}
+      monitorProjectIds={connection?.telegramSettings?.monitorProjectIds ?? []}
+      updateMonitorProjects={(ids) => void updateSettings(true, ids)}
     />
   );
 }

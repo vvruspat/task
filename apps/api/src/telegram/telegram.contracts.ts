@@ -70,7 +70,13 @@ export type TelegramConfirmationCallbackResult = {
   status: "confirmed" | "cancelled";
 };
 
+export type ObservedAudio = {
+  fileUniqueId: string;
+  fileName: string;
+};
+
 export type RecordTelegramChatMessageInput = {
+  audio?: ObservedAudio;
   telegramChatId: string;
   telegramMessageId: string;
   telegramThreadId?: string | null;
@@ -83,7 +89,12 @@ export type RecordTelegramChatMessageInput = {
 };
 
 export type RecordTelegramChatMessageResult = {
-  status: "stored" | "duplicate" | "history_access_disabled" | "telegram_chat_unlinked";
+  status:
+    | "stored"
+    | "monitoring_disabled"
+    | "duplicate"
+    | "history_access_disabled"
+    | "telegram_chat_unlinked";
 };
 
 export type ReadTelegramChatHistoryInput = {

@@ -7,6 +7,10 @@ import { TelegramController, TelegramMiniAppController } from "./telegram.contro
 import { TelegramService } from "./telegram.service.js";
 import type { TelegramContextStore } from "./telegram.store.js";
 import { TelegramMiniAppInitDataVerifier } from "./telegram-mini-app-init-data.verifier.js";
+import {
+  TelegramMonitorController,
+  TelegramMonitorService,
+} from "./telegram-monitor.controller.js";
 import { TypeOrmTelegramContextStore } from "./typeorm-telegram-context.store.js";
 
 const telegramMiniAppMaxAgeSeconds = 86_400;
@@ -35,8 +39,9 @@ const telegramServiceProvider: Provider<TelegramService> = {
 
 @Module({
   imports: [DatabaseModule, ConfirmationsModule],
-  controllers: [TelegramController, TelegramMiniAppController],
+  controllers: [TelegramController, TelegramMiniAppController, TelegramMonitorController],
   providers: [
+    TelegramMonitorService,
     BotSharedSecretGuard,
     TypeOrmTelegramContextStore,
     telegramMiniAppInitDataVerifierProvider,

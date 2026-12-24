@@ -23,6 +23,9 @@ import type {
   TelegramIdentityLinkStatus,
 } from "./telegram.contracts.js";
 import type { TelegramContextStore } from "./telegram.store.js";
+import { monitorConfig } from "./telegram-monitor.config.js";
+import type { MonitorContext } from "./telegram-monitor.contracts.js";
+import { observesAudio, takeMonitorContext } from "./telegram-monitor.store.js";
 
 @Injectable()
 export class TypeOrmTelegramContextStore implements TelegramContextStore {
@@ -144,8 +147,16 @@ export class TypeOrmTelegramContextStore implements TelegramContextStore {
         if (chat === null) return { status: "telegram_chat_unlinked" };
         if (!chat.historyAccessEnabled) return { status: "history_access_disabled" };
 
+        const audio =
+          input.audio &&
+          !input.senderIsBot &&
+          monitorConfig()?.workspaceId === chat.workspaceId &&
+          (await observesAudio(entityManager, chat.id))
+            ? input.audio
+            : undefined;
+        if (!audio && !input.text) return { status: "monitoring_disabled" };
         const messageRepository = entityManager.getRepository(TelegramChatMessageEntity);
-        await messageRepository.save(
+        const message = await messageRepository.save(
           messageRepository.create({
             telegramChatId: input.telegramChatId,
             telegramMessageId: input.telegramMessageId,
@@ -161,12 +172,24 @@ export class TypeOrmTelegramContextStore implements TelegramContextStore {
                 : new Date(input.sentAt),
           }),
         );
+        if (audio) {
+          await entityManager.query(
+            `INSERT INTO telegram_monitor_audio(message_id,chat_id,thread_id,file_name,file_unique_id)
+            VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING`,
+            [message.id, chat.id, message.telegramThreadId, audio.fileName, audio.fileUniqueId],
+          );
+        }
         return { status: "stored" };
       });
     } catch (error: unknown) {
       if (isUniqueConstraintViolation(error)) return { status: "duplicate" };
       throw error;
     }
+  }
+
+  async takeMonitorContext(workspaceId: string): Promise<MonitorContext | null> {
+    const dataSource = await this.getInitializedDataSource();
+    return dataSource.transaction(async (manager) => takeMonitorContext(manager, workspaceId));
   }
 
   async readChatHistory(
@@ -186,6 +209,7 @@ export class TypeOrmTelegramContextStore implements TelegramContextStore {
       .where('message."telegram_chat_id" = :telegramChatId', {
         telegramChatId: input.telegramChatId,
       });
+    query.andWhere("message.text <> ''");
     if (input.telegramThreadId === null) {
       query.andWhere('message."telegram_thread_id" IS NULL');
     } else {

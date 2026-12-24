@@ -1586,6 +1586,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/internal/telegram/monitor/poll": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Consume one ready audio observation for a Hermes cron pre-check */
+    post: operations["TelegramMonitorController_poll"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/workspaces/{workspaceId}/views": {
     parameters: {
       query?: never;
@@ -2203,6 +2220,8 @@ export interface components {
     };
     TelegramConnectionSettingsDto: {
       conversationHistoryAccess: boolean;
+      monitorProjectIds?: string[];
+      monitorConfigured?: boolean;
     };
     WorkspaceIntegrationConnectionDto: {
       /** Format: uuid */
@@ -2274,6 +2293,8 @@ export interface components {
     };
     UpdateTelegramConnectionSettingsDto: {
       conversationHistoryAccess: boolean;
+      /** @description Select active projects to monitor audio in this chat. Empty disables monitoring. */
+      monitorProjectIds?: string[];
     };
     TelegramBrowserConnectAuthDto: {
       authData: string;
@@ -3061,7 +3082,12 @@ export interface components {
       /** Format: uuid */
       defaultProjectId?: string | null;
     };
+    ObservedAudioDto: {
+      fileUniqueId: string;
+      fileName: string;
+    };
     RecordTelegramChatMessageDto: {
+      audio?: components["schemas"]["ObservedAudioDto"];
       /** @example -100987654321 */
       telegramChatId: string;
       /** @example 42 */
@@ -3082,7 +3108,12 @@ export interface components {
     };
     RecordTelegramChatMessageResultDto: {
       /** @enum {string} */
-      status: "stored" | "duplicate" | "history_access_disabled" | "telegram_chat_unlinked";
+      status:
+        | "stored"
+        | "monitoring_disabled"
+        | "duplicate"
+        | "history_access_disabled"
+        | "telegram_chat_unlinked";
     };
     TelegramConfirmationCallbackDto: {
       /** @example 123456789 */
@@ -3131,6 +3162,20 @@ export interface components {
       telegramId: string;
       /** Format: uuid */
       userId: string;
+    };
+    MonitorProjectDto: {
+      title: string;
+      tasks: string[];
+    };
+    MonitorContextDto: {
+      fileName: string;
+      caption: string;
+      replies: string[];
+      projects: components["schemas"]["MonitorProjectDto"][];
+    };
+    MonitorPollDto: {
+      wakeAgent: boolean;
+      context: components["schemas"]["MonitorContextDto"] | null;
     };
     MatrixGroupOrderDto: {
       title?: string[];
@@ -8037,6 +8082,35 @@ export interface operations {
       };
       /** @description Telegram identity is already linked to another user. */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TelegramMonitorController_poll: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Dedicated monitor credential scoped to one workspace */
+        "x-task-monitor-secret": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MonitorPollDto"];
+        };
+      };
+      /** @description Invalid or disabled monitor credentials. */
+      401: {
         headers: {
           [name: string]: unknown;
         };

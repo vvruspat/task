@@ -1,0 +1,13 @@
+# Isolated monitor profile. Configure a model separately in this profile.
+terminal:
+  env_passthrough:
+    - TASK_API_URL
+    - HERMES_MONITOR_SECRET
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
+auxiliary:
+  background_review:
+    enabled: false
+platform_toolsets:
+  cron: []

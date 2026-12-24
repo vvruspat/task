@@ -1,0 +1,8 @@
+import { z } from "zod";
+
+export function monitorConfig(): { workspaceId: string; secret: string } | null {
+  const workspace = z.uuid().toLowerCase().safeParse(process.env["HERMES_MONITOR_WORKSPACE_ID"]);
+  const secret = process.env["HERMES_MONITOR_SECRET"];
+  if (!workspace.success || !secret || secret.length < 32 || secret.trim() !== secret) return null;
+  return { workspaceId: workspace.data, secret };
+}
