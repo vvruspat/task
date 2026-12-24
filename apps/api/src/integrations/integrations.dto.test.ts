@@ -8,6 +8,16 @@ test("monitoring requires consent, a bounded unique project list and validated I
   const id = "abcd1111-1111-4111-8111-111111111111";
   const value = { conversationHistoryAccess: true, monitorProjectIds: [id] };
   assert.deepEqual(pipe.transform(value), value);
+  const clearContext = {
+    conversationHistoryAccess: true,
+    monitorProjectIds: [],
+    preserveMonitorRules: true,
+  };
+  assert.deepEqual(pipe.transform(clearContext), clearContext);
+  assert.throws(
+    () => pipe.transform({ ...clearContext, preserveMonitorRules: "false" }),
+    BadRequestException,
+  );
   for (const invalid of [
     null,
     "all",

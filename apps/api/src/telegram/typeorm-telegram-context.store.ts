@@ -24,8 +24,18 @@ import type {
 } from "./telegram.contracts.js";
 import type { TelegramContextStore } from "./telegram.store.js";
 import { monitorConfig } from "./telegram-monitor.config.js";
-import type { MonitorContext } from "./telegram-monitor.contracts.js";
-import { observesAudio, takeMonitorContext } from "./telegram-monitor.store.js";
+import type {
+  MonitorBatch,
+  MonitorDecision,
+  MonitorDestination,
+  MonitorRuleRequest,
+} from "./telegram-monitor.contracts.js";
+import {
+  finishMonitorBatch,
+  manageMonitorRules,
+  matchingRuleIds,
+  takeMonitorContext,
+} from "./telegram-monitor.store.js";
 
 @Injectable()
 export class TypeOrmTelegramContextStore implements TelegramContextStore {
@@ -147,14 +157,22 @@ export class TypeOrmTelegramContextStore implements TelegramContextStore {
         if (chat === null) return { status: "telegram_chat_unlinked" };
         if (!chat.historyAccessEnabled) return { status: "history_access_disabled" };
 
-        const audio =
-          input.audio &&
+        const attachment = input.observation?.attachment ?? null;
+        const rules =
+          input.observation &&
           !input.senderIsBot &&
-          monitorConfig()?.workspaceId === chat.workspaceId &&
-          (await observesAudio(entityManager, chat.id))
-            ? input.audio
-            : undefined;
-        if (!audio && !input.text) return { status: "monitoring_disabled" };
+          !input.text.startsWith("/") &&
+          monitorConfig()?.workspaceId === chat.workspaceId
+            ? await matchingRuleIds(
+                entityManager,
+                chat.id,
+                input.telegramThreadId ?? null,
+                input.telegramMessageId,
+                input.text,
+                attachment,
+              )
+            : [];
+        if (!rules.length && !input.text) return { status: "monitoring_disabled" };
         const messageRepository = entityManager.getRepository(TelegramChatMessageEntity);
         const message = await messageRepository.save(
           messageRepository.create({
@@ -172,11 +190,10 @@ export class TypeOrmTelegramContextStore implements TelegramContextStore {
                 : new Date(input.sentAt),
           }),
         );
-        if (audio) {
+        if (rules.length) {
           await entityManager.query(
-            `INSERT INTO telegram_monitor_audio(message_id,chat_id,thread_id,file_name,file_unique_id)
-            VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING`,
-            [message.id, chat.id, message.telegramThreadId, audio.fileName, audio.fileUniqueId],
+            `INSERT INTO telegram_monitor_events(rule_id,message_id,attachment) SELECT unnest($1::int[]), $2,$3 ON CONFLICT DO NOTHING`,
+            [rules, message.id, attachment],
           );
         }
         return { status: "stored" };
@@ -187,9 +204,20 @@ export class TypeOrmTelegramContextStore implements TelegramContextStore {
     }
   }
 
-  async takeMonitorContext(workspaceId: string): Promise<MonitorContext | null> {
-    const dataSource = await this.getInitializedDataSource();
-    return dataSource.transaction(async (manager) => takeMonitorContext(manager, workspaceId));
+  async manageMonitorRules(input: MonitorRuleRequest): Promise<string> {
+    const db = await this.getInitializedDataSource();
+    return db.transaction((manager) => manageMonitorRules(manager, input));
+  }
+  async takeMonitorContext(workspaceId: string): Promise<MonitorBatch | null> {
+    const db = await this.getInitializedDataSource();
+    return db.transaction((manager) => takeMonitorContext(manager, workspaceId));
+  }
+  async finishMonitorBatch(
+    workspaceId: string,
+    decision: MonitorDecision,
+  ): Promise<MonitorDestination | null> {
+    const db = await this.getInitializedDataSource();
+    return db.transaction((manager) => finishMonitorBatch(manager, workspaceId, decision));
   }
 
   async readChatHistory(

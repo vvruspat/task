@@ -70,13 +70,9 @@ export type TelegramConfirmationCallbackResult = {
   status: "confirmed" | "cancelled";
 };
 
-export type ObservedAudio = {
-  fileUniqueId: string;
-  fileName: string;
-};
-
+export type TelegramObservation = { attachment: string | null };
 export type RecordTelegramChatMessageInput = {
-  audio?: ObservedAudio;
+  observation?: TelegramObservation;
   telegramChatId: string;
   telegramMessageId: string;
   telegramThreadId?: string | null;

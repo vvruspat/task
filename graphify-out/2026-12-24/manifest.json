@@ -245,7 +245,7 @@
     "semantic_hash": ""
   },
   "apps/api/openapi/openapi.json": {
-    "mtime": 1798122270.4236765,
+    "mtime": 1798123151.872314,
     "ast_hash": "88681985fed31ff37885195242a2f23a",
     "semantic_hash": ""
   },
@@ -675,7 +675,7 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/generated/openapi.ts": {
-    "mtime": 1798122270.9477108,
+    "mtime": 1798123152.4589677,
     "ast_hash": "a71702078acf52c394415f83baa587f7",
     "semantic_hash": ""
   },
@@ -1300,8 +1300,8 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1798122635.6362455,
-    "ast_hash": "45f200bc3296cfd880f0233cd1722fb4",
+    "mtime": 1798123241.3292918,
+    "ast_hash": "607917775dbdc8bc7a3cd6a497fda72b",
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram-mini-app-init-data.verifier.test.ts": {
@@ -5075,8 +5075,8 @@
     "semantic_hash": ""
   },
   "docs/hermes-monitoring.md": {
-    "mtime": 1798123045.5889769,
-    "ast_hash": "fac3418ee5a852096ce3f4745aacb27c",
+    "mtime": 1798123241.4784236,
+    "ast_hash": "b03669b0f805e3fae023056b4deeac93",
     "semantic_hash": ""
   }
 }

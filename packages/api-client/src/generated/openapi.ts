@@ -1595,8 +1595,25 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Consume one ready audio observation for a Hermes cron pre-check */
+    /** Lease one batch of messages for a user-defined rule in Hermes */
     post: operations["TelegramMonitorController_poll"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/internal/telegram/monitor/complete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Finish a leased batch and optionally reply to the selected source message */
+    post: operations["TelegramMonitorController_complete"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2293,8 +2310,10 @@ export interface components {
     };
     UpdateTelegramConnectionSettingsDto: {
       conversationHistoryAccess: boolean;
-      /** @description Select active projects to monitor audio in this chat. Empty disables monitoring. */
+      /** @description Optional project names for Hermes. An empty list stops all rules unless preserveMonitorRules is set. */
       monitorProjectIds?: string[];
+      /** @description Keep chat rules when clearing the optional project context. */
+      preserveMonitorRules?: boolean;
     };
     TelegramBrowserConnectAuthDto: {
       authData: string;
@@ -3082,12 +3101,11 @@ export interface components {
       /** Format: uuid */
       defaultProjectId?: string | null;
     };
-    ObservedAudioDto: {
-      fileUniqueId: string;
-      fileName: string;
+    ObservationDto: {
+      attachment: string | null;
     };
     RecordTelegramChatMessageDto: {
-      audio?: components["schemas"]["ObservedAudioDto"];
+      observation?: components["schemas"]["ObservationDto"];
       /** @example -100987654321 */
       telegramChatId: string;
       /** @example 42 */
@@ -3163,19 +3181,29 @@ export interface components {
       /** Format: uuid */
       userId: string;
     };
-    MonitorProjectDto: {
-      title: string;
-      tasks: string[];
+    MonitorMessageDto: {
+      text: string;
+      attachment: string | null;
     };
     MonitorContextDto: {
-      fileName: string;
-      caption: string;
-      replies: string[];
-      projects: components["schemas"]["MonitorProjectDto"][];
+      instruction: string;
+      messages: components["schemas"]["MonitorMessageDto"][];
+      projects: string[];
     };
     MonitorPollDto: {
       wakeAgent: boolean;
+      batchId: string | null;
       context: components["schemas"]["MonitorContextDto"] | null;
+    };
+    MonitorDecisionDto: {
+      /** Format: uuid */
+      batchId: string;
+      reply: string | null;
+      messageIndex: number | null;
+    };
+    MonitorResultDto: {
+      /** @enum {string} */
+      status: "ignored" | "sent" | "preview" | "stale";
     };
     MatrixGroupOrderDto: {
       title?: string[];
@@ -8107,6 +8135,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MonitorPollDto"];
+        };
+      };
+      /** @description Invalid or disabled monitor credentials. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TelegramMonitorController_complete: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Dedicated monitor credential scoped to one workspace */
+        "x-task-monitor-secret": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MonitorDecisionDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MonitorResultDto"];
         };
       };
       /** @description Invalid or disabled monitor credentials. */

@@ -49,6 +49,43 @@ const input: CreateTelegramAgentRunInput = {
   ],
 };
 
+test("an addressed rule is scoped using the linked Telegram identity without an inference call", async () => {
+  const context = {
+    status: "resolved",
+    conversationHistoryAccess: true,
+    workspaceId: "22222222-2222-4222-8222-222222222222",
+    userId: "33333333-3333-4333-8333-333333333333",
+  } as const;
+  const store = new RecordingAgentRunStore(context);
+  const runtime = new RecordingAgentRuntime();
+  const service = new AgentService(store, runtime, createConfirmationsService(), {
+    async manage(request) {
+      assert.deepEqual(request, {
+        workspaceId: context.workspaceId,
+        userId: context.userId,
+        telegramChatId: input.telegramChatId,
+        telegramThreadId: "123",
+        sourceMessageId: "42",
+        command: {
+          kind: "save",
+          id: null,
+          literal: "стоп",
+          instruction: "если увидишь «стоп», уточни причину",
+        },
+      });
+      return "Сохранил правило №1.";
+    },
+  });
+  const response = await service.createTelegramRun({
+    ...input,
+    telegramThreadId: "123",
+    inputText: ", теперь если увидишь «стоп», уточни причину",
+  });
+  assert.equal(response.responseText, "Сохранил правило №1.");
+  assert.equal(runtime.lastRequest, null);
+  assert.equal(store.lastPersistInput?.runtimeResult.normalizedIntent?.["operation"], "save");
+});
+
 test("AgentService returns a typed Telegram agent run intake response", async () => {
   const store = new RecordingAgentRunStore({
     status: "resolved",

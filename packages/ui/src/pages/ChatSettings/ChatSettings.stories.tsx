@@ -20,12 +20,17 @@ const meta = {
     monitorConfigured: true,
     monitorProjectIds: ["north"],
     updateMonitorProjects: fn(),
+    stopMonitoring: fn(),
   },
   render: function Interactive(args) {
     const [, update] = useArgs();
     return (
       <ChatSettings
         {...args}
+        stopMonitoring={() => {
+          args.stopMonitoring();
+          update({ monitorProjectIds: [] });
+        }}
         updateMonitorProjects={(ids) => {
           args.updateMonitorProjects(ids);
           update({ monitorProjectIds: ids });

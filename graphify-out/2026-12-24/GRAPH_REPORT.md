@@ -1,16 +1,16 @@
 # Graph Report - task  (2026-12-24)
 
 ## Corpus Check
-- 1011 files · ~427,923 words
+- 1011 files · ~427,974 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 7895 nodes · 18455 edges · 312 communities (296 shown, 16 thin omitted)
+- 7896 nodes · 18456 edges · 313 communities (299 shown, 14 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 55 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `26c81093`
+- Built from commit: `de9ecd2a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -312,6 +312,7 @@
 - [[_COMMUNITY_Community 300|Community 300]]
 - [[_COMMUNITY_Community 303|Community 303]]
 - [[_COMMUNITY_Community 304|Community 304]]
+- [[_COMMUNITY_Community 305|Community 305]]
 - [[_COMMUNITY_Community 309|Community 309]]
 - [[_COMMUNITY_Community 311|Community 311]]
 - [[_COMMUNITY_Community 322|Community 322]]
@@ -345,7 +346,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (312 total, 16 thin omitted)
+## Communities (313 total, 14 thin omitted)
 
 ### Community 0 - "Database Schema Reference"
 Cohesion: 0.10
@@ -372,8 +373,8 @@ Cohesion: 0.17
 Nodes (12): Agent and MCP design, Agent run audit, Example flow: apply a skill with overrides, Example flow: create a song from a skill, Example flow: create a task skill, Fuzzy resolution, MCP and OpenAPI, MCP in the Web and Telegram agent (+4 more)
 
 ### Community 6 - "Dashboard and My Tasks"
-Cohesion: 0.08
-Nodes (30): collectTasks(), collectWorkspaceTasks(), ViewToolbar(), AlbumPreview(), AlbumProduction, Board, Default, Empty (+22 more)
+Cohesion: 0.06
+Nodes (36): collectTasks(), collectWorkspaceTasks(), ViewToolbar(), AlbumPreview(), AlbumProduction, Board, Default, Empty (+28 more)
 
 ### Community 7 - "Graph Export Integrations"
 Cohesion: 0.22
@@ -404,7 +405,7 @@ Cohesion: 0.50
 Nodes (3): For --cluster-only, For --update (incremental re-extraction), graphify reference: incremental update and cluster-only
 
 ### Community 17 - "MCP Comments and Statuses"
-Cohesion: 0.18
+Cohesion: 0.16
 Nodes (5): AgentActivity, AgentPage(), AgentStreamEvent, isAgentChatDetail(), isAgentChatSummary()
 
 ### Community 18 - "MCP Task Tools Runtime"
@@ -428,12 +429,12 @@ Cohesion: 0.18
 Nodes (10): description, files, main, name, peerDependencies, react, react-dom, private (+2 more)
 
 ### Community 23 - "Saved Views API"
-Cohesion: 0.05
-Nodes (57): cyrillicToLatin, deriveWorkspaceScopedSlug(), selectAvailableWorkspaceScopedSlug(), SavedViewEntity, isSavedViewVisibleToUser(), toSavedView(), TypeOrmViewsStore, CreateSavedViewInput (+49 more)
+Cohesion: 0.06
+Nodes (52): toSavedView(), TypeOrmViewsStore, CreateSavedViewInput, MatrixRowGrouping, matrixRowGroupings, SavedView, savedViewDisplayProperties, SavedViewDisplayProperty (+44 more)
 
 ### Community 24 - "Workspace Realtime Events"
-Cohesion: 0.12
-Nodes (19): PublishWorkspaceChangeInput, PublishWorkspaceMemberChangeInput, WorkspaceMutationKind, workspaceMutationKindForMethod(), WorkspaceRealtimeEvent, WorkspaceRealtimeEventKind, WorkspaceRealtimeEventDto, PublishWorkspaceMemberChange() (+11 more)
+Cohesion: 0.14
+Nodes (17): PublishWorkspaceChangeInput, PublishWorkspaceMemberChangeInput, WorkspaceMutationKind, workspaceMutationKindForMethod(), WorkspaceRealtimeEvent, WorkspaceRealtimeEventKind, WorkspaceRealtimeEventDto, PublishWorkspaceMemberChange() (+9 more)
 
 ### Community 25 - "Library TypeScript Build Configuration"
 Cohesion: 0.15
@@ -464,12 +465,12 @@ Cohesion: 0.12
 Nodes (16): compilerOptions, baseUrl, declarationMap, emitDeclarationOnly, exactOptionalPropertyTypes, ignoreDeprecations, jsx, lib (+8 more)
 
 ### Community 32 - "Project Matrix API"
-Cohesion: 0.11
-Nodes (18): ProjectMatrix, ProjectMatrixCell, ProjectMatrixColumn, ProjectMatrixStage, ProjectMatrixController, uuidV4Pipe, ProjectMatrixCellDto, ProjectMatrixDto (+10 more)
+Cohesion: 0.10
+Nodes (21): ProjectMatrix, ProjectMatrixCell, ProjectMatrixColumn, ProjectMatrixStage, ProjectMatrixController, uuidV4Pipe, ProjectMatrixCellDto, ProjectMatrixDto (+13 more)
 
 ### Community 33 - "OpenAPI Typed Client"
 Cohesion: 0.01
-Nodes (311): AcceptInvitationResult, acceptInvitationResultParser, AddTaskSubtasksInput, AddTaskSubtasksOperation, AddTaskSubtasksRequestInput, AgentChatDetail, agentChatDetailParser, AgentChatScopedInput (+303 more)
+Nodes (305): AcceptInvitationResult, acceptInvitationResultParser, AddTaskSubtasksOperation, AddTaskSubtasksRequestInput, AgentChatDetail, agentChatDetailParser, AgentChatScopedInput, AgentChatSummary (+297 more)
 
 ### Community 36 - "Task Management API"
 Cohesion: 0.28
@@ -509,7 +510,7 @@ Nodes (10): compilerOptions, incremental, jsx, plugins, rootDir, tsBuildInfoFile
 
 ### Community 45 - "MCP Backend Client Tests"
 Cohesion: 0.06
-Nodes (40): AgentRuntimeResult, EmptyConfirmationRequestsStore, PersistedAgentRun, RecordingConfirmationRequestsStore, ConfirmationRequestDetail, ConfirmationRequestSummary, CreateConfirmationRequestInput, ConfirmationsController (+32 more)
+Nodes (35): EmptyConfirmationRequestsStore, createAgentRunDetailRecord(), createConfirmationRequestSummary(), input, PersistedAgentRun, RecordingConfirmationRequestsStore, ConfirmationRequestDetail, ConfirmationRequestSummary (+27 more)
 
 ### Community 46 - "Telegram Mini App Authentication"
 Cohesion: 0.09
@@ -520,28 +521,24 @@ Cohesion: 0.07
 Nodes (61): createTelegramConversationIngress(), hasCallbackQuery(), isUnknownRecord(), readProperty(), TelegramConfirmationConversationEvent, TelegramConversationEvent, TelegramConversationIngress, TelegramInvalidConversationEvent (+53 more)
 
 ### Community 48 - "Persistence Entities and Types"
-Cohesion: 0.07
-Nodes (23): AddTaskSubtasksInput, BulkUpdateTasksInput, CreateTaskInput, MoveTaskInput, TaskTableSortDirection, TaskTableSortField, taskTableSortFields, UpdateTaskAssigneeInput (+15 more)
+Cohesion: 0.06
+Nodes (30): AddTaskSubtasksInput, BulkUpdateTasksInput, CreateTaskInput, ListTaskTableInput, MoveTaskInput, TaskTableSortDirection, TaskTableSortField, taskTableSortFields (+22 more)
 
 ### Community 49 - "API Environment Configuration"
 Cohesion: 0.14
 Nodes (21): formatInvalidValue(), parsePort(), ApiBotAuthConfig, ApiConfig, ApiDatabaseConfig, ApiEmailConfig, ApiEnvironment, ApiTelegramMiniAppConfig (+13 more)
 
 ### Community 50 - "Notifications and Subscriptions API"
-Cohesion: 0.12
-Nodes (12): NotificationFeed, NotificationItem, NotificationKind, TaskSubscription, NotificationsController, TaskSubscriptionsController, NotificationFeedDto, NotificationItemDto (+4 more)
+Cohesion: 0.11
+Nodes (14): NotificationFeed, NotificationItem, NotificationKind, TaskSubscription, NotificationsController, TaskSubscriptionsController, NotificationFeedDto, NotificationItemDto (+6 more)
 
 ### Community 51 - "Database Schema Migrations"
-Cohesion: 0.01
-Nodes (110): CreateCorePersistenceTables1783296000000, createCorePersistenceTablesSql, dropCorePersistenceTablesSql, executeMigrationQueries(), MigrationQueryExecutor, CreateProjectsTable1783296060000, createProjectsTableSql, dropProjectsTableSql (+102 more)
+Cohesion: 0.02
+Nodes (120): CreateCorePersistenceTables1783296000000, createCorePersistenceTablesSql, dropCorePersistenceTablesSql, executeMigrationQueries(), MigrationQueryExecutor, CreateProjectsTable1783296060000, createProjectsTableSql, dropProjectsTableSql (+112 more)
 
 ### Community 52 - "Task Skills API"
-Cohesion: 0.07
-Nodes (34): BrevoInvitationMailer, BrevoInvitationPayload, BrevoResponse, createBrevoInvitationPayload(), isBrevoResponse(), AcceptInvitationResult, CreateWorkspaceInvitationInput, InvitationPreview (+26 more)
-
-### Community 53 - "Telegram Webhook Tests"
-Cohesion: 0.07
-Nodes (21): metadata, RootLayout(), ProfileUser, I18nContext, I18nContextValue, I18nProvider(), Locale, LocalePreference (+13 more)
+Cohesion: 0.11
+Nodes (22): AcceptInvitationResult, CreateWorkspaceInvitationInput, InvitationPreview, InvitationRole, InvitationStatus, WorkspaceInvitation, InvitationsController, uuidV4Pipe (+14 more)
 
 ### Community 54 - "MCP Project Tools"
 Cohesion: 0.08
@@ -556,40 +553,40 @@ Cohesion: 0.05
 Nodes (66): ArchiveTaskSkillResponse, CloneTaskSkillInput, CloneTaskSkillRequest, CloneTaskSkillResponse, CreateTaskSkillInput, CreateTaskSkillRequest, CreateTaskSkillResponse, PreviewTaskSkillApplyInput (+58 more)
 
 ### Community 57 - "Task Skill Templates UI"
-Cohesion: 0.06
-Nodes (29): buildUserSummary(), isUnknownRecord(), parseProjectSummaryToolInput(), parseTaskSummaryToolInput(), parseUserSummaryToolInput(), parseWorkspaceSummaryToolInput(), ProjectSummaryProject, ProjectSummaryTask (+21 more)
+Cohesion: 0.03
+Nodes (58): AddTaskSubtasksResponse, ArchiveProjectResponse, ArchiveTaskResponse, ConfirmConfirmationRequestResponse, GetProjectRequest, GetTaskRequest, ListActiveProjectsRequest, ListActiveTasksRequest (+50 more)
 
 ### Community 58 - "Agent Request Validation"
-Cohesion: 0.06
-Nodes (54): AgentChatMessage, AgentRunConfirmationLink, AgentRunPendingConfirmationRequest, AgentRunToolCallAudit, CreateWebAgentChatInput, CreateWebAgentChatTurnInput, TelegramAgentRunAttachmentInput, TelegramAgentRunDocumentAttachmentInput (+46 more)
+Cohesion: 0.08
+Nodes (41): AgentChatMessage, AgentRunConfirmationLink, AgentRunPendingConfirmationRequest, AgentRunToolCallAudit, TelegramAgentRunAttachmentInput, TelegramAgentRunDocumentAttachmentInput, TelegramAgentRunEvent, TelegramAgentRunPhotoAttachmentInput (+33 more)
 
 ### Community 59 - "Task Attachments API"
-Cohesion: 0.16
-Nodes (16): createWorkspaceApi(), loadWorkspaceSnapshotData(), readEnvironment(), WorkspaceSnapshotLoadError, mapWithConcurrency(), WorkspaceBootstrapScope, findCurrentWorkspaceMember(), DELETE() (+8 more)
+Cohesion: 0.06
+Nodes (10): WorkspaceLayoutBoundary(), WorkspaceRouteSnapshot(), WorkspaceServerSnapshotBoundary(), WorkspaceView(), loadOptionalCurrentWorkspaceServerSnapshot(), hydrateWorkspaceServerSnapshot(), WorkspaceServerSnapshotContext, WorkspaceServerSnapshot (+2 more)
 
 ### Community 60 - "Saved Views UI"
-Cohesion: 0.14
-Nodes (11): AttachmentUploadStore, attachmentUploadStoreToken, StoredTaskFileUpload, StoreTaskFileUploadInput, attachmentsServiceProvider, attachmentUploadStoreProvider, taskFileUploadServiceProvider, LocalAttachmentUploadStore (+3 more)
+Cohesion: 0.09
+Nodes (16): AttachmentUploadStore, attachmentUploadStoreToken, StoredTaskFileUpload, StoreTaskFileUploadInput, TaskFileContent, TaskFileUploadInput, attachmentsServiceProvider, attachmentUploadStoreProvider (+8 more)
 
 ### Community 61 - "MCP Backend API Client"
-Cohesion: 0.02
-Nodes (148): isUnknownRecord(), postJson(), readOptionalNullableString(), readRecord(), readString(), AddTaskSubtasksOperation, AddTaskSubtasksResponse, ApplyTaskSkillOperation (+140 more)
+Cohesion: 0.03
+Nodes (119): isUnknownRecord(), postJson(), readOptionalNullableString(), readRecord(), readString(), AddTaskSubtasksOperation, ApplyTaskSkillOperation, ArchiveProjectOperation (+111 more)
 
 ### Community 62 - "Task Skill API Routes"
 Cohesion: 0.22
 Nodes (18): ApplyBody, CloneBody, DefinitionBody, DELETE(), GET(), hasActionInput(), isApplyBody(), isCloneBody() (+10 more)
 
 ### Community 63 - "Project Domain API"
-Cohesion: 0.14
-Nodes (27): CreateProjectInput, ProjectDetail, ProjectSummary, UpdateProjectInput, archivedAt, createdAt, projectSummary, uuidV4Pipe (+19 more)
+Cohesion: 0.07
+Nodes (33): CreateProjectInput, ProjectDetail, ProjectSummary, UpdateProjectInput, ProjectsController, archivedAt, createdAt, projectSummary (+25 more)
 
 ### Community 64 - "Task Comments and Mentions"
 Cohesion: 0.07
 Nodes (36): AgentRunInvoker, CommentAgentMentionService, formatTaskAgentPrompt(), mentionsTaskAgent(), ProjectContextReader, TaskAgentMentionRequest, TaskAgentPromptInput, TaskCommentAgentMentionHandler (+28 more)
 
 ### Community 65 - "Workspace Page Shell"
-Cohesion: 0.08
-Nodes (30): ViewIdentityEditor(), ViewsEmpty(), BoardView(), formatDate(), groupingDefinitions(), groupTasks(), ListView(), MatrixTaskCell() (+22 more)
+Cohesion: 0.09
+Nodes (26): ViewIdentityEditor(), ViewsEmpty(), BoardView(), formatDate(), groupingDefinitions(), groupTasks(), ListView(), MatrixTaskCell() (+18 more)
 
 ### Community 66 - "MCP Summary Input Parsing"
 Cohesion: 0.14
@@ -608,20 +605,20 @@ Cohesion: 0.02
 Nodes (105): ArchiveTaskRequest, CreateTaskRequest, GetWorkspaceRequest, ListWorkspaceMembersRequest, attachmentCreateFileInputSchema, AttachmentCreateFileMcpArgs, AttachmentCreateLinkMcpArgs, attachmentCreateTelegramFileInputSchema (+97 more)
 
 ### Community 70 - "MCP Runtime Contract Tests"
-Cohesion: 0.04
-Nodes (54): attachmentContentProviderToken, IntegrationOutboxPublisher, parseIntegrationEventOccurredAt(), event, attachmentContentProvider, integrationPluginRegistryProvider, integrationsServiceProvider, TelegramBrowserConnectConfig (+46 more)
+Cohesion: 0.03
+Nodes (58): attachmentContentProviderToken, IntegrationOutboxPublisher, parseIntegrationEventOccurredAt(), event, attachmentContentProvider, integrationPluginRegistryProvider, integrationsServiceProvider, TelegramBrowserConnectConfig (+50 more)
 
 ### Community 71 - "Markdown UI Components"
 Cohesion: 0.07
-Nodes (22): TaskFileExport, GoogleDriveChangeStore, RecordGoogleDriveChangesInput, GoogleDriveChange, GoogleDriveChangedFile, assertTargetExists(), assertWorkspaceManager(), findFolderAssignment() (+14 more)
+Nodes (22): GoogleDriveChangeStore, RecordGoogleDriveChangesInput, GoogleDriveChange, GoogleDriveChangedFile, GoogleDriveFolderSelectionError, assertTargetExists(), assertWorkspaceManager(), findFolderAssignment() (+14 more)
 
 ### Community 72 - "API Client Tests"
 Cohesion: 0.06
 Nodes (20): agentRunDetail(), agentRunSummary(), archivedTaskSummary(), FetchCall, MockResponseOptions, projectMatrix(), ProjectMatrixFixture, RecordedBodies (+12 more)
 
 ### Community 73 - "Task Activity API"
-Cohesion: 0.10
-Nodes (30): ParsedIssueIdentifier, collectTaskHierarchyIds(), TaskHierarchyNode, ListActiveTasksInput, ListTaskTableInput, TaskSummary, TaskTablePage, archivedAt (+22 more)
+Cohesion: 0.11
+Nodes (24): collectTaskHierarchyIds(), TaskHierarchyNode, ListActiveTasksInput, TaskTablePage, archivedAt, createdAt, taskSummary, archivedAt (+16 more)
 
 ### Community 74 - "MCP Tool Surface Design"
 Cohesion: 0.20
@@ -640,16 +637,16 @@ Cohesion: 0.25
 Nodes (7): description, license, name, packageManager, private, version, workspaces
 
 ### Community 78 - "Workspace Interaction UI"
-Cohesion: 0.22
-Nodes (20): GoogleDriveChangesClient, invalidChangesPayload(), isRecord(), isStringArray(), parseGoogleDriveChange(), parseGoogleDriveChangeChannel(), parseGoogleDriveChangedFile(), parseGoogleDriveChangePage() (+12 more)
+Cohesion: 0.20
+Nodes (21): GoogleDriveChangesClient, invalidChangesPayload(), isRecord(), isStringArray(), parseGoogleDriveChange(), parseGoogleDriveChangeChannel(), parseGoogleDriveChangedFile(), parseGoogleDriveChangePage() (+13 more)
 
 ### Community 79 - "Workspace API Contracts"
-Cohesion: 0.11
-Nodes (19): GET(), ProjectCreateData, PropertyRow(), Default, Story, collectWorkspaceTaskLabels(), collectWorkspaceTaskOptions(), collectWorkspaceTaskValues() (+11 more)
+Cohesion: 0.09
+Nodes (20): GET(), ProjectCreateData, WorkspaceCreateContext, PropertyRow(), Default, Story, collectWorkspaceTaskLabels(), collectWorkspaceTaskOptions() (+12 more)
 
 ### Community 80 - "Telegram DTO Validation"
 Cohesion: 0.06
-Nodes (36): DashboardActivity, DashboardAgentRun, DashboardConfirmation, DashboardOverview, DashboardProject, DashboardTaskCounts, ListMyTasksInput, MyTaskItem (+28 more)
+Nodes (34): DashboardActivity, DashboardAgentRun, DashboardConfirmation, DashboardOverview, DashboardProject, DashboardTaskCounts, ListMyTasksInput, MyTaskItem (+26 more)
 
 ### Community 81 - "Search API"
 Cohesion: 0.15
@@ -668,16 +665,16 @@ Cohesion: 0.19
 Nodes (13): agentChatPath(), agentChatsPath(), agentRunPath(), confirmationRequestPath(), encodePathSegment(), googleDriveFolderPath(), savedViewPath(), savedViewsPath() (+5 more)
 
 ### Community 85 - "Telegram Message Sending"
-Cohesion: 0.09
-Nodes (25): RecordingTelegramBotApiFetch, createMessageBody(), isUnknownRecord(), postMessage(), postWithFloodWait(), readInlineKeyboardButtonText(), readInlineKeyboardCallbackData(), readInlineKeyboardLoginUrl() (+17 more)
+Cohesion: 0.05
+Nodes (44): requestBody, normalizeBaseUrl(), CreateTelegramAgentRunInput, createTelegramBackendClient(), RecordTelegramChatMessageInput, TelegramBackendFetch, TelegramBackendFetchInit, TelegramConfirmationCallbackInput (+36 more)
 
 ### Community 86 - "Agent Artifact Formatting"
 Cohesion: 0.07
 Nodes (22): GroupCountBadge(), Default, Neutral, Story, GroupedList(), Default, item, Story (+14 more)
 
 ### Community 87 - "Telegram Bot Bootstrap"
-Cohesion: 0.04
-Nodes (65): normalizeBaseUrl(), formatInvalidValue(), parseBackendBaseUrl(), parsePort(), createTelegramBackendClient(), InvalidTelegramBotEnvironmentError, loadTelegramBotConfig(), parseBotUsername() (+57 more)
+Cohesion: 0.05
+Nodes (48): TelegramBotConfig, CreateTelegramBotRuntimeFromEnvironmentOptions, CreateTelegramBotRuntimeOptions, TelegramBotRuntime, TelegramUpdateProcessorResult, handleTelegramWebhookRequest(), TelegramWebhookAcceptedResult, TelegramWebhookFailedResult (+40 more)
 
 ### Community 88 - "Issue Detail Navigation"
 Cohesion: 0.07
@@ -688,12 +685,12 @@ Cohesion: 0.06
 Nodes (30): AgentProgressReply, finalReply, target, CompleteTelegramChatConnectionRequest, CreateTelegramAgentRunRequest, CreateTelegramBrowserConnectIntentRequest, HandleTelegramConfirmationCallbackRequest, RecordTelegramChatMessageRequest (+22 more)
 
 ### Community 90 - "Web Task Activity Feed"
-Cohesion: 0.06
-Nodes (32): SaveState, WorkspaceLayoutBoundary(), WorkspaceRouteSnapshot(), WorkspaceServerSnapshotBoundary(), loadCachedWorkspaceServerSnapshot, loadCurrentWorkspaceServerSnapshot(), LoadedProjectData, loadOptionalCurrentWorkspaceServerSnapshot() (+24 more)
+Cohesion: 0.07
+Nodes (35): createWorkspaceApi(), loadCachedWorkspaceServerSnapshot, loadCurrentWorkspaceServerSnapshot(), LoadedProjectData, loadProjectData(), loadWorkspaceSnapshotData(), readEnvironment(), selectScopedProjects() (+27 more)
 
 ### Community 91 - "Telegram Update Processing"
-Cohesion: 0.14
-Nodes (11): IntegrationAgentToolsService, qualifyIntegrationAgentToolName(), ResolvedIntegrationAgentToolProvider, installation, WorkspaceIntegrationAgentToolCall, ConnectedAgentToolInstallation, IntegrationAgentToolsStore, isBoundedIntegrationToolJsonObject() (+3 more)
+Cohesion: 0.16
+Nodes (8): IntegrationAgentToolsService, qualifyIntegrationAgentToolName(), ResolvedIntegrationAgentToolProvider, installation, WorkspaceIntegrationAgentToolCall, ConnectedAgentToolInstallation, IntegrationAgentToolsStore, TypeOrmIntegrationAgentToolsStore
 
 ### Community 92 - "Root TypeScript References"
 Cohesion: 0.25
@@ -704,16 +701,16 @@ Cohesion: 0.11
 Nodes (17): IntegrationWebhookReceiptEntity, GoogleDriveWebhookNotification, formatWebhookError(), GoogleDriveWebhookProcessor, GoogleDriveWebhookSecrets, GoogleDriveWebhookService, GoogleDriveWebhookWatchStore, securelyEqual() (+9 more)
 
 ### Community 94 - "Agent Run Migrations"
-Cohesion: 0.15
-Nodes (12): authErrorKeys, AuthForm(), AuthFormProps, authPageHref(), clearInvitationToken(), invitationEmail(), invitationPath(), isSafeInternalPath() (+4 more)
+Cohesion: 0.11
+Nodes (24): authErrorKeys, AuthForm(), AuthFormProps, InvitationRole, authPageHref(), clearInvitationToken(), invitationEmail(), invitationPath() (+16 more)
 
 ### Community 95 - "Task Skills Service Tests"
 Cohesion: 0.05
 Nodes (37): AgentToolProviderCapability, AttachmentExporterCapability, ConversationIngressCapability, DomainEventConsumerCapability, IntegrationAgentToolCall, IntegrationAgentToolDefinition, IntegrationAgentToolExecutionContext, IntegrationAgentToolInputSchema (+29 more)
 
 ### Community 96 - "Agent Run Audit API"
-Cohesion: 0.14
-Nodes (26): allProperties, defaultSettings, filterFields, filterOperators, groupingOptions, matrixFieldLabels, matrixRowOptions, orderingOptions (+18 more)
+Cohesion: 0.12
+Nodes (27): allProperties, defaultSettings, filterFields, filterOperators, groupingOptions, matrixFieldLabels, matrixRowOptions, orderingOptions (+19 more)
 
 ### Community 97 - "Web Root Layout"
 Cohesion: 0.21
@@ -725,19 +722,19 @@ Nodes (38): AuthSession, AuthSessionInfo, AuthUser, CreateAccountRecord, CreateA
 
 ### Community 100 - "Project Status API Routes"
 Cohesion: 0.05
-Nodes (45): ChatWorkspace(), AgentChatSystem(), AgentConversation(), AgentDrawer(), GoogleDriveFolderAssignmentControl(), InvitationAcceptance(), ProfileSettings(), ProjectDangerZone() (+37 more)
+Nodes (59): AccountForm(), CenteredForm(), Default, Story, ChatWorkspace(), AddSubtaskButton(), AgentChatSystem(), AgentConversation() (+51 more)
 
 ### Community 101 - "API Bootstrap and CORS"
-Cohesion: 0.06
-Nodes (34): AgentChatsController, uuidV4Pipe, AgentChatDetail, AgentChatSummary, AgentRunDetail, AgentRunIntakeResponse, AgentRunSummary, UpdateAgentChatInput (+26 more)
+Cohesion: 0.08
+Nodes (29): AgentChatsController, uuidV4Pipe, AgentChatDetail, AgentChatSummary, AgentRunDetail, AgentRunIntakeResponse, UpdateAgentChatInput, AgentController (+21 more)
 
 ### Community 102 - "Confirmation Persistence Store"
-Cohesion: 0.16
-Nodes (16): createdAt, taskAttachment, isUnknownRecord(), ParseCreateTaskFileAttachmentBodyPipe, parseCreateTaskFileAttachmentInput(), ParseCreateTaskLinkAttachmentBodyPipe, parseCreateTaskLinkAttachmentInput(), ParseCreateTaskTelegramFileAttachmentBodyPipe (+8 more)
+Cohesion: 0.13
+Nodes (28): CreateTaskFileAttachmentInput, CreateTaskLinkAttachmentInput, CreateTaskTelegramFileAttachmentInput, TaskFileUploadMetadata, TaskFileDownloadResponse, createdAt, taskAttachment, uuidV4Pipe (+20 more)
 
 ### Community 103 - "API Response Type Guards"
 Cohesion: 0.06
-Nodes (93): hasNonEmptyString(), hasNonNegativeIntegerProperties(), hasNullableString(), hasOptionalNullableJsonObject(), hasOptionalNullableString(), hasString(), hasValidMatrixSettings(), isAcceptInvitationResult() (+85 more)
+Nodes (96): hasNonEmptyString(), hasNonNegativeIntegerProperties(), hasNullableString(), hasOptionalNullableJsonObject(), hasOptionalNullableString(), hasString(), hasValidMatrixSettings(), isAcceptInvitationResult() (+88 more)
 
 ### Community 104 - "MCP Workspace Confirmations"
 Cohesion: 0.10
@@ -748,12 +745,12 @@ Cohesion: 0.17
 Nodes (10): TaskActivityEvent, ActivityController, uuidV4Pipe, TaskActivityEventDto, ActivityModule, activityServiceProvider, ActivityService, event (+2 more)
 
 ### Community 106 - "Backend Agent Tool Execution"
-Cohesion: 0.10
-Nodes (17): TaskSkillSummary, TaskSkillSummaryDto, applyPreview, applyResult, archivedAt, archivedTaskSkillDetail, cloneInput, createdAt (+9 more)
+Cohesion: 0.11
+Nodes (15): TaskSkillApplyPreview, applyPreview, applyResult, archivedAt, archivedTaskSkillDetail, cloneInput, createdAt, createInput (+7 more)
 
 ### Community 107 - "Confirmations API"
-Cohesion: 0.07
-Nodes (33): IntegrationExternalResourceEntity, integrationResourceEntities, IntegrationResourceLinkEntity, IntegrationResourceReferenceEntity, IntegrationSubscriptionEntity, accessError(), GoogleDriveAccessService, GoogleDriveReferenceService (+25 more)
+Cohesion: 0.14
+Nodes (21): IntegrationExternalResourceEntity, integrationResourceEntities, IntegrationResourceLinkEntity, IntegrationResourceReferenceEntity, IntegrationSubscriptionEntity, IntegrationExternalResource, IntegrationExternalResourceStatus, integrationExternalResourceStatuses (+13 more)
 
 ### Community 108 - "Nest TypeScript Configuration"
 Cohesion: 0.25
@@ -772,12 +769,12 @@ Cohesion: 0.12
 Nodes (17): description, exports, files, import, main, name, private, scripts (+9 more)
 
 ### Community 112 - "Task Skill DTO Validation"
-Cohesion: 0.11
-Nodes (30): PreviewTaskSkillApplyOverrides, TaskSkillApplyPreviewSubtask, TaskSkillApplyPreviewSubtaskSource, TaskSkillDefinition, TaskSkillSubtaskDefinition, TaskSkillVersionSummary, isUnknownRecord(), ParseCloneTaskSkillBodyPipe (+22 more)
+Cohesion: 0.16
+Nodes (23): PreviewTaskSkillApplyOverrides, TaskSkillSubtaskDefinition, isUnknownRecord(), ParseCloneTaskSkillBodyPipe, parseCloneTaskSkillInput(), ParseCreateTaskSkillBodyPipe, parseCreateTaskSkillInput(), ParsePreviewTaskSkillApplyBodyPipe (+15 more)
 
 ### Community 113 - "Task DTO Validation"
-Cohesion: 0.07
-Nodes (55): IntegrationCatalog(), Default, Pending, SaveError, Story, createGooglePickerApiPromise(), GoogleApiLoader, GooglePicker (+47 more)
+Cohesion: 0.13
+Nodes (37): SaveState, selectGoogleDriveFolder(), authKinds, capabilityKinds, hasNonEmptyString(), hasNonNegativeIntegerProperties(), hasNullableString(), hasString() (+29 more)
 
 ### Community 114 - "Biome Formatting Rules"
 Cohesion: 0.07
@@ -793,7 +790,7 @@ Nodes (12): buildYandexDiskCollisionFolderName(), buildYandexDiskFolderName(), b
 
 ### Community 117 - "Task Skill TypeORM Store"
 Cohesion: 0.04
-Nodes (59): ApplyForm(), Default, NoProjects, Preview, Story, CloneTemplateDialog(), Default, Story (+51 more)
+Nodes (62): ApplyForm(), Default, NoProjects, Preview, Story, CloneTemplateDialog(), Default, Story (+54 more)
 
 ### Community 118 - "Frontend Refactor Plan"
 Cohesion: 0.18
@@ -808,12 +805,12 @@ Cohesion: 0.33
 Nodes (5): compilerOptions, jsx, strict, extends, $schema
 
 ### Community 121 - "Authenticated Web API Routes"
-Cohesion: 0.22
+Cohesion: 0.24
 Nodes (7): IntegrationEventDispatcher, claimedDelivery, ClaimedIntegrationDelivery, IntegrationPluginRegistry, validateAgentTools(), validateHandlerCapability(), validatePlugin()
 
 ### Community 122 - "Database Migrations Registry"
 Cohesion: 0.14
-Nodes (10): IntegrationMcpToolCallEntity, IntegrationMcpToolCall, IntegrationMcpToolCallStatus, IntegrationMcpToolCallStore, IntegrationMcpToolDefinition, StartIntegrationMcpToolCallInput, formatMcpToolError(), definitions (+2 more)
+Nodes (8): IntegrationMcpToolCallEntity, IntegrationMcpToolCall, IntegrationMcpToolCallStatus, IntegrationMcpToolCallStore, StartIntegrationMcpToolCallInput, definitions, RecordingMcpAuditStore, TypeOrmIntegrationMcpToolCallStore
 
 ### Community 123 - "Repository Overview"
 Cohesion: 0.20
@@ -828,8 +825,8 @@ Cohesion: 0.07
 Nodes (35): CommentComposer(), filterMentionCandidates(), MentionCandidate, mentionCandidateId(), MentionRange, Default, Empty, Sending (+27 more)
 
 ### Community 126 - "Telegram Bot Configuration"
-Cohesion: 0.20
-Nodes (16): Feedback, requestJson(), AppliedTaskSkillSummary, hasString(), isAppliedTaskSkillSummary(), isOptionalNullableString(), isRecord(), isStringArray() (+8 more)
+Cohesion: 0.18
+Nodes (17): Feedback, requestJson(), WorkspaceDangerZoneProps, AppliedTaskSkillSummary, hasString(), isAppliedTaskSkillSummary(), isOptionalNullableString(), isRecord() (+9 more)
 
 ### Community 127 - "Backend Module Composition"
 Cohesion: 0.28
@@ -848,32 +845,32 @@ Cohesion: 0.13
 Nodes (14): Agent rules, API and OpenAPI, Async and data consistency, Atomicity, Error handling, Git hygiene, graphify, Reuse and boundaries (+6 more)
 
 ### Community 133 - "TypeORM Project Store"
-Cohesion: 0.10
-Nodes (31): AddTaskSubtaskInput, AddTaskSubtaskDto, isTaskTableSortField(), isUnknownRecord(), parseAddTaskSubtaskInput(), ParseAddTaskSubtasksBodyPipe, parseAddTaskSubtasksInput(), ParseBulkUpdateTasksBodyPipe (+23 more)
+Cohesion: 0.11
+Nodes (30): ParsedIssueIdentifier, parseIssueIdentifier(), AddTaskSubtaskInput, AddTaskSubtaskDto, isTaskTableSortField(), isUnknownRecord(), parseAddTaskSubtaskInput(), parseAddTaskSubtasksInput() (+22 more)
 
 ### Community 134 - "Workspace Creation API Route"
-Cohesion: 0.15
-Nodes (9): ConfirmationDialog(), Default, SaveError, Story, DeletionPanel(), DeletionPanelProps, Default, Failed (+1 more)
+Cohesion: 0.11
+Nodes (23): WorkspaceIntegration, createIntegration(), createSnapshot(), RecordingIntegrationsStore, InstallWorkspaceIntegrationResult, UninstallWorkspaceIntegrationResult, UpdateTelegramConnectionSettingsResult, WorkspaceIntegrationOperationalSnapshot (+15 more)
 
 ### Community 135 - "Telegram Mini App Verification"
 Cohesion: 0.06
 Nodes (49): normalizeBaseUrl(), formatInvalidValue(), parseBackendBaseUrl(), createTaskBackendClient(), IntegrationMcpToolDefinitionResponse, TaskBackendFetch, TaskBackendIntegrationClient, InvalidTaskMcpEnvironmentError (+41 more)
 
 ### Community 136 - "TypeORM Data Source Provider"
-Cohesion: 0.05
-Nodes (49): IntegrationCatalogItem, TelegramConnectionSettings, UpdateTelegramConnectionSettingsInput, WorkspaceIntegration, WorkspaceIntegrationConnection, WorkspaceIntegrationConnectionHealth, WorkspaceIntegrationDeliveryHealth, WorkspaceIntegrationHealth (+41 more)
+Cohesion: 0.08
+Nodes (26): IntegrationCatalogItem, TelegramConnectionSettings, UpdateTelegramConnectionSettingsInput, WorkspaceIntegrationConnection, WorkspaceIntegrationConnectionHealth, WorkspaceIntegrationDeliveryHealth, WorkspaceIntegrationHealth, WorkspaceIntegrationHealthStatus (+18 more)
 
 ### Community 137 - "Workspace Creation Dialog"
 Cohesion: 0.09
-Nodes (33): ConfirmationBody, isConfirmationBody(), PATCH(), GET(), GET(), GET(), readAuthenticatedUserId(), isCreateProjectStatusInput() (+25 more)
+Nodes (33): POST(), ConfirmationBody, isConfirmationBody(), PATCH(), GET(), GET(), GET(), readAuthenticatedUserId() (+25 more)
 
 ### Community 138 - "Agent Run Persistence"
-Cohesion: 0.12
-Nodes (14): applyPreview, applyResult, archivedAt, archivedTaskSkillDetail, cloneInput, createdAt, createInput, definitionUpdateInput (+6 more)
+Cohesion: 0.13
+Nodes (13): applyPreview, applyResult, archivedAt, archivedTaskSkillDetail, cloneInput, createdAt, createInput, definitionUpdateInput (+5 more)
 
 ### Community 139 - "Telegram Agent Runtime"
-Cohesion: 0.15
-Nodes (10): AgentRunSummary, ConfirmationRequestSummary, MyTasksPage, ProjectMatrix, TaskSkillSummary, TaskTablePage, WorkspaceDetail, WorkspaceStatus (+2 more)
+Cohesion: 0.18
+Nodes (13): AddTaskSubtasksInput, AgentRunSummary, ConfirmationRequestSummary, DashboardOverview, MyTasksPage, ProjectMatrix, TaskSkillSummary, TaskSummary (+5 more)
 
 ### Community 140 - "Web Session Authentication"
 Cohesion: 0.11
@@ -885,7 +882,7 @@ Nodes (35): TelegramBackendClientError, BrowserConnectReplyReason, createBrowser
 
 ### Community 142 - "Task Skill Creation Route"
 Cohesion: 0.09
-Nodes (40): agentRuntimeToken, agentSystemPrompt, appendOpenRouterToolExchange(), buildFailedRuntimeResult(), buildRuntimeFailure(), formatAgentSystemPrompt(), formatNamedSelectionChoices(), formatSelectionResponse() (+32 more)
+Nodes (26): agentRuntimeToken, agentSystemPrompt, describeToolCall(), formatNamedSelectionChoices(), formatSelectionResponse(), hasMutationToolCall(), isOpenRouterFunctionToolCall(), isOpenRouterToolCall() (+18 more)
 
 ### Community 144 - "Workspace Shell and Notifications"
 Cohesion: 0.13
@@ -896,24 +893,24 @@ Cohesion: 0.12
 Nodes (14): LinkTelegramMiniAppIdentityInput, ReadTelegramChatHistoryInput, ReadTelegramChatHistoryResult, TelegramChatHistoryMessage, TelegramConfirmationCallbackAction, TelegramContextResolution, TelegramContextResolutionDto, telegramMiniAppInitDataVerifierProvider (+6 more)
 
 ### Community 147 - "Task Skill Application Flow"
-Cohesion: 0.13
-Nodes (10): ExecuteIntegrationMcpToolInput, IntegrationMcpToolExecution, IntegrationMcpToolsController, uuidV4Pipe, ExecuteIntegrationMcpToolDto, IntegrationMcpToolDefinitionDto, IntegrationMcpToolExecutionDto, isRecord() (+2 more)
+Cohesion: 0.11
+Nodes (14): ExecuteIntegrationMcpToolInput, IntegrationMcpToolDefinition, IntegrationMcpToolExecution, IntegrationMcpToolsController, ExecuteIntegrationMcpToolDto, IntegrationMcpToolDefinitionDto, IntegrationMcpToolExecutionDto, isRecord() (+6 more)
 
 ### Community 148 - "Tasks Table Migration"
 Cohesion: 0.38
 Nodes (3): AddIntegrationHealthIndexes1783298280000, addIntegrationHealthIndexesQueries, dropIntegrationHealthIndexesQueries
 
 ### Community 149 - "Comment Timestamp Repair"
-Cohesion: 0.11
-Nodes (16): TaskSkillApplyPreviewResult, TaskSkillCloneResult, TaskSkillCreateResult, TaskSkillDefinitionUpdateResult, TaskSkillMetadataUpdateResult, buildApplySubtasks(), isUnknownRecord(), readDefinitionSubtasks() (+8 more)
+Cohesion: 0.10
+Nodes (21): TaskSkillDetail, TaskSkillSummary, TaskSkillApplyForWorkspaceResult, TaskSkillApplyPreviewResult, TaskSkillArchiveResult, TaskSkillCloneResult, TaskSkillCreateResult, TaskSkillDefinitionUpdateResult (+13 more)
 
 ### Community 150 - "Project Status Management"
 Cohesion: 0.16
 Nodes (10): GoogleDriveChangeChannel, GoogleDriveWatchSubscription, GoogleDriveWatchSubscriptionStatus, ReserveGoogleDriveWatchInput, ReserveGoogleDriveWatchResult, isGoogleDriveWatchEntity(), isReplacementFor(), renewalTimeForExpiration() (+2 more)
 
 ### Community 151 - "Projects Table Migration"
-Cohesion: 0.13
-Nodes (13): requestBody, CreateTelegramAgentRunInput, RecordTelegramChatMessageInput, TelegramBackendFetch, TelegramBackendFetchInit, TelegramConfirmationCallbackInput, agentRunRequestBody, confirmationCallbackRequestBody (+5 more)
+Cohesion: 0.10
+Nodes (14): IntegrationConnectionEntity, IntegrationOAuthStateEntity, TelegramConnectIntentEntity, IntegrationConnection, IntegrationConnectionStatus, integrationConnectionStatuses, IntegrationOAuthState, ConnectTelegramChatInput (+6 more)
 
 ### Community 152 - "Default Task Status Selection"
 Cohesion: 0.08
@@ -921,7 +918,7 @@ Nodes (23): ConnectionCard(), Default, Story, InvitationScreen(), Default, Expir
 
 ### Community 153 - "Realtime Workspace Data Store"
 Cohesion: 0.05
-Nodes (71): AssignableRole, WorkspaceMember, saveMarkdownDescription(), activePayloadIncludesProjectTasks(), appliedWorkspaceServerSnapshots, fullRealtimeReconciliationScheduler, handleWorkspaceRealtimeChange(), invalidateProjectReconciliation() (+63 more)
+Nodes (65): saveMarkdownDescription(), activePayloadIncludesProjectTasks(), appliedWorkspaceServerSnapshots, fullRealtimeReconciliationScheduler, handleWorkspaceRealtimeChange(), invalidateProjectReconciliation(), invalidateTaskRequest(), isTaskSummaryValue() (+57 more)
 
 ### Community 154 - "Monorepo Build Tooling"
 Cohesion: 0.29
@@ -936,8 +933,8 @@ Cohesion: 0.07
 Nodes (26): Agent tool provider contract, Controlled MCP adapter, Discovery and execution lifecycle, Google Drive reference implementation, Integration plugin authoring, Operational health, Plugin shape, Provider checklist (+18 more)
 
 ### Community 157 - "Issue Identifier Parsing"
-Cohesion: 0.05
-Nodes (56): buildGoogleDriveAuthorizationUrl(), GoogleDriveAccessTokenGrant, GoogleDriveOAuthClient, GoogleDriveTokenGrant, GoogleDriveUserInfo, isRecord(), parseGoogleDriveAccessTokenGrant(), parseGoogleDriveTokenGrant() (+48 more)
+Cohesion: 0.07
+Nodes (28): accessError(), GoogleDriveAccessError, GoogleDriveAccessErrorCode, googleDriveAccessErrorCodes, GoogleDriveAccessService, GoogleDriveConnectionContext, GoogleDriveFolder, buildGoogleDriveAuthorizationUrl() (+20 more)
 
 ### Community 158 - "Community 158"
 Cohesion: 0.16
@@ -948,72 +945,72 @@ Cohesion: 0.07
 Nodes (36): assertTargetExists(), assertWorkspaceManager(), findFolderAssignment(), toFolderAssignment(), YandexDiskFolderAssignmentService, CompleteYandexDiskOAuthInput, SelectYandexDiskFolderInput, SelectYandexDiskRootFolderInput (+28 more)
 
 ### Community 160 - "Community 160"
-Cohesion: 0.12
-Nodes (16): CreateTaskFileAttachmentInput, CreateTaskLinkAttachmentInput, CreateTaskTelegramFileAttachmentInput, TaskAttachment, AttachmentsController, encodeRfc5987Value(), TaskFileDownloadResponse, uuidV4Pipe (+8 more)
+Cohesion: 0.16
+Nodes (5): TaskAttachment, AttachmentsController, encodeRfc5987Value(), TaskAttachmentDto, AttachmentsService
 
 ### Community 161 - "Community 161"
 Cohesion: 0.11
-Nodes (24): memberRoleManagers, toWorkspaceMember(), toWorkspaceSummary(), TypeOrmWorkspaceReadStore, UpdateWorkspaceInput, UpdateWorkspaceMemberRoleInput, WorkspaceDetail, WorkspaceMember (+16 more)
+Nodes (24): memberRoleManagers, toWorkspaceMember(), toWorkspaceSummary(), TypeOrmWorkspaceReadStore, CreateWorkspaceInput, UpdateWorkspaceInput, WorkspaceDetail, WorkspaceMember (+16 more)
 
 ### Community 162 - "Community 162"
-Cohesion: 0.20
-Nodes (11): GoogleDriveFolder, buildGoogleDriveFolderName(), buildGoogleDriveProjectFolderName(), buildGoogleDriveTaskFolderName(), cleanFolderNamePart(), findLinkedFolder(), FolderTarget, GoogleDriveTaskFolderContext (+3 more)
+Cohesion: 0.21
+Nodes (10): buildGoogleDriveFolderName(), buildGoogleDriveProjectFolderName(), buildGoogleDriveTaskFolderName(), cleanFolderNamePart(), findLinkedFolder(), FolderTarget, GoogleDriveTaskFolderContext, GoogleDriveTaskFolderService (+2 more)
 
 ### Community 163 - "Activity Events Table Migration"
-Cohesion: 0.27
-Nodes (6): AgentMcpSession, describeToolCall(), normalizeChatTitle(), OpenRouterAgentRuntime, readRuntimeErrorMessage(), readToolArgumentLabel()
+Cohesion: 0.16
+Nodes (20): AgentMcpSession, appendOpenRouterToolExchange(), buildFailedRuntimeResult(), buildRuntimeFailure(), formatAgentSystemPrompt(), formatTelegramHistoryAccessResponse(), isOpenRouterChoice(), isOpenRouterCompletionResponse() (+12 more)
 
 ### Community 164 - "Community 164"
 Cohesion: 0.23
 Nodes (20): escapeMarkdown(), formatProjectArtifact(), formatSuccessfulToolResponse(), formatTaskArtifact(), formatTaskSkillArtifact(), formatTaskTree(), issueTitleSlug(), markdownLink() (+12 more)
 
 ### Community 165 - "Community 165"
-Cohesion: 0.16
-Nodes (3): ProjectsController, ProjectDetailDto, ProjectsService
+Cohesion: 0.21
+Nodes (15): createGooglePickerApiPromise(), GoogleApiLoader, GooglePicker, GooglePickerApi, GooglePickerBuilder, GooglePickerDocsView, GooglePickerSelection, isGoogleApiLoader() (+7 more)
 
 ### Community 166 - "Community 166"
-Cohesion: 0.22
+Cohesion: 0.21
 Nodes (9): registerTaskFileUploadBodyParser(), AppModule, configureCors(), isLocalDevelopmentOrigin(), localDevelopmentCorsOptions, localDevelopmentHosts, generateOpenApi(), bootstrap() (+1 more)
 
 ### Community 167 - "Project Scoped Status Migration"
-Cohesion: 0.08
-Nodes (21): CreateTelegramAgentRunInput, RecordingAgentRunStore, createAgentRunDetailRecord(), createConfirmationRequestSummary(), input, PersistedAgentRun, RecordingAgentRunStore, AgentChatDetailRecord (+13 more)
+Cohesion: 0.07
+Nodes (20): CreateTelegramAgentRunInput, AgentRuntimeResult, handleTelegramRequest(), PersistedAgentRun, RecordingAgentRunStore, StaticAgentRuntime, AgentRuntime, AgentRuntimeResult (+12 more)
 
 ### Community 168 - "Community 168"
-Cohesion: 0.18
-Nodes (18): decodeFileName(), GET(), POST(), GET(), PUT(), DELETE(), GET(), isInvitationInput() (+10 more)
+Cohesion: 0.22
+Nodes (15): decodeFileName(), GET(), POST(), GET(), PUT(), DELETE(), GET(), isInvitationInput() (+7 more)
 
 ### Community 169 - "Community 169"
 Cohesion: 0.11
 Nodes (19): dependencies, @task/integration-sdk, description, exports, files, import, main, name (+11 more)
 
 ### Community 170 - "Community 170"
-Cohesion: 0.09
-Nodes (26): AddSubtaskButton(), CreateDialog(), getDefaultStatusFromOptions(), getDefaultStatusValue(), getStatusOptions(), loadWorkspaceCreateContext(), readCreatedTask(), readCreateError() (+18 more)
+Cohesion: 0.08
+Nodes (38): CreateDialog(), getDefaultStatusFromOptions(), getDefaultStatusValue(), getStatusOptions(), loadWorkspaceCreateContext(), readCreatedTask(), readCreateError(), IssuePage() (+30 more)
 
 ### Community 171 - "Community 171"
 Cohesion: 0.26
 Nodes (13): GoogleDriveWebhookHeaders, InvalidGoogleDriveWebhookError, invalidHeader(), parseGoogleDriveWebhookHeaders(), readChannelToken(), readHeader(), readHttpsHeader(), readMessageNumber() (+5 more)
 
 ### Community 172 - "Community 172"
-Cohesion: 0.29
-Nodes (4): formatDeliveryError(), IntegrationOutboxRunResult, IntegrationOutboxWorker, retryAtForAttempt()
+Cohesion: 0.24
+Nodes (13): buildYandexDiskAuthorizationUrl(), isPositiveNumber(), isRecord(), malformedTokenGrant(), parseScopes(), parseYandexDiskAccessTokenGrant(), parseYandexDiskTokenGrant(), parseYandexDiskUserInfo() (+5 more)
 
 ### Community 173 - "Community 173"
-Cohesion: 0.16
-Nodes (11): ApiTrustedCurrentUser(), TrustedCurrentUserHeader, TrustedCurrentUserId, TrustedCurrentUserRequest, CompleteTelegramChatConnectionInput, CreateTelegramBrowserConnectIntentInput, TelegramInternalConnectController, uuidV4Pipe (+3 more)
+Cohesion: 0.14
+Nodes (11): AgentRunSummary, AgentRunSummaryDto, AgentRunsController, uuidV4Pipe, ApiTrustedCurrentUser(), TrustedCurrentUserHeader, TrustedCurrentUserId, TrustedCurrentUserRequest (+3 more)
 
 ### Community 174 - "Community 174"
 Cohesion: 0.09
 Nodes (17): FilePanel(), FilePanelItem, Default, Empty, Failed, Loading, Story, Uploading (+9 more)
 
 ### Community 175 - "Community 175"
-Cohesion: 0.06
-Nodes (29): createDialogCopy(), CreateItemForm(), CreateKind, workspaceErrorKeys, MessageValues, useLocale(), en, MessageKey (+21 more)
+Cohesion: 0.05
+Nodes (40): metadata, RootLayout(), ProfileUser, workspaceErrorKeys, I18nContext, I18nContextValue, I18nProvider(), MessageValues (+32 more)
 
 ### Community 176 - "Community 176"
-Cohesion: 0.03
-Nodes (95): attachmentWriteRoles, readExternalSizeBytes(), toExternalTaskAttachment(), commentWriteRoles, ApiDataSource, ApiDataSourceProvider, ActivityEventEntity, AgentChatEntity (+87 more)
+Cohesion: 0.04
+Nodes (85): WebAgentStreamDeltaEvent, WebAgentStreamDoneEvent, WebAgentStreamErrorEvent, WebAgentStreamStatusEvent, AgentChatDetailRecord, PersistAgentToolCallInput, PersistedWebChatTurn, PersistWebChatTurnInput (+77 more)
 
 ### Community 177 - "Community 177"
 Cohesion: 0.20
@@ -1032,12 +1029,12 @@ Cohesion: 0.14
 Nodes (11): openAgentMcpSession(), toolOutcome, AgentRuntimeToolCall, RecordingAgentToolOperationDispatcher, ThrowingAgentToolOperationDispatcher, AgentToolOperationCall, AgentToolOperationDispatcher, AgentToolOperationDispatchResult (+3 more)
 
 ### Community 182 - "Community 182"
-Cohesion: 0.27
-Nodes (6): handleTelegramRequest(), StaticAgentRuntime, AgentRuntime, AgentRuntimeResult, TelegramAgentRuntimeRequest, RecordingAgentRuntime
+Cohesion: 0.25
+Nodes (12): createFixture(), assertTrimmedValue(), GoogleDrivePickerConfig, GoogleDriveWebhookConfig, IntegrationsEnvironment, InvalidIntegrationsEnvironmentError, parseAttachmentContentConfig(), parseGoogleDriveOAuthConfig() (+4 more)
 
 ### Community 183 - "Community 183"
-Cohesion: 0.33
-Nodes (4): KanbanColumn(), Default, Empty, Story
+Cohesion: 0.13
+Nodes (11): KanbanColumn(), Default, Empty, Story, Completed, Default, Large, Small (+3 more)
 
 ### Community 184 - "Community 184"
 Cohesion: 0.18
@@ -1045,35 +1042,35 @@ Nodes (10): compilerOptions, declarationMap, emitDeclarationOnly, outDir, rootDi
 
 ### Community 185 - "Community 185"
 Cohesion: 0.07
-Nodes (29): notificationIcon(), notificationMessage(), NotificationRow(), NotificationsPage(), isArrayOf(), loadTaskActivity(), readResponseError(), TaskActivity() (+21 more)
+Nodes (27): notificationIcon(), notificationMessage(), NotificationRow(), isArrayOf(), loadTaskActivity(), readResponseError(), TaskActivity(), taskActivityUrl() (+19 more)
 
 ### Community 186 - "Community 186"
 Cohesion: 0.09
 Nodes (16): MarkdownContent(), MarkdownContentProps, plainLinkComponents, Default, Empty, PlainLinks, Story, MarkdownDescriptionEditor() (+8 more)
 
 ### Community 187 - "Community 187"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (23): AgentModule, agentRuntimeProvider, agentServiceProvider, backendAgentToolOperationDispatcherProvider, AttachmentsModule, commentAgentMentionServiceProvider, CommentsModule, commentsServiceProvider (+15 more)
 
 ### Community 188 - "Community 188"
-Cohesion: 0.17
-Nodes (9): parseTrustedCurrentUserId(), uuidV4Pipe, ParseInvitationTokenPipe, WorkspaceRoles(), isWorkspaceRoleAllowed(), parseWorkspaceId(), ExampleController, WorkspaceRoleRequest (+1 more)
+Cohesion: 0.24
+Nodes (7): parseTrustedCurrentUserId(), WorkspaceRoles(), isWorkspaceRoleAllowed(), parseWorkspaceId(), ExampleController, WorkspaceRoleRequest, WorkspaceRolesGuard
 
 ### Community 189 - "Community 189"
 Cohesion: 0.23
-Nodes (13): CreateWorkspaceInput, uuidV4Pipe, assignableWorkspaceMemberRoles, CreateWorkspaceDto, isAssignableWorkspaceMemberRole(), isUnknownRecord(), ParseCreateWorkspaceBodyPipe, ParseUpdateWorkspaceBodyPipe (+5 more)
+Nodes (13): UpdateWorkspaceMemberRoleInput, uuidV4Pipe, assignableWorkspaceMemberRoles, CreateWorkspaceDto, isAssignableWorkspaceMemberRole(), isUnknownRecord(), ParseCreateWorkspaceBodyPipe, ParseUpdateWorkspaceBodyPipe (+5 more)
 
 ### Community 190 - "Community 190"
-Cohesion: 0.07
-Nodes (45): IssuePage(), IssueState, SavedViewsPage(), TaskBoardOverride, TaskDetailsDrawer(), viewDraftEquals(), TaskDetailsContent(), AgentDrawer (+37 more)
+Cohesion: 0.10
+Nodes (36): AgentDrawer, changeWorkspace(), CreateDialog, WorkspaceCreateDialog, WorkspaceLeaveDialog, WorkspaceShell(), useNotificationsController(), useWorkspaceDataController() (+28 more)
 
 ### Community 191 - "Community 191"
-Cohesion: 0.17
-Nodes (7): TaskFileContent, TaskFileUploadInput, TaskFileUploadMetadata, TaskAttachmentCreator, TaskFileUploadService, attachment, toContentSource()
+Cohesion: 0.21
+Nodes (9): CreateWebAgentChatInput, CreateWebAgentChatTurnInput, WebAgentStreamEvent, CreateWebAgentChatDto, ParseCreateWebAgentChatBodyPipe, encodeSseEvent(), streamCompletedResult(), uuidV4Pipe (+1 more)
 
 ### Community 192 - "Community 192"
-Cohesion: 0.12
-Nodes (11): colors, MemberAvatar(), Initials, Profile, Story, AssignableRole, MemberTable(), Default (+3 more)
+Cohesion: 0.07
+Nodes (20): ConfirmationDialog(), Default, SaveError, Story, DeletionPanel(), DeletionPanelProps, Default, Failed (+12 more)
 
 ### Community 193 - "Community 193"
 Cohesion: 0.46
@@ -1092,16 +1089,16 @@ Cohesion: 0.48
 Nodes (6): DELETE(), GET(), isTitleUpdate(), PATCH(), readScope(), RouteContext
 
 ### Community 197 - "Community 197"
-Cohesion: 0.19
-Nodes (15): CreateTaskSkillInput, PreviewTaskSkillApplyInput, TaskSkillApplyPreview, TaskSkillApplyResult, UpdateTaskSkillDefinitionInput, UpdateTaskSkillMetadataInput, uuidV4Pipe, CreateTaskSkillDto (+7 more)
+Cohesion: 0.11
+Nodes (18): CloneTaskSkillInput, CreateTaskSkillInput, PreviewTaskSkillApplyInput, TaskSkillApplyResult, UpdateTaskSkillDefinitionInput, UpdateTaskSkillMetadataInput, TaskSkillsController, uuidV4Pipe (+10 more)
 
 ### Community 198 - "Community 198"
-Cohesion: 0.33
-Nodes (12): InvitationRole, hasString(), isAcceptInvitationResult(), isInvitationPreview(), isInvitationRole(), isInvitationStatus(), isRecord(), isWorkspaceInvitation() (+4 more)
+Cohesion: 0.23
+Nodes (11): formatInvalidValue(), parseBackendBaseUrl(), parsePort(), InvalidTelegramBotEnvironmentError, loadTelegramBotConfig(), parseBotUsername(), parseOptionalSecret(), parseRequiredSecret() (+3 more)
 
 ### Community 199 - "Community 199"
 Cohesion: 0.04
-Nodes (51): AttachmentContentProvider, GoogleDriveAccessGrant, GoogleDriveAgentAccess, GoogleDriveAgentClient, GoogleDriveAgentToolProvider, readFileId(), readSearchLimit(), readSearchQuery() (+43 more)
+Nodes (49): AttachmentContentProvider, GoogleDriveAccessGrant, GoogleDriveAgentAccess, GoogleDriveAgentClient, GoogleDriveAgentToolProvider, readFileId(), readSearchLimit(), readSearchQuery() (+41 more)
 
 ### Community 200 - "Community 200"
 Cohesion: 0.50
@@ -1112,12 +1109,12 @@ Cohesion: 0.53
 Nodes (5): hasNonEmptyString(), isRecord(), isTelegramChatSettingsInput(), PATCH(), TelegramChatSettingsInput
 
 ### Community 202 - "Community 202"
-Cohesion: 0.11
-Nodes (13): AccountForm(), Default, Failed, Invited, Register, Story, CenteredForm(), Default (+5 more)
+Cohesion: 0.33
+Nodes (5): Default, Failed, Invited, Register, Story
 
 ### Community 203 - "Community 203"
-Cohesion: 0.37
-Nodes (3): TaskAttachmentCreateResult, toTaskAttachment(), TypeOrmTaskAttachmentsStore
+Cohesion: 0.17
+Nodes (9): TaskAttachmentCreateResult, mergeGoogleDriveFiles(), TaskFileExport, file, mappings, native, scope, toTaskAttachment() (+1 more)
 
 ### Community 204 - "Community 204"
 Cohesion: 0.19
@@ -1128,8 +1125,8 @@ Cohesion: 0.11
 Nodes (12): AgentActivity, AgentActivityPanel(), AgentProgressContext, AgentProgressContextValue, AssistantMessage(), ChatThread(), MessageCopyAction(), Completed (+4 more)
 
 ### Community 206 - "Community 206"
-Cohesion: 0.24
-Nodes (6): PersistInvitationInput, PersistInvitationResult, toInvitationRole(), toInvitationStatus(), toWorkspaceInvitation(), TypeOrmInvitationsStore
+Cohesion: 0.09
+Nodes (23): BrevoInvitationMailer, BrevoInvitationPayload, BrevoResponse, createBrevoInvitationPayload(), isBrevoResponse(), SendInvitationEmailInput, InvitationsModule, invitationsServiceProvider (+15 more)
 
 ### Community 208 - "Community 208"
 Cohesion: 0.11
@@ -1148,20 +1145,20 @@ Cohesion: 0.67
 Nodes (3): inputs, outputs, generate:api-client
 
 ### Community 212 - "Community 212"
-Cohesion: 0.10
-Nodes (23): CompleteTelegramBrowserConnectInput, TelegramBrowserConnectAuthInput, TelegramBrowserConnectIntent, TelegramBrowserConnectPreview, TelegramBrowserConnectResult, TelegramBrowserConnectWorkspace, TelegramChatConnection, TelegramBrowserConnectController (+15 more)
+Cohesion: 0.06
+Nodes (38): CompleteTelegramBrowserConnectInput, CompleteTelegramChatConnectionInput, CreateTelegramBrowserConnectIntentInput, TelegramBrowserConnectAuthInput, TelegramBrowserConnectIntent, TelegramBrowserConnectPreview, TelegramBrowserConnectResult, TelegramBrowserConnectWorkspace (+30 more)
 
 ### Community 213 - "Community 213"
 Cohesion: 0.19
 Nodes (15): DELETE(), GET(), isObject(), parseTaskMutationBody(), PATCH(), readNullableString(), readOptionalObject(), readOptionalString() (+7 more)
 
 ### Community 214 - "Community 214"
-Cohesion: 0.34
-Nodes (3): getUpdatedProjectFields(), toProjectSummary(), TypeOrmProjectReadStore
+Cohesion: 0.20
+Nodes (6): createDialogCopy(), CreateItemForm(), CreateKind, LayerDialog(), Default, Story
 
 ### Community 215 - "Community 215"
-Cohesion: 0.27
-Nodes (9): assertContainedPath(), assertExpectedSize(), AttachmentContent, AttachmentContentSource, AttachmentContentUnavailableError, buildAttachmentFileName(), LocalAttachmentContentProvider, normalizeAttachmentMimeType() (+1 more)
+Cohesion: 0.23
+Nodes (10): assertContainedPath(), assertExpectedSize(), AttachmentContent, AttachmentContentSource, AttachmentContentUnavailableError, buildAttachmentFileName(), LocalAttachmentContentProvider, normalizeAttachmentMimeType() (+2 more)
 
 ### Community 216 - "Community 216"
 Cohesion: 0.12
@@ -1216,16 +1213,16 @@ Cohesion: 0.17
 Nodes (8): InvitationPanel(), InvitationRole, Default, Empty, Loading, Revoking, Story, WorkspaceInvitation
 
 ### Community 231 - "Community 231"
-Cohesion: 0.21
-Nodes (7): ClaimIntegrationDeliveriesInput, CompleteIntegrationDeliveryInput, FailIntegrationDeliveryInput, IntegrationOutboxStore, pluginConsumesEvent(), plugin, TypeOrmIntegrationOutboxStore
+Cohesion: 0.14
+Nodes (9): ClaimIntegrationDeliveriesInput, CompleteIntegrationDeliveryInput, FailIntegrationDeliveryInput, IntegrationOutboxStore, formatDeliveryError(), IntegrationOutboxRunResult, IntegrationOutboxWorker, retryAtForAttempt() (+1 more)
 
 ### Community 232 - "Community 232"
-Cohesion: 0.18
-Nodes (12): CreatePayload, CreateProjectPayload, CreateSkillPayload, CreateTaskPayload, isBasePayload(), isCreatePayload(), normalizeLabels(), nullableText() (+4 more)
+Cohesion: 0.27
+Nodes (10): CreatePayload, CreateProjectPayload, CreateSkillPayload, CreateTaskPayload, isBasePayload(), isCreatePayload(), normalizeLabels(), nullableText() (+2 more)
 
 ### Community 233 - "Community 233"
-Cohesion: 0.12
-Nodes (12): LabelPicker(), PickerProps, Compact, Component, Default, Disabled, Story, Default (+4 more)
+Cohesion: 0.33
+Nodes (5): Compact, Component, Default, Disabled, Story
 
 ### Community 234 - "Community 234"
 Cohesion: 0.67
@@ -1240,8 +1237,8 @@ Cohesion: 0.20
 Nodes (9): isRequiredStatusName(), MutateStatus, ProjectStatusRow(), SortableProjectStatusRow(), StatusEditor(), Default, Pending, SaveError (+1 more)
 
 ### Community 237 - "Community 237"
-Cohesion: 0.29
-Nodes (5): mergeGoogleDriveFiles(), file, mappings, native, scope
+Cohesion: 0.25
+Nodes (7): normalize(), createGoogleDriveIntegrationPlugin(), createYandexDiskIntegrationPlugin(), hasRequiredYandexDiskScopes(), yandexDiskIntegrationManifest, yandexDiskRequiredDataScopes, defineIntegrationPlugin()
 
 ### Community 238 - "Community 238"
 Cohesion: 0.17
@@ -1260,12 +1257,12 @@ Cohesion: 0.67
 Nodes (3): dependsOn, outputs, generate:openapi
 
 ### Community 242 - "Community 242"
-Cohesion: 0.43
-Nodes (4): IntegrationDeliveryStatus, integrationDeliveryStatuses, IntegrationEventDelivery, IntegrationOutboxEvent
+Cohesion: 0.25
+Nodes (8): IntegrationEventDeliveryEntity, IntegrationOutboxEventEntity, IntegrationDeliveryStatus, integrationDeliveryStatuses, IntegrationEventDelivery, IntegrationOutboxEvent, pluginConsumesEvent(), plugin
 
 ### Community 243 - "Community 243"
 Cohesion: 0.29
-Nodes (6): Compact, Default, Guest, Offline, Story, WorkspaceNavigation()
+Nodes (7): TaskSkillApplyPreviewSubtask, TaskSkillApplyPreviewSubtaskSource, TaskSkillDefinition, TaskSkillVersionSummary, TaskSkillApplyPreviewSubtaskDto, TaskSkillDefinitionDto, TaskSkillVersionSummaryDto
 
 ### Community 244 - "Community 244"
 Cohesion: 0.70
@@ -1284,8 +1281,8 @@ Cohesion: 0.18
 Nodes (11): scripts, build, build-storybook, format, lint, lint:fix, storybook, test (+3 more)
 
 ### Community 248 - "Community 248"
-Cohesion: 0.33
-Nodes (6): Границы системы, Запуск пилота, Когда тратятся токены, Мониторинг Telegram через Hermes, Настройки и доступ, Следующие этапы
+Cohesion: 0.29
+Nodes (7): Границы системы, Запуск пилота, Когда тратятся токены, Мониторинг Telegram через Hermes, Настройки и доступ, Проверка на тестовой базе, Следующие этапы
 
 ### Community 249 - "Community 249"
 Cohesion: 0.20
@@ -1308,24 +1305,24 @@ Cohesion: 0.20
 Nodes (7): backing, hero, intro, lyrics, manual, other, vocals
 
 ### Community 254 - "Community 254"
-Cohesion: 0.29
-Nodes (6): POST(), readBackendErrorMessage(), ServerTaskApiResult, TaskRequestScope, GET(), invitationError()
+Cohesion: 0.47
+Nodes (3): readBackendErrorMessage(), ServerTaskApiResult, TaskRequestScope
 
 ### Community 255 - "Community 255"
 Cohesion: 0.22
 Nodes (8): CheckboxCardsExample, CheckboxGroupExample, RadioCardsExample, RadioGroupExample, SegmentedControlExample, Story, TabNavExample, TabsExample
 
 ### Community 256 - "Community 256"
-Cohesion: 0.22
-Nodes (4): TelegramConnectToken, TelegramConnectController, TelegramConnectTokenDto, TelegramConnectService
+Cohesion: 0.36
+Nodes (3): YandexDiskOAuthConfig, requestYandex(), YandexDiskOAuthClient
 
 ### Community 257 - "Community 257"
 Cohesion: 0.25
 Nodes (6): NotificationFeed(), Default, Empty, Failed, Loading, Story
 
 ### Community 258 - "Community 258"
-Cohesion: 0.33
-Nodes (5): Completed, Default, Large, Small, Story
+Cohesion: 0.39
+Nodes (6): parseOccurredAt(), reconcileReferences(), extractGoogleDriveReferences(), GoogleDriveReference, parseGoogleDriveUrl(), trimTrailingUrlPunctuation()
 
 ### Community 259 - "Community 259"
 Cohesion: 0.70
@@ -1344,12 +1341,16 @@ Cohesion: 0.70
 Nodes (4): hasNonEmptyString(), isIntegrationInput(), isRecord(), POST()
 
 ### Community 263 - "Community 263"
-Cohesion: 0.28
-Nodes (5): invalidAuthData(), optionalFieldLimits, TelegramLoginIdentity, now, verifyTelegramLoginAuthData()
+Cohesion: 0.43
+Nodes (4): isNullableString(), isRecord(), isTaskAttachment(), readResponseError()
 
 ### Community 264 - "Community 264"
 Cohesion: 0.40
 Nodes (3): DetailsDrawer(), Default, Story
+
+### Community 265 - "Community 265"
+Cohesion: 0.33
+Nodes (3): GoogleDriveReferenceService, referenceSourceForEvent(), baseEvent
 
 ### Community 266 - "Community 266"
 Cohesion: 0.25
@@ -1360,8 +1361,8 @@ Cohesion: 0.38
 Nodes (3): AllowMultipleIntegrationConnections1783298340000, allowMultipleIntegrationConnectionsQueries, restoreSingleIntegrationConnectionQueries
 
 ### Community 268 - "Community 268"
-Cohesion: 0.20
-Nodes (6): CreateAgentRunTables1783296420000, createAgentRunTablesSql, dropAgentRunTablesSql, AddAgentRunSourceThreadId1783296660000, addAgentRunSourceThreadIdSql, dropAgentRunSourceThreadIdSql
+Cohesion: 0.53
+Nodes (6): isUnknownRecord(), parseCreateConfirmationRequestInput(), readRequiredDateTime(), readRequiredNonEmptyString(), readRequiredRecord(), readRequiredUuid()
 
 ### Community 269 - "Community 269"
 Cohesion: 0.38
@@ -1448,12 +1449,20 @@ Cohesion: 0.40
 Nodes (3): backlogStatusNames, DefaultTaskStatusCandidate, selectDefaultTaskStatusId()
 
 ### Community 290 - "Community 290"
-Cohesion: 0.16
-Nodes (6): CloneTaskSkillInput, TaskSkillDetail, TaskSkillsController, CloneTaskSkillDto, TaskSkillDetailDto, TaskSkillsService
+Cohesion: 0.60
+Nodes (4): AgentStreamRequest, isAgentStreamRequest(), POST(), readBackendError()
 
 ### Community 291 - "Community 291"
 Cohesion: 0.25
 Nodes (5): center(), entries, headerOver(), ids, index
+
+### Community 292 - "Community 292"
+Cohesion: 0.40
+Nodes (4): Default, Empty, Saving, Story
+
+### Community 294 - "Community 294"
+Cohesion: 0.83
+Nodes (3): GET(), handle(), POST()
 
 ### Community 295 - "Community 295"
 Cohesion: 0.67
@@ -1470,6 +1479,10 @@ Nodes (3): ./messages, import, types
 ### Community 298 - "Community 298"
 Cohesion: 0.67
 Nodes (3): ./saved-views, import, types
+
+### Community 305 - "Community 305"
+Cohesion: 0.50
+Nodes (3): Default, Story, Submitting
 
 ### Community 309 - "Community 309"
 Cohesion: 0.60
@@ -1492,15 +1505,15 @@ Cohesion: 0.67
 Nodes (3): typecheck, dependsOn, outputs
 
 ## Knowledge Gaps
-- **1915 isolated node(s):** `name`, `version`, `private`, `description`, `type` (+1910 more)
+- **1916 isolated node(s):** `name`, `version`, `private`, `description`, `type` (+1911 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **14 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `runTaskMcpServerFromEnvironment()` connect `Telegram Mini App Verification` to `MCP Task Tools Runtime`, `Community 180`, `MCP Tool Registration`?**
-  _High betweenness centrality (0.255) - this node is a cross-community bridge._
+  _High betweenness centrality (0.254) - this node is a cross-community bridge._
 - **Why does `connect()` connect `Telegram Mini App Verification` to `Community 176`?**
   _High betweenness centrality (0.254) - this node is a cross-community bridge._
 - **Why does `operations` connect `Community 271` to `OpenAPI Typed Client`, `Telegram Backend Client`, `MCP Backend API Client`?**
@@ -1508,7 +1521,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Are the 10 inferred relationships involving `createServerTaskApi()` (e.g. with `GET()` and `POST()`) actually correct?**
   _`createServerTaskApi()` has 10 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `name`, `version`, `private` to the rest of the system?**
-  _1918 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _1919 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Database Schema Reference` be split into smaller, more focused modules?**
   _Cohesion score 0.09523809523809523 - nodes in this community are weakly interconnected._
 - **Should `System Architecture Blueprint` be split into smaller, more focused modules?**

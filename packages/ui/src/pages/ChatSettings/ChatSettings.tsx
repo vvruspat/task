@@ -18,6 +18,7 @@ export function ChatSettings({
   monitorConfigured,
   monitorProjectIds,
   updateMonitorProjects,
+  stopMonitoring,
 }: Readonly<{
   backLink: (children: ReactNode) => ReactNode;
   chatName: string;
@@ -29,6 +30,7 @@ export function ChatSettings({
   monitorProjectIds: string[];
   monitorConfigured: boolean;
   updateMonitorProjects: (ids: string[]) => void;
+  stopMonitoring: () => void;
 }>): ReactNode {
   const { t } = useI18n();
 
@@ -80,14 +82,14 @@ export function ChatSettings({
               {t("integrations.monitorDescription")}
             </Text>
             {!monitorConfigured && <Text size="2">{t("integrations.monitorUnavailable")}</Text>}
-            {monitorProjectIds.length > 0 && (
+            {(monitorConfigured || monitorProjectIds.length > 0) && (
               <Flex>
                 <Button
                   size="1"
                   variant="soft"
                   type="button"
                   disabled={saveState === "saving"}
-                  onClick={() => updateMonitorProjects([])}
+                  onClick={stopMonitoring}
                 >
                   {t("integrations.monitorStop")}
                 </Button>

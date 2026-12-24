@@ -6,3 +6,10 @@ export function monitorConfig(): { workspaceId: string; secret: string } | null 
   if (!workspace.success || !secret || secret.length < 32 || secret.trim() !== secret) return null;
   return { workspaceId: workspace.data, secret };
 }
+
+export function monitorRepliesEnabled(): boolean {
+  return (
+    process.env["HERMES_MONITOR_SEND_REPLIES"] === "true" &&
+    Boolean(process.env["TELEGRAM_BOT_TOKEN"])
+  );
+}

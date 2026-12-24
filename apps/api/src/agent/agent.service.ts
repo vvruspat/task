@@ -6,6 +6,8 @@ import {
 } from "@nestjs/common";
 import type { ConfirmationRequestSummaryDto } from "../confirmations/confirmations.dto.js";
 import type { ConfirmationsService } from "../confirmations/confirmations.service.js";
+import type { TelegramMonitorService } from "../telegram/telegram-monitor.controller.js";
+import { parseMonitorCommand } from "../telegram/telegram-monitor-rules.js";
 import type {
   AgentChatSummary,
   AgentRunDetail,
@@ -39,6 +41,7 @@ export class AgentService {
     private readonly agentRunStore: AgentRunStore,
     private readonly agentRuntime: AgentRuntime,
     private readonly confirmationsService: ConfirmationsService,
+    private readonly monitor?: Pick<TelegramMonitorService, "manage">,
   ) {}
 
   async createTelegramRun(
@@ -79,20 +82,39 @@ export class AgentService {
     }
 
     onProgress?.({ id: "request", label: "Готовлю запрос", state: "running" });
+    const command = parseMonitorCommand(input.inputText);
     const runtimeResult = sanitizeAgentRuntimeResult(
-      await this.agentRuntime.handleTelegramRequest({
-        input,
-        context: {
-          workspaceId: context.workspaceId,
-          userId: context.userId,
-          projectId: context.defaultProjectId ?? null,
-          telegramChatId: input.telegramChatId,
-          telegramThreadId: input.telegramThreadId ?? null,
-          telegramMessageId: input.sourceMessageId ?? null,
-        },
-        conversation: [{ role: "user", content: input.inputText }],
-        ...(onProgress === undefined ? {} : { onProgress }),
-      }),
+      command && this.monitor && input.sourceMessageId
+        ? {
+            status: "completed",
+            model: null,
+            normalizedIntent: { kind: "monitor_rule", operation: command.kind },
+            finalResponse: await this.monitor.manage({
+              workspaceId: context.workspaceId,
+              userId: context.userId,
+              telegramChatId: input.telegramChatId,
+              telegramThreadId: input.telegramThreadId ?? null,
+              sourceMessageId: input.sourceMessageId,
+              command,
+            }),
+            tokenUsage: null,
+            cost: null,
+            error: null,
+            toolCalls: [],
+          }
+        : await this.agentRuntime.handleTelegramRequest({
+            input,
+            context: {
+              workspaceId: context.workspaceId,
+              userId: context.userId,
+              projectId: context.defaultProjectId ?? null,
+              telegramChatId: input.telegramChatId,
+              telegramThreadId: input.telegramThreadId ?? null,
+              telegramMessageId: input.sourceMessageId ?? null,
+            },
+            conversation: [{ role: "user", content: input.inputText }],
+            ...(onProgress === undefined ? {} : { onProgress }),
+          }),
     );
     const run = await this.agentRunStore.createTelegramRun({
       workspaceId: context.workspaceId,

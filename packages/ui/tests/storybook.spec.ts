@@ -455,7 +455,7 @@ test("Hermes monitor selection follows chat history consent", async ({ page }) =
   await beacon.press("Space");
   await expect(beacon).toBeChecked();
   await expect(north).toBeChecked();
-  await page.getByRole("button", { name: "Stop monitoring and clear queue" }).click();
+  await page.getByRole("button", { name: "Delete chat rules and clear queue" }).click();
   await expect(north).not.toBeChecked();
   await expect(beacon).not.toBeChecked();
   await north.click();

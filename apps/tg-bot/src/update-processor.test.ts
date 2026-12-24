@@ -281,7 +281,12 @@ test("processTelegramUpdate stores ordinary group messages without replying", as
   const replySender = new RecordingTelegramReplySender({ messageId: "45" });
   const update = {
     ...telegramUpdate,
-    message: { ...telegramUpdate.message, entities: [], text: "обычное сообщение" },
+    message: {
+      ...telegramUpdate.message,
+      document: undefined,
+      entities: [],
+      text: "обычное сообщение",
+    },
   };
 
   const result = await processTelegramUpdate(update, { backendClient, replySender });
@@ -302,6 +307,7 @@ test("processTelegramUpdate stores ordinary group messages without replying", as
       senderDisplayName: "@alex",
       senderIsBot: false,
       text: "обычное сообщение",
+      observation: { attachment: null },
       sentAt: null,
     },
   });
@@ -327,13 +333,14 @@ test("a connection token in an audio caption is never recorded or monitored", as
   assert.equal(backendClient.lastAgentRunRequest, null);
 });
 
-test("passive tracks and WAV documents only forward monitoring metadata, never file handles", async () => {
+test("passive documents and photos forward generic descriptions without file handles", async () => {
   const track = { file_id: "raw-handle", file_unique_id: "stable-track", title: "Autumn" };
   for (const [media, fileName] of [
-    [{ audio: track }, "Autumn"],
+    [{ audio: track }, "document audio/unknown Autumn"],
+    [{ photo: [{ ...track, width: 123, height: 23 }] }, "photo"],
     [
-      { document: { ...track, file_name: "mix.WAV", mime_type: "application/octet-stream" } },
-      "mix.WAV",
+      { document: { ...track, file_name: "notes.pdf", mime_type: "application/pdf" } },
+      "document application/pdf notes.pdf",
     ],
   ] as const) {
     const backendClient = new RecordingTelegramBackendClient(
@@ -347,9 +354,8 @@ test("passive tracks and WAV documents only forward monitoring metadata, never f
       { backendClient, replySender },
     );
     assert.equal(result.kind, "message_observed");
-    assert.deepEqual(backendClient.lastRecordMessageRequest?.body.audio, {
-      fileName,
-      fileUniqueId: track.file_unique_id,
+    assert.deepEqual(backendClient.lastRecordMessageRequest?.body.observation, {
+      attachment: fileName,
     });
     assert.equal(backendClient.lastRecordMessageRequest?.body.text, "");
     assert.equal(backendClient.lastAgentRunRequest, null);

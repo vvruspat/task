@@ -215,6 +215,7 @@ export class TypeOrmWorkspaceIntegrationsStore implements WorkspaceIntegrationsS
           connection,
           userId,
           input.conversationHistoryAccess ? (input.monitorProjectIds ?? []) : [],
+          input.conversationHistoryAccess && input.preserveMonitorRules === true,
         );
       }
       const projects = (await listMonitorProjects(manager, workspaceId)).get(connectionId) ?? [];

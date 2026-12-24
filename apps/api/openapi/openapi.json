@@ -6763,7 +6763,50 @@
             "description": "Invalid or disabled monitor credentials."
           }
         },
-        "summary": "Consume one ready audio observation for a Hermes cron pre-check",
+        "summary": "Lease one batch of messages for a user-defined rule in Hermes",
+        "tags": ["telegram"]
+      }
+    },
+    "/internal/telegram/monitor/complete": {
+      "post": {
+        "operationId": "TelegramMonitorController_complete",
+        "parameters": [
+          {
+            "name": "x-task-monitor-secret",
+            "in": "header",
+            "description": "Dedicated monitor credential scoped to one workspace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonitorDecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorResultDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or disabled monitor credentials."
+          }
+        },
+        "summary": "Finish a leased batch and optionally reply to the selected source message",
         "tags": ["telegram"]
       }
     },
@@ -8843,11 +8886,15 @@
           "monitorProjectIds": {
             "maxItems": 8,
             "uniqueItems": true,
-            "description": "Select active projects to monitor audio in this chat. Empty disables monitoring.",
+            "description": "Optional project names for Hermes. An empty list stops all rules unless preserveMonitorRules is set.",
             "type": "array",
             "items": {
               "type": "string"
             }
+          },
+          "preserveMonitorRules": {
+            "type": "boolean",
+            "description": "Keep chat rules when clearing the optional project context."
           }
         },
         "required": ["conversationHistoryAccess"]
@@ -11032,25 +11079,22 @@
         },
         "required": ["status"]
       },
-      "ObservedAudioDto": {
+      "ObservationDto": {
         "type": "object",
         "properties": {
-          "fileUniqueId": {
+          "attachment": {
             "type": "string",
-            "maxLength": 256
-          },
-          "fileName": {
-            "type": "string",
+            "nullable": true,
             "maxLength": 512
           }
         },
-        "required": ["fileUniqueId", "fileName"]
+        "required": ["attachment"]
       },
       "RecordTelegramChatMessageDto": {
         "type": "object",
         "properties": {
-          "audio": {
-            "$ref": "#/components/schemas/ObservedAudioDto"
+          "observation": {
+            "$ref": "#/components/schemas/ObservationDto"
           },
           "telegramChatId": {
             "type": "string",
@@ -11231,50 +11275,49 @@
         },
         "required": ["telegramId", "userId"]
       },
-      "MonitorProjectDto": {
+      "MonitorMessageDto": {
         "type": "object",
         "properties": {
-          "title": {
+          "text": {
             "type": "string"
           },
-          "tasks": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "attachment": {
+            "type": "string",
+            "nullable": true
           }
         },
-        "required": ["title", "tasks"]
+        "required": ["text", "attachment"]
       },
       "MonitorContextDto": {
         "type": "object",
         "properties": {
-          "fileName": {
+          "instruction": {
             "type": "string"
           },
-          "caption": {
-            "type": "string"
-          },
-          "replies": {
+          "messages": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/MonitorMessageDto"
             }
           },
           "projects": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MonitorProjectDto"
+              "type": "string"
             }
           }
         },
-        "required": ["fileName", "caption", "replies", "projects"]
+        "required": ["instruction", "messages", "projects"]
       },
       "MonitorPollDto": {
         "type": "object",
         "properties": {
           "wakeAgent": {
             "type": "boolean"
+          },
+          "batchId": {
+            "type": "string",
+            "nullable": true
           },
           "context": {
             "nullable": true,
@@ -11286,7 +11329,38 @@
             ]
           }
         },
-        "required": ["wakeAgent", "context"]
+        "required": ["wakeAgent", "batchId", "context"]
+      },
+      "MonitorDecisionDto": {
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reply": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1500
+          },
+          "messageIndex": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 19
+          }
+        },
+        "required": ["batchId", "reply", "messageIndex"]
+      },
+      "MonitorResultDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ignored", "sent", "preview", "stale"]
+          }
+        },
+        "required": ["status"]
       },
       "MatrixGroupOrderDto": {
         "type": "object",

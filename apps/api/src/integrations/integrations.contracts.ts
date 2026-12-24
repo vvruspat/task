@@ -35,7 +35,7 @@ export type WorkspaceIntegrationConnection = {
 export type UpdateTelegramConnectionSettingsInput = Omit<
   TelegramConnectionSettings,
   "monitorConfigured"
->;
+> & { preserveMonitorRules?: boolean };
 
 export type WorkspaceIntegrationSubscriptionHealth = {
   activeCount: number;

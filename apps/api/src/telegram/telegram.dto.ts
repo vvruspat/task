@@ -3,7 +3,6 @@ import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { z } from "zod";
 import type {
   LinkedTelegramIdentity,
-  ObservedAudio,
   RecordTelegramChatMessageInput,
   RecordTelegramChatMessageResult,
   ResolveTelegramContextInput,
@@ -11,6 +10,7 @@ import type {
   TelegramConfirmationCallbackResult,
   TelegramContextResolution,
   TelegramIdentityLinkStatus,
+  TelegramObservation,
   VerifiedTelegramMiniAppInitData,
   VerifyTelegramMiniAppInitDataInput,
 } from "./telegram.contracts.js";
@@ -89,14 +89,13 @@ export class ParseTelegramConfirmationCallbackBodyPipe
   }
 }
 
-export class ObservedAudioDto implements ObservedAudio {
-  @ApiProperty({ maxLength: 256 }) readonly fileUniqueId: string = "";
-  @ApiProperty({ maxLength: 512 }) readonly fileName: string = "";
+export class ObservationDto implements TelegramObservation {
+  @ApiProperty({ type: String, nullable: true, maxLength: 512 }) readonly attachment:
+    | string
+    | null = null;
 }
-
 export class RecordTelegramChatMessageDto implements RecordTelegramChatMessageInput {
-  @ApiPropertyOptional({ type: ObservedAudioDto })
-  readonly audio?: ObservedAudioDto;
+  @ApiPropertyOptional({ type: ObservationDto }) readonly observation?: ObservationDto;
   @ApiProperty({ example: "-100987654321" })
   readonly telegramChatId: string = "";
 
@@ -329,18 +328,15 @@ function parseRecordTelegramChatMessageInput(value: unknown): RecordTelegramChat
     "senderDisplayName",
     maxTelegramSenderDisplayNameLength,
   );
-  const audio = z
-    .strictObject({
-      fileUniqueId: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/u),
-      fileName: z.string().trim().min(1).max(512),
-    })
+  const observation = z
+    .strictObject({ attachment: z.string().trim().min(1).max(512).nullable() })
     .optional()
-    .safeParse(value["audio"]);
-  if (!audio.success || (audio.data !== undefined && value["senderIsBot"] !== false)) {
-    throw new BadRequestException("Invalid Telegram audio metadata.");
+    .safeParse(value["observation"]);
+  if (!observation.success || (observation.data !== undefined && value["senderIsBot"] !== false)) {
+    throw new BadRequestException("Invalid Telegram observation.");
   }
   const text =
-    audio.data !== undefined && value["text"] === ""
+    observation.data?.attachment && value["text"] === ""
       ? ""
       : readRequiredTrimmedString(value, "text", maxTelegramMessageTextLength);
   const senderIsBot = value["senderIsBot"];
@@ -356,7 +352,7 @@ function parseRecordTelegramChatMessageInput(value: unknown): RecordTelegramChat
     senderTelegramId: readTelegramId(value, "senderTelegramId", telegramUserIdPattern),
     senderDisplayName,
     senderIsBot,
-    ...(audio.data === undefined ? {} : { audio: audio.data }),
+    ...(observation.data === undefined ? {} : { observation: observation.data }),
     text,
     sentAt: readOptionalIsoDate(value, "sentAt"),
   };
