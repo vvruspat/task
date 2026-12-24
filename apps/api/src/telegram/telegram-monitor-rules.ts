@@ -13,6 +13,17 @@ export function parseMonitorCommand(text: string): MonitorRuleCommand | null {
   )
     return { kind: "list" };
   if (/^(?:отмени|удали|забудь)\s+все\s+правила[.!]?$/iu.test(input)) return { kind: "clear" };
+  const toggle =
+    /^(включи|отключи|выключи)\s+действия\s+для\s+правила\s*[№#]?\s*([1-9]\d{0,8})[.!]?$/iu.exec(
+      input,
+    );
+  if (toggle?.[1] && toggle[2])
+    return {
+      kind: "automation",
+      id: Number(toggle[2]),
+      enabled: toggle[1].toLowerCase() === "включи",
+    };
+  const auto = /^(?:автоправило|выполняй автоматически)\s*[:—-]\s*/iu.exec(input);
   const remove = /^(?:удали|отмени|забудь|отключи)\s+правило\s*[№#]?\s*([1-9]\d{0,8})[.!]?$/iu.exec(
     input,
   );
@@ -21,6 +32,7 @@ export function parseMonitorCommand(text: string): MonitorRuleCommand | null {
     input,
   );
   const prefix =
+    auto ??
     edit ??
     /^(?:(?:(?:запомни|добавь|создай|установи)\s+(?:новое\s+)?правило|правило|делай\s+(?:вот\s+)?так|следи\s+за\s+чатом)(?:\s*[:,.—-]\s*|\s+)|запомни\s*[:,]\s*(?=если|когда))/iu.exec(
       input,
@@ -42,6 +54,7 @@ export function parseMonitorCommand(text: string): MonitorRuleCommand | null {
     );
   return {
     kind: "save",
+    ...(auto ? { automation: true } : {}),
     id: edit?.[1] ? Number(edit[1]) : null,
     instruction,
     literal: match?.[1]?.trim() || null,

@@ -14,8 +14,9 @@ def install() -> None:
     cfg = load_config_readonly()
     if (cfg["memory"]["memory_enabled"] or cfg["memory"]["user_profile_enabled"]
             or cfg["auxiliary"]["background_review"]["enabled"]
+            or cfg["tools"]["tool_search"]["enabled"] != "off"
             or cfg.get("mcp_servers") or cfg["memory"].get("provider")):
-        raise SystemExit("Use the dedicated tool-free monitor configuration")
+        raise SystemExit("Use the dedicated monitor configuration")
     source = Path(__file__).resolve().parent
     name = "tAsk chat rules"
     if any(job.get("name") == name for job in list_jobs(include_disabled=True, include_paused=True)):
@@ -33,7 +34,7 @@ def install() -> None:
                 target.write(content)
     job = create_job(
         name=name, schedule="every 1m", deliver="local", enabled_toolsets=[],
-        # The script itself starts one restricted Hermes agent only for a valid batch.
+        # The script itself starts restricted Hermes agents only for a valid batch.
         script="task_monitor.py", prompt=None, no_agent=True,
         catch_up=False, paused=True, paused_reason="Verify tAsk workspace and model setup",
     )

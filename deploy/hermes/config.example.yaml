@@ -13,5 +13,9 @@ memory:
 auxiliary:
   background_review:
     enabled: false
+# Expose the exact rule tools directly so the agent can verify its tool list.
+tools:
+  tool_search:
+    enabled: "off"
 platform_toolsets:
   cron: []

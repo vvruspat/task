@@ -38,9 +38,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_error(404)
         elif self.path == "/v1/chat/completions":
             self.server.calls.append(body)
-            msg = {"role": "assistant", "content": json.dumps(self.server.decision, ensure_ascii=False)}
+            msg = (self.server.decision(body) if callable(self.server.decision) else
+                   {"role": "assistant", "content": json.dumps(self.server.decision, ensure_ascii=False)})
             streaming = body.get("stream")
-            choice = {"index": 0, "finish_reason": "stop", "delta" if streaming else "message": msg}
+            choice = {"index": 0, "finish_reason": "tool_calls" if "tool_calls" in msg else "stop",
+                      "delta" if streaming else "message": msg}
             self.respond({"id": "test", "model": "local-test", "choices": [choice],
                           "usage": {"prompt_tokens": 10, "completion_tokens": 9, "total_tokens": 19}}, streaming)
         else:
@@ -102,6 +104,12 @@ class MonitorTest(unittest.TestCase):
         server.decision = {**DECISION, "messageIndex": 5}
         self.assertFalse(run()[0])
         self.assertEqual(len(server.receipts), 1)
+        server.payload["automation"] = True
+        server.decision = {"matches": []}
+        success, _, _, error = run()
+        self.assertTrue(success, error)
+        self.assertFalse(server.calls[-1].get("tools"))
+        self.assertEqual(server.receipts[-1], {"batchId": BATCH, "reply": None, "messageIndex": None})
 
 
 if __name__ == "__main__":

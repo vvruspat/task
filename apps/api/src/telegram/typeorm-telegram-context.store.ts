@@ -1,5 +1,5 @@
 import { Injectable, ServiceUnavailableException } from "@nestjs/common";
-import { type DataSource, In } from "typeorm";
+import { type DataSource, type EntityManager, In } from "typeorm";
 // biome-ignore lint/style/useImportType: Nest constructor injection needs the provider value at runtime.
 import { ApiDataSourceProvider } from "../database/database.module.js";
 import {
@@ -204,20 +204,22 @@ export class TypeOrmTelegramContextStore implements TelegramContextStore {
     }
   }
 
-  async manageMonitorRules(input: MonitorRuleRequest): Promise<string> {
+  async monitorTransaction<T>(work: (manager: EntityManager) => Promise<T>): Promise<T> {
     const db = await this.getInitializedDataSource();
-    return db.transaction((manager) => manageMonitorRules(manager, input));
+    return db.transaction(work);
+  }
+
+  async manageMonitorRules(input: MonitorRuleRequest): Promise<string> {
+    return this.monitorTransaction((manager) => manageMonitorRules(manager, input));
   }
   async takeMonitorContext(workspaceId: string): Promise<MonitorBatch | null> {
-    const db = await this.getInitializedDataSource();
-    return db.transaction((manager) => takeMonitorContext(manager, workspaceId));
+    return this.monitorTransaction((manager) => takeMonitorContext(manager, workspaceId));
   }
   async finishMonitorBatch(
     workspaceId: string,
     decision: MonitorDecision,
   ): Promise<MonitorDestination | null> {
-    const db = await this.getInitializedDataSource();
-    return db.transaction((manager) => finishMonitorBatch(manager, workspaceId, decision));
+    return this.monitorTransaction((manager) => finishMonitorBatch(manager, workspaceId, decision));
   }
 
   async readChatHistory(

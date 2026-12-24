@@ -2,7 +2,14 @@ export type MonitorRuleCommand =
   | { kind: "list" }
   | { kind: "clear" }
   | { kind: "remove"; id: number }
-  | { kind: "save"; id: number | null; instruction: string; literal: string | null };
+  | { kind: "automation"; id: number; enabled: boolean }
+  | {
+      kind: "save";
+      automation?: true;
+      id: number | null;
+      instruction: string;
+      literal: string | null;
+    };
 
 export type MonitorRuleRequest = {
   workspaceId: string;
@@ -20,11 +27,20 @@ export type MonitorContext = {
   projects: string[];
 };
 export type MonitorPoll = {
+  automation?: boolean;
   wakeAgent: boolean;
   batchId: string | null;
   context: MonitorContext | null;
 };
-export type MonitorBatch = { batchId: string; context: MonitorContext };
+export type MonitorSessionRequest = {
+  batchId: string;
+  messageIndex: number;
+  allowReply?: boolean;
+  tools?: string[];
+};
+export type MonitorTool = { name: string; description: string; mutation: boolean };
+export type MonitorSession = { token: string | null; allowReply: boolean; tools: MonitorTool[] };
+export type MonitorBatch = { automation?: boolean; batchId: string; context: MonitorContext };
 export type MonitorDecision = {
   batchId: string;
   reply: string | null;

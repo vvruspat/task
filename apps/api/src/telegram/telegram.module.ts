@@ -49,6 +49,6 @@ const telegramServiceProvider: Provider<TelegramService> = {
     telegramMiniAppInitDataVerifierProvider,
     telegramServiceProvider,
   ],
-  exports: [TelegramService, TelegramMonitorService],
+  exports: [TelegramService, TelegramMonitorService, TypeOrmTelegramContextStore],
 })
 export class TelegramModule {}

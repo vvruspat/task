@@ -33,6 +33,27 @@ test("addressed rules preserve the author's instructions, including free-form co
   assert.deepEqual(parseMonitorCommand("Забудь правило 3"), { kind: "remove", id: 3 });
   assert.deepEqual(parseMonitorCommand("удали все правила"), { kind: "clear" });
 });
+test("only explicit auto rules authorize actions", () => {
+  const instruction = "Если увидишь «решили», создай задачу";
+  assert.deepEqual(parseMonitorCommand("Автоправило: " + instruction), {
+    kind: "save",
+    automation: true,
+    id: null,
+    instruction,
+    literal: "решили",
+  });
+  assert.deepEqual(parseMonitorCommand("включи действия для правила №5"), {
+    kind: "automation",
+    id: 5,
+    enabled: true,
+  });
+  assert.deepEqual(parseMonitorCommand("отключи действия для правила 5"), {
+    kind: "automation",
+    id: 5,
+    enabled: false,
+  });
+  assert.equal(parseMonitorCommand("Можно включить действия для правила 5?"), null);
+});
 test("ordinary questions and task requests stay with the existing assistant", () => {
   for (const text of [
     "Если дедлайн завтра, что у нас осталось?",

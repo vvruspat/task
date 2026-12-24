@@ -75,6 +75,10 @@ export async function replaceMonitorProjects(
     "DELETE FROM telegram_monitor_events e USING telegram_monitor_rules r WHERE r.chat_id=$1 AND e.rule_id=r.id",
     [chat.id],
   );
+  await manager.query(
+    "UPDATE telegram_monitor_rules SET automation=false, allowed_tools=NULL,allowed_writes=NULL,allow_reply=false, project_scope=NULL WHERE chat_id=$1 AND automation",
+    [chat.id],
+  );
   await manager.query("DELETE FROM telegram_monitor_projects WHERE chat_id=$1", [chat.id]);
   if (!projectIds.length) return;
   await manager.query(

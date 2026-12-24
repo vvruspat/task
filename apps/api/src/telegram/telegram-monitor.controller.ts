@@ -16,6 +16,7 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiProperty,
+  ApiPropertyOptional,
   ApiTags,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
@@ -45,11 +46,13 @@ class MonitorContextDto implements MonitorContext {
   @ApiProperty({ type: [String] }) readonly projects: string[] = [];
 }
 export class MonitorPollDto implements MonitorPoll {
+  @ApiPropertyOptional() readonly automation?: boolean;
   @ApiProperty() readonly wakeAgent: boolean;
   @ApiProperty({ type: String, nullable: true }) readonly batchId: string | null;
   @ApiProperty({ type: MonitorContextDto, nullable: true })
   readonly context: MonitorContextDto | null;
   constructor(batch: MonitorBatch | null) {
+    if (batch?.automation) this.automation = true;
     this.wakeAgent = batch !== null;
     this.batchId = batch?.batchId ?? null;
     this.context = batch?.context ?? null;
@@ -81,7 +84,7 @@ const header = "x-task-monitor-secret";
 function digest(value: string): Buffer {
   return createHash("sha256").update(value).digest();
 }
-function monitorWorkspace(secret: unknown): string {
+export function monitorWorkspace(secret: unknown): string {
   const config = monitorConfig();
   if (
     !config ||

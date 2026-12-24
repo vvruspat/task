@@ -7,6 +7,10 @@ export function monitorConfig(): { workspaceId: string; secret: string } | null 
   return { workspaceId: workspace.data, secret };
 }
 
+export function monitorMcpEnabled(): boolean {
+  return process.env["HERMES_MONITOR_MCP_ENABLED"] === "true";
+}
+
 export function monitorRepliesEnabled(): boolean {
   return (
     process.env["HERMES_MONITOR_SEND_REPLIES"] === "true" &&

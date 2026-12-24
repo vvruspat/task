@@ -124,7 +124,7 @@ export class UpdateTelegramConnectionSettingsDto implements UpdateTelegramConnec
     maxItems: 8,
     uniqueItems: true,
     description:
-      "Optional project names for Hermes. An empty list stops all rules unless preserveMonitorRules is set.",
+      "Optional project IDs for context and task access. Changing the selection disables automatic actions. An empty list stops all rules unless preserveMonitorRules is set.",
   })
   readonly monitorProjectIds?: string[];
   @ApiPropertyOptional({

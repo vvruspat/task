@@ -5311,6 +5311,45 @@
         "tags": ["comments"]
       }
     },
+    "/internal/telegram/monitor/session": {
+      "post": {
+        "operationId": "MonitorMcpController_session",
+        "parameters": [
+          {
+            "name": "x-task-monitor-secret",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonitorSessionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorSessionDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Discover or bind a rule's tools and issue a short-lived MCP credential",
+        "tags": ["telegram"]
+      }
+    },
     "/internal/agent/telegram/runs": {
       "post": {
         "operationId": "AgentController_createTelegramRun",
@@ -8886,7 +8925,7 @@
           "monitorProjectIds": {
             "maxItems": 8,
             "uniqueItems": true,
-            "description": "Optional project names for Hermes. An empty list stops all rules unless preserveMonitorRules is set.",
+            "description": "Optional project IDs for context and task access. Changing the selection disables automatic actions. An empty list stops all rules unless preserveMonitorRules is set.",
             "type": "array",
             "items": {
               "type": "string"
@@ -10183,6 +10222,66 @@
         },
         "required": ["body"]
       },
+      "MonitorSessionRequestDto": {
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "messageIndex": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 19
+          },
+          "allowReply": {
+            "type": "boolean"
+          },
+          "tools": {
+            "minItems": 1,
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["batchId", "messageIndex"]
+      },
+      "MonitorToolDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "mutation": {
+            "type": "boolean"
+          }
+        },
+        "required": ["name", "description", "mutation"]
+      },
+      "MonitorSessionDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "nullable": true
+          },
+          "allowReply": {
+            "type": "boolean"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonitorToolDto"
+            }
+          }
+        },
+        "required": ["token", "allowReply", "tools"]
+      },
       "AgentRunPendingConfirmationRequestDto": {
         "type": "object",
         "properties": {
@@ -11312,6 +11411,9 @@
       "MonitorPollDto": {
         "type": "object",
         "properties": {
+          "automation": {
+            "type": "boolean"
+          },
           "wakeAgent": {
             "type": "boolean"
           },

@@ -37,6 +37,8 @@ import type { AgentRunStore } from "./agent.store.js";
 import { AgentChatsController } from "./agent-chats.controller.js";
 import { AgentRunsController } from "./agent-runs.controller.js";
 import { BackendAgentToolOperationDispatcher } from "./backend-agent-tool-dispatcher.js";
+import { MonitorMcpController } from "./monitor-mcp.controller.js";
+import { MonitorMcpService } from "./monitor-mcp.service.js";
 import { TypeOrmAgentRunStore } from "./typeorm-agent-run.store.js";
 import { WebAgentController } from "./web-agent.controller.js";
 
@@ -124,8 +126,15 @@ const agentServiceProvider: Provider<AgentService> = {
     TelegramModule,
     WorkspacesModule,
   ],
-  controllers: [AgentController, AgentChatsController, AgentRunsController, WebAgentController],
+  controllers: [
+    MonitorMcpController,
+    AgentController,
+    AgentChatsController,
+    AgentRunsController,
+    WebAgentController,
+  ],
   providers: [
+    MonitorMcpService,
     BotSharedSecretGuard,
     backendAgentToolOperationDispatcherProvider,
     agentRuntimeProvider,

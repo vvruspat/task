@@ -189,7 +189,7 @@ export const en = {
   "integrations.monitorTitle": "Hermes chat rules",
   "integrations.monitorStop": "Delete chat rules and clear queue",
   "integrations.monitorDescription":
-    "Address the bot in Telegram to set a rule. Hermes can send new messages and attachment descriptions to the model and reply in the same topic. Choose up to 8 project names for optional context. Disabling history deletes all rules for this chat.",
+    "Set rules in Telegram. Hermes can send messages and attachment details to the model. Auto rules can act as their author without further approval. Select up to 8 projects to limit task access. An empty selection allows all accessible projects. Changing projects disables actions. Turning off history deletes chat rules.",
   "integrations.monitorUnavailable": "Monitoring is unavailable for this workspace or chat.",
   "integrations.monitorEmpty": "No active projects.",
   "integrations.telegramHistoryAccessSaveError": "Could not update chat settings.",
@@ -843,7 +843,7 @@ export const ru: Record<MessageKey, string> = {
   "integrations.monitorTitle": "Правила чата для Hermes",
   "integrations.monitorStop": "Удалить правила чата и очистить очередь",
   "integrations.monitorDescription":
-    "Задайте правило прямо в Telegram через «@бот, запомни правило: …». Hermes сможет передавать модели новые сообщения и описания вложений, отвечать в той же теме. По желанию добавьте названия до 8 проектов для контекста. Отключение истории удалит все правила чата.",
+    "Задавайте правила в Telegram. Hermes передаёт модели сообщения и описания вложений. Автоправила действуют от имени автора без повторного подтверждения. Выберите до 8 проектов, чтобы ограничить доступ к задачам. Без выбора доступны все проекты автора. Смена проектов отключит действия, отключение истории удалит правила чата.",
   "integrations.monitorUnavailable": "Мониторинг недоступен для этого пространства или чата.",
   "integrations.monitorEmpty": "Нет активных проектов.",
   "integrations.telegramHistoryAccessSaveError": "Не удалось сохранить настройки чата.",

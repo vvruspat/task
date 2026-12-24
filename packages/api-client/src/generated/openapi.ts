@@ -1209,6 +1209,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/internal/telegram/monitor/session": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Discover or bind a rule's tools and issue a short-lived MCP credential */
+    post: operations["MonitorMcpController_session"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/internal/agent/telegram/runs": {
     parameters: {
       query?: never;
@@ -2310,7 +2327,7 @@ export interface components {
     };
     UpdateTelegramConnectionSettingsDto: {
       conversationHistoryAccess: boolean;
-      /** @description Optional project names for Hermes. An empty list stops all rules unless preserveMonitorRules is set. */
+      /** @description Optional project IDs for context and task access. Changing the selection disables automatic actions. An empty list stops all rules unless preserveMonitorRules is set. */
       monitorProjectIds?: string[];
       /** @description Keep chat rules when clearing the optional project context. */
       preserveMonitorRules?: boolean;
@@ -2765,6 +2782,23 @@ export interface components {
       parentCommentId?: string | null;
       mentionedUserIds?: string[];
     };
+    MonitorSessionRequestDto: {
+      /** Format: uuid */
+      batchId: string;
+      messageIndex: number;
+      allowReply?: boolean;
+      tools?: string[];
+    };
+    MonitorToolDto: {
+      name: string;
+      description: string;
+      mutation: boolean;
+    };
+    MonitorSessionDto: {
+      token: string | null;
+      allowReply: boolean;
+      tools: components["schemas"]["MonitorToolDto"][];
+    };
     AgentRunPendingConfirmationRequestDto: {
       /** Format: uuid */
       id: string;
@@ -3191,6 +3225,7 @@ export interface components {
       projects: string[];
     };
     MonitorPollDto: {
+      automation?: boolean;
       wakeAgent: boolean;
       batchId: string | null;
       context: components["schemas"]["MonitorContextDto"] | null;
@@ -7105,6 +7140,31 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  MonitorMcpController_session: {
+    parameters: {
+      query?: never;
+      header: {
+        "x-task-monitor-secret": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MonitorSessionRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MonitorSessionDto"];
+        };
       };
     };
   };
