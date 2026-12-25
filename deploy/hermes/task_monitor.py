@@ -86,25 +86,30 @@ def prepare_profile():
         sys.path.insert(0, os.environ["TASK_HERMES_SOURCE"])
 
 
-def evaluate(context, prompt, expected_tools=None):
+def run_hermes(message, prompt, expected_tools=None, *, platform="cron"):
     prepare_profile()
     from run_agent import AIAgent
     agent = AIAgent(
         provider="custom", model=os.environ["TASK_MONITOR_MODEL"],
         base_url=endpoint("TASK_MONITOR_MODEL_URL"), api_key=os.environ["TASK_MONITOR_MODEL_KEY"],
         quiet_mode=True, enabled_toolsets=["mcp-task"] if expected_tools else [], skip_memory=True, skip_context_files=True,
-        skip_background_review=True, platform="cron", max_iterations=10 if expected_tools else 1, run_budget_seconds=100 if expected_tools else 45,
+        skip_background_review=True, platform=platform, max_iterations=10 if expected_tools else 1, run_budget_seconds=100 if expected_tools else 45,
         ephemeral_system_prompt=prompt,
     )
     try:
         if {tool["function"]["name"] for tool in agent.tools or []} != (expected_tools or set()):
             raise RuntimeError("Unexpected Hermes tools")
-        result = agent.run_conversation(json.dumps(context, ensure_ascii=False))
-        if result.get("error"):
-            raise RuntimeError("Model error")
-        return json.loads(result["final_response"])
+        result = agent.run_conversation(message)
+        if result.get("error") or result.get("failed"):
+            raise RuntimeError("Hermes turn failed")
+        return result["final_response"]
     finally:
         agent.close()
+
+
+def evaluate(context, prompt):
+    # Only the background worker needs a machine-readable decision.
+    return json.loads(run_hermes(json.dumps(context, ensure_ascii=False), prompt))
 
 
 def checked_session(payload):
@@ -159,14 +164,15 @@ def automate(batch_id, context, scheduled=False):
     if not isinstance(token, str) or str(UUID(token)) != token:
         raise ValueError("Invalid MCP credential")
     selected = {**context, "messages": [context["messages"][i] for i in sorted(matches)]}
-    result = with_mcp(selected, POST_PROMPT if scheduled else ACTION_PROMPT,
+    answer = with_mcp(json.dumps(selected, ensure_ascii=False), POST_PROMPT if scheduled else ACTION_PROMPT,
                       token, [tool["name"] for tool in session["tools"]])
+    result = json.loads(answer)
     if type(result) is not dict or set(result) != {"reply"}:
         raise ValueError("Invalid action result")
     return skip if not session["allowReply"] or result["reply"] is None else {"messageIndex": matches[0], **result}
 
 
-def with_mcp(context, prompt, token, tools):
+def with_mcp(message, prompt, token, tools, *, platform="cron"):
     prepare_profile()
     from tools.mcp.manager import register_mcp_servers
     from tools.mcp.runtime import shutdown_mcp_servers
@@ -182,7 +188,7 @@ def with_mcp(context, prompt, token, tools):
             raise RuntimeError("MCP registration failed")
         if len(expected) != len(tools):
             raise RuntimeError("MCP name collision")
-        return evaluate(context, prompt, expected)
+        return run_hermes(message, prompt, expected, platform=platform)
     finally:
         shutdown_mcp_servers()
 

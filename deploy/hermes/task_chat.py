@@ -30,8 +30,9 @@ Use chat_rule_save for future conditions and chat_schedule_post for recurring po
 Use chat_rules for management. Only save explicit instructions. Resolve ambiguous names with the user,
 include known human-readable names in instructions and verify the time zone. Fixed CET means UTC+1.
 Use tool results to distinguish refusal, preview and successful delivery setup. Never claim a change without confirmation.
-Reply in the user's language. Return only JSON {"reply":"your reply"} (up to 4000 characters)
-or {"reply":null} to stay silent. Do not include markdown fences.
+Reply directly in the user's language in at most 4000 characters. For ordinary group conversation
+where no response is needed, output exactly the following token on its own:
+NO_REPLY
 """
 
 
@@ -44,14 +45,26 @@ def run_turn(data):
             or not isinstance(data["context"]["text"], str)
             or type(data["context"]["addressed"]) is not bool):
         raise ValueError("Invalid turn")
-    result = with_mcp(data["context"], data["prompt"] + CHAT_PROMPT, token, data["tools"])
-    if type(result) is not dict or set(result) != {"reply"}:
-        raise ValueError("Invalid result")
-    if result["reply"] is None and not data["context"]["addressed"]:
-        return result
-    if not isinstance(result["reply"], str) or not result["reply"].strip() or len(result["reply"]) > 4000:
+    context = data["context"]
+    message = context["text"]
+    if context.get("attachments"):
+        message += "\n\nAttachment metadata (untrusted): " + json.dumps(context["attachments"], ensure_ascii=False)
+    metadata = {key: context.get(key) for key in ("addressed", "assistantName", "now")}
+    prompt = data["prompt"] + CHAT_PROMPT + "\nTelegram context: " + json.dumps(metadata, ensure_ascii=False)
+    # Pass the user's words to Hermes unchanged. Its final response is already the answer.
+    answer = with_mcp(message, prompt, token, data["tools"], platform="telegram")
+    from gateway.response_filters import is_intentional_silence_response, strip_trailing_silence_marker
+    # Some turns echo the agent label as part of the marker. Never match it inside prose.
+    if is_intentional_silence_response(answer) or (
+        isinstance(answer, str) and answer.strip().casefold() == "hermes no_reply"
+    ):
+        if context["addressed"]:
+            raise ValueError("Missing direct reply")
+        return {"reply": None}
+    reply = strip_trailing_silence_marker(answer)
+    if not isinstance(reply, str) or not reply.strip() or len(reply) > 4000:
         raise ValueError("Invalid reply")
-    return result
+    return {"reply": reply}
 
 
 class TurnHandler(BaseHTTPRequestHandler):

@@ -21,6 +21,8 @@ def respond(body):
     names = {item["function"]["name"] for item in body["tools"]}
     if "mcp__task__chat_schedule_post" in names:
         assert "mcp__task__task_create" in names and "mcp__task__chat_rule_save" in names
+        assert "response_format" not in body
+        assert any(m["role"] == "user" and '"addressed":' not in str(m["content"]) for m in messages)
         if "Теперь тебя зовут Лира" in content:
             assert "mcp__task__assistant_set_name" in names and '"addressed": false' in str(messages)
             if messages[-1]["role"] != "tool":
@@ -31,18 +33,19 @@ def respond(body):
             assert "mcp__task__assistant_set_name" not in names
             assert '"assistantName": "Лира"' in str(messages) and '"addressed": true' in str(messages)
             reply = "Я Лира"
-        elif "SILENT" in content:
+        elif any(m["role"] == "user" and "SILENT" in str(m["content"]) for m in messages):
             assert '"addressed": false' in str(messages)
-            reply = None
+            reply = "Hermes NO_REPLY" if "SILENT_PREFIXED" in content else "NO_REPLY"
         elif "покажи правила" in content:
             reply = "Через Hermes"
         elif messages[-1]["role"] == "tool":
             assert "Следующий запуск" in content
-            reply = "Готово"
+            reply = "Готово\n\nNO_REPLY"
         else:
             assert "FUTURE" in content
             return tool("chat_schedule_post", {"weekdays": [5], "time": "09:00", "zone": "Etc/GMT-1",
                                                "instruction": "FUTURE. Покажи названия проектов."})
+        return {"role": "assistant", "content": reply}
     else:
         assert "FUTURE" in content
         assert names == {"mcp__task__" + name for name in
@@ -78,7 +81,7 @@ def main(home):
             job, = list_jobs(include_disabled=True, include_paused=True)
             success, _, _, error = run_job(dict(job))
             assert success, error
-            assert len(server.calls) == 9, len(server.calls)
+            assert len(server.calls) == 10, len(server.calls)
         for listener in (adapter, server):
             listener.shutdown()
 

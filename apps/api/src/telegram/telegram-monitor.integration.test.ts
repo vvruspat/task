@@ -788,14 +788,14 @@ test("Hermes monitors only active chat rules and routes a validated reply at mos
             403,
           );
           assert.equal((await agent.createTelegramRun(input)).responseText, "Через Hermes");
-          const silent = await agent.createTelegramRun({
-            ...input,
-            ambient: true,
-            sourceMessageId: "53",
-            inputText: "SILENT",
-          });
-          assert.equal(silent.status, "completed");
-          assert.equal(silent.responseText, "");
+          for (const sample of [
+            { sourceMessageId: "53", inputText: "SILENT" },
+            { sourceMessageId: "8053", inputText: "SILENT_PREFIXED" },
+          ]) {
+            const silent = await agent.createTelegramRun({ ...input, ...sample, ambient: true });
+            assert.equal(silent.status, "completed");
+            assert.equal(silent.responseText, "");
+          }
           const rename = {
             ...input,
             sourceMessageId: "81",
