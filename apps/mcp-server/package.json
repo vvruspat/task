@@ -19,6 +19,7 @@
     "@modelcontextprotocol/sdk": "^1.29.0",
     "@task/api-client": "0.0.0",
     "@task/integration-sdk": "0.0.0",
+    "mime": "4.0.6",
     "zod": "^4.4.3"
   },
   "exports": {

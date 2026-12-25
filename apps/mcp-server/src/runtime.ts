@@ -48,6 +48,15 @@ export async function runTaskMcpServerFromEnvironment(
     name: config.name,
     version: config.version,
   });
+  const { TASK_MCP_HERMES_CACHE_DIR: cacheDir } = options.environment ?? process.env;
+  if (cacheDir && config.integrationContext) {
+    const { registerPersonalFileUpload } = await import("./hermes-task-files.js");
+    registerPersonalFileUpload(server, {
+      ...config.integrationContext,
+      baseUrl: config.backendBaseUrl,
+      cacheDir,
+    });
+  }
   const connect = options.connect ?? connectTaskMcpServerToStdio;
 
   await connect(server);

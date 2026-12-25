@@ -111,12 +111,14 @@ test("runTaskMcpServerFromEnvironment discovers scoped integration tools", async
       TASK_API_BASE_URL: "https://api.example.test/",
       TASK_MCP_USER_ID: userId,
       TASK_MCP_WORKSPACE_ID: workspaceId,
+      TASK_MCP_HERMES_CACHE_DIR: "/profile/cache",
     },
     fetch,
   });
 
   const server = connectCalls[0];
   assert.ok(server !== undefined);
+  assert.ok(readRegisteredTool(server, "task_upload_file"));
   const result = await readRegisteredTool(server, "gdrive_search").handler({ query: "brief" });
 
   assert.deepEqual(fetchCalls, [
