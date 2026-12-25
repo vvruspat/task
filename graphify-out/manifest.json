@@ -205,8 +205,8 @@
     "semantic_hash": ""
   },
   "apps/mcp-server/package.json": {
-    "mtime": 1796332186.797251,
-    "ast_hash": "6a39e2885cc533f9e2d55d30adb6c169",
+    "mtime": 1798201885.2104533,
+    "ast_hash": "9f82359d33c1db8119d4e57ede9d63a5",
     "semantic_hash": ""
   },
   "apps/mcp-server/src/index.ts": {
@@ -245,7 +245,7 @@
     "semantic_hash": ""
   },
   "apps/api/openapi/openapi.json": {
-    "mtime": 1798199726.3592112,
+    "mtime": 1798202340.8083715,
     "ast_hash": "88e97b0f18027495dca475298ab759b0",
     "semantic_hash": ""
   },
@@ -895,8 +895,8 @@
     "semantic_hash": ""
   },
   "apps/mcp-server/src/config.ts": {
-    "mtime": 1784751507.833741,
-    "ast_hash": "909994d6b607294d187ba88ce0d462ed",
+    "mtime": 1798202284.4695272,
+    "ast_hash": "cad977606487d9a5aab5de950a9e4610",
     "semantic_hash": ""
   },
   "apps/mcp-server/src/main.ts": {
@@ -905,13 +905,13 @@
     "semantic_hash": ""
   },
   "apps/mcp-server/src/runtime.test.ts": {
-    "mtime": 1784751507.8345966,
-    "ast_hash": "3cde1983f0f866ae2902ae05c143b3e7",
+    "mtime": 1798202284.7383752,
+    "ast_hash": "48181a14fdd67d940e63c682378f9793",
     "semantic_hash": ""
   },
   "apps/mcp-server/src/runtime.ts": {
-    "mtime": 1784751507.834725,
-    "ast_hash": "2df370f151ac631b3c4109f6579303be",
+    "mtime": 1798202285.120718,
+    "ast_hash": "b939b45bb203b3ab409d9d45cc2f9403",
     "semantic_hash": ""
   },
   "apps/mcp-server/src/project-tools.test.ts": {
@@ -5170,18 +5170,28 @@
     "semantic_hash": ""
   },
   "apps/mcp-server/src/chat-project-main.ts": {
-    "mtime": 1798200487.7564595,
-    "ast_hash": "6c2d2989be4b8be3dd1ef0aa77f7cf8c",
+    "mtime": 1798202004.861629,
+    "ast_hash": "36cf86632cd89940bcc176df4cfd2ff0",
     "semantic_hash": ""
   },
   "apps/mcp-server/src/chat-project.ts": {
-    "mtime": 1798200487.6284363,
-    "ast_hash": "a1b8af9f0823f6a1544c0007f1a28edb",
+    "mtime": 1798202284.8800225,
+    "ast_hash": "07593274b048c71beb424e66b5f5a130",
     "semantic_hash": ""
   },
   "docs/hermes-shared-project.md": {
-    "mtime": 1798200487.4832113,
-    "ast_hash": "de32653dca31246723807fae37aca96f",
+    "mtime": 1798202285.0174806,
+    "ast_hash": "d154e7e4d350bc46e77e70f0331818c3",
+    "semantic_hash": ""
+  },
+  "apps/mcp-server/src/hermes-task-files.test.ts": {
+    "mtime": 1798202357.5443237,
+    "ast_hash": "6a2821ebe0ad0251219eb35b1f002954",
+    "semantic_hash": ""
+  },
+  "apps/mcp-server/src/hermes-task-files.ts": {
+    "mtime": 1798202357.302114,
+    "ast_hash": "8f2085cf0fa261fc2ed24422190a3d5b",
     "semantic_hash": ""
   }
 }

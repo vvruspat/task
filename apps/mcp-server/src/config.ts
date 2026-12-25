@@ -1,5 +1,6 @@
 export type TaskMcpEnvironment = {
   TASK_API_BASE_URL?: string;
+  TASK_MCP_HERMES_CACHE_DIR?: string;
   TASK_MCP_SERVER_NAME?: string;
   TASK_MCP_SERVER_VERSION?: string;
   TASK_MCP_USER_ID?: string;

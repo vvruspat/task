@@ -9,6 +9,7 @@ import type {
   UpdateTaskInput,
   WorkspaceStatusResponse,
 } from "./backend-client.js";
+import { registerChatFileUpload } from "./hermes-task-files.js";
 
 const scopeSchema = z.strictObject({
   workspaceId: z.uuid(),
@@ -189,7 +190,9 @@ function result(value: unknown): CallToolResult {
 export function createChatProjectServer(
   client: TaskBackendClient,
   binding: GetProjectRequest,
-  options: { allowWrites: boolean } = { allowWrites: false },
+  options: { allowWrites: boolean; files?: { cacheDir: string; baseUrl: string } } = {
+    allowWrites: false,
+  },
 ): McpServer {
   const scope = scopeSchema.parse(binding);
   const server = new McpServer({ name: "task-chat-project", version: "1.0.0" });
@@ -249,6 +252,20 @@ export function createChatProjectServer(
     },
   );
   if (!allowWrites) return server;
+  if (options.files) {
+    registerChatFileUpload(
+      server,
+      { ...options.files, userId: scope.userId, workspaceId: scope.workspaceId },
+      async (number) => {
+        const project = await loadProject(client, scope);
+        return {
+          workspaceId: scope.workspaceId,
+          projectId: scope.projectId,
+          taskId: taskIdOf(project, number),
+        };
+      },
+    );
+  }
   async function write(
     operation: "create" | "edit",
     apply: (project: ChatProject) => Promise<TaskSummaryResponse>,
