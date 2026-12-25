@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { type CallToolResult, CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import type {
   AddTaskSubtasksRequest,
   ApplyTaskSkillResponse,
@@ -40,6 +40,7 @@ import type {
   WorkspaceStatusResponse,
   WorkspaceSummaryResponse,
 } from "./backend-client.js";
+import { createChatProjectServer } from "./chat-project.js";
 import {
   createTaskMcpServer,
   registerAttachmentTools,
@@ -2088,6 +2089,131 @@ test("MCP advertises and forwards editable task properties without dropping comp
   } finally {
     await client.close();
     await server.close();
+  }
+});
+
+async function withChatProject(
+  backend: TaskBackendClient,
+  run: (client: Client) => Promise<void>,
+): Promise<void> {
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const server = createChatProjectServer(backend, { workspaceId, userId, projectId });
+  const client = new Client({ name: "test-chat", version: "1.0.0" });
+  try {
+    await server.connect(serverTransport);
+    await client.connect(clientTransport);
+    await run(client);
+  } finally {
+    await client.close();
+    await server.close();
+  }
+}
+
+test("chat project exposes only its pinned read and rejects scope changes", async () => {
+  let calls = 0;
+  await withChatProject(
+    {
+      ...createBackendClientStub(),
+      listActiveTasks: async () => {
+        calls++;
+        return [];
+      },
+    },
+    async (client) => {
+      const { tools } = await client.listTools();
+      assert.deepEqual(
+        tools.map((tool) => tool.name),
+        ["project_tasks"],
+      );
+      assert.equal(tools[0]?.annotations?.readOnlyHint, true);
+      for (const input of [
+        { projectId: rootTaskId },
+        { workspaceId },
+        { userId },
+        { offset: -1 },
+        { offset: 0.1 },
+      ]) {
+        const result = await client.callTool({ name: "project_tasks", arguments: input });
+        assert.equal(result.isError, true);
+      }
+      assert.equal(calls, 0);
+    },
+  );
+});
+
+test("chat project reads past twenty with parent links, statuses, assignees and no private fields", async () => {
+  const tasks = Array.from({ length: 101 }, (_, index) => ({
+    ...taskResponse,
+    id: index === 0 ? rootTaskId : `child-${index}`,
+    number: index + 1,
+    parentTaskId: index === 0 ? null : rootTaskId,
+    title: `Task ${index + 1}`,
+    statusId,
+    assigneeUserId: userId,
+    dueAt,
+    description: "internal note",
+    metadata: { secret: "private" },
+  }));
+  await withChatProject(
+    {
+      ...createBackendClientStub(),
+      listWorkspaceMembers: async () => [{ ...workspaceMemberResponse, role: "owner" }],
+      listActiveTasks: async (req) => {
+        assert.deepEqual(req, { workspaceId, projectId, userId });
+        return tasks.slice().reverse();
+      },
+    },
+    async (client) => {
+      for (const offset of [0, 100]) {
+        const result = CallToolResultSchema.parse(
+          await client.callTool({
+            name: "project_tasks",
+            arguments: offset ? { offset } : {},
+          }),
+        );
+        assert.ok(!result.isError);
+        const output: unknown = JSON.parse(readTextResult(result));
+        assert.deepEqual(output, {
+          project: projectResponse.title,
+          total: 101,
+          roots: 1,
+          nextOffset: offset ? null : 100,
+          tasks: tasks.slice(offset, offset + 100).map((task) => ({
+            number: task.number,
+            parent: task.number === 1 ? null : 1,
+            title: task.title,
+            status: statusResponse.name,
+            done: false,
+            assignee: workspaceMemberResponse.displayName,
+            due: dueAt,
+          })),
+        });
+      }
+    },
+  );
+});
+
+test("chat project stops sharing when access changes and never returns raw backend errors", async () => {
+  const valid: TaskBackendClient = {
+    ...createBackendClientStub(),
+    listWorkspaceMembers: async () => [{ ...workspaceMemberResponse, role: "owner" }],
+  };
+  for (const backend of [
+    createBackendClientStub(),
+    { ...valid, getProject: async () => ({ ...projectDetailResponse, archivedAt: timestamp }) },
+    { ...valid, listActiveTasks: async () => [{ ...taskResponse, projectId: rootTaskId }] },
+    {
+      ...valid,
+      getProject: async () => {
+        throw new Error("sensitive details");
+      },
+    },
+  ]) {
+    await withChatProject(backend, async (client) => {
+      const result = await client.callTool({ name: "project_tasks", arguments: {} });
+      assert.equal(result.isError, true);
+      assert.doesNotMatch(JSON.stringify(result), /sensitive details|Album Release/);
+    });
   }
 });
 
