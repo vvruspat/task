@@ -73,6 +73,7 @@ export type TelegramConfirmationCallbackResult = {
 export type TelegramObservation = { attachment: string | null };
 export type RecordTelegramChatMessageInput = {
   observation?: TelegramObservation;
+  direct?: boolean;
   telegramChatId: string;
   telegramMessageId: string;
   telegramThreadId?: string | null;
@@ -87,6 +88,7 @@ export type RecordTelegramChatMessageInput = {
 export type TelegramAssistantProfile = {
   name: string | null;
   owner: boolean;
+  member: boolean;
 };
 
 export type TelegramAssistantActor = {
@@ -98,11 +100,11 @@ export type TelegramAssistantActor = {
 export type SetTelegramAssistantName = TelegramAssistantActor & {
   userId: string;
   name: string;
-  inputText: string;
 };
 
 export type RecordTelegramChatMessageResult = {
-  addressedByName?: boolean;
+  guestReply?: string;
+  guest?: { name: string | null };
   routeToHermes?: boolean;
   status:
     | "stored"

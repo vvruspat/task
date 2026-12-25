@@ -74,7 +74,7 @@ test("Hermes receives full Telegram instructions and only eligible unaddressed m
   for (const ambient of [false, true]) {
     const legacy = new RecordingAgentRuntime();
     const hermes = new RecordingAgentRuntime();
-    const store = new RecordingAgentRunStore(context);
+    const store = new RecordingAgentRunStore({ ...context, owner: !ambient });
     const service = new AgentService(
       store,
       legacy,
@@ -92,7 +92,6 @@ test("Hermes receives full Telegram instructions and only eligible unaddressed m
     assert.equal(store.lastPersistInput?.inputText === inputText, !ambient);
   }
   for (const change of [
-    { owner: false },
     { conversationHistoryAccess: false },
     { workspaceId: "33333333-3333-4333-8333-333333333333" },
   ]) {

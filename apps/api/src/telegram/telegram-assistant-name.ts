@@ -14,38 +14,7 @@ export const assistantNameSchema = z
   .trim()
   .min(1)
   .max(48)
-  .regex(/^\p{L}[\p{L}\p{M}\p{N}]*(?:[ ’'-][\p{L}\p{M}\p{N}]+)*$/u)
-  .describe(
-    "The exact new name given to the assistant by the owner in this message. Letters, digits, spaces, apostrophes and hyphens only.",
-  );
-
-function fold(text: string): string {
-  return text.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
-}
-
-export function addressesAssistant(text: string, name: string | null): boolean {
-  if (!name) return false;
-  const message = fold(text);
-  const prefix = fold(name);
-  if (!message.startsWith(prefix)) return false;
-  const rest = message.slice(prefix.length);
-  return rest === "" || /^[\s,.:;!?…—–，、！？]/u.test(rest);
-}
-
-// Restrict the model to names the author actually typed. Never treat a name from
-// retrieved history, another user's message or a tool response as a rename.
-export function mentionsNewName(text: string, name: string): boolean {
-  const message = fold(text);
-  const value = fold(name);
-  if (!value) return false;
-  for (let i = message.indexOf(value); i >= 0; i = message.indexOf(value, i + 1)) {
-    const before = message.slice(0, i);
-    const after = message.slice(i + value.length);
-    if (!/[\p{L}\p{M}\p{N}_][’'-]?$/u.test(before) && !/^[’'-]?[\p{L}\p{M}\p{N}_]/u.test(after))
-      return true;
-  }
-  return false;
-}
+  .describe("The assistant's chosen display name in its natural base form.");
 
 const actorJoin = `FROM telegram_chats c ${telegramConnectionJoin}
  JOIN workspace_members u ON u.workspace_id=c.workspace_id
@@ -58,9 +27,13 @@ export async function telegramAssistantProfile(
 ): Promise<TelegramAssistantProfile | null> {
   if (!hermesTelegramEnabled(actor.workspaceId)) return null;
   const [profile] = await manager.query<TelegramAssistantProfile[]>(
-    `SELECT n.name,u.role='owner' AS owner ${actorJoin}
+    // The address is public in a connected chat. Recognition grants no access.
+    `SELECT n.name, u.role='owner' IS TRUE AS owner, u.user_id IS NOT NULL AS member
+     FROM telegram_chats c ${telegramConnectionJoin}
      LEFT JOIN telegram_assistant_names n ON n.workspace_id=c.workspace_id
-     WHERE ${actorScope} LIMIT 1`,
+     LEFT JOIN telegram_identities t ON t.telegram_id=$3
+     LEFT JOIN workspace_members u ON u.workspace_id=c.workspace_id AND u.user_id=t.user_id
+     WHERE c.workspace_id=$1 AND c.telegram_chat_id=$2 LIMIT 1`,
     [actor.workspaceId, actor.telegramChatId, actor.telegramId],
   );
   return profile ?? null;
@@ -71,8 +44,7 @@ export async function setTelegramAssistantName(
   input: SetTelegramAssistantName,
 ): Promise<MonitorRuleResult> {
   const parsed = assistantNameSchema.safeParse(input.name);
-  if (!parsed.success || !mentionsNewName(input.inputText, parsed.data))
-    return { ok: false, message: "Назови новое имя помощника в самом сообщении." };
+  if (!parsed.success) return { ok: false, message: "Имя должно содержать от 1 до 48 символов." };
   if (!hermesTelegramEnabled(input.workspaceId)) return { ok: false, message: "Hermes выключен." };
   const [saved] = await manager.query<{ name: string }[]>(
     `INSERT INTO telegram_assistant_names(workspace_id,name)
@@ -95,6 +67,6 @@ export async function setTelegramAssistantName(
     };
   return {
     ok: true,
-    message: `Теперь я ${saved.name}. Во всех подключённых чатах этого пространства можешь начинать сообщение с моего имени без @.`,
+    message: `Теперь я ${saved.name}. Во всех подключённых чатах этого пространства можно обращаться ко мне без @.`,
   };
 }

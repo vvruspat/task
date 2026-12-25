@@ -1,0 +1,16 @@
+[Unit]
+Description=Sync tAsk Hermes scripts from verified main
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/task-hermes
+ExecStart=/usr/bin/python3 -I /opt/task-hermes/deploy_profile.py
+TimeoutStartSec=10min
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/task-hermes

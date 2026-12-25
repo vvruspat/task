@@ -22,7 +22,8 @@
     "check:generated": "npm run generate:api-client && git diff --exit-code -- apps/api/openapi/openapi.json packages/api-client/src/generated/openapi.ts",
     "storybook": "npm run build -w @task/api-client && npm run storybook -w @task/ui",
     "build-storybook": "npm run build -w @task/api-client && npm run build-storybook -w @task/ui",
-    "posttest": "if [ \"$GITHUB_ACTIONS\" = \"true\" ]; then npm run test:storybook:ci; fi",
+    "posttest": "if [ \"$GITHUB_ACTIONS\" = \"true\" ]; then npm run test:hermes && npm run test:storybook:ci; fi",
+    "test:hermes": "python3 -B deploy/hermes/test_deploy_profile.py",
     "test:storybook:ci": "npm run build-storybook && playwright install --with-deps chromium && npm run test:storybook -w @task/ui"
   },
   "devDependencies": {

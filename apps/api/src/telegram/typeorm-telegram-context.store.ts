@@ -23,7 +23,7 @@ import type {
   TelegramIdentityLinkStatus,
 } from "./telegram.contracts.js";
 import type { TelegramContextStore } from "./telegram.store.js";
-import { addressesAssistant, telegramAssistantProfile } from "./telegram-assistant-name.js";
+import { telegramAssistantProfile } from "./telegram-assistant-name.js";
 import { monitorConfig } from "./telegram-monitor.config.js";
 import type {
   MonitorBatch,
@@ -163,33 +163,29 @@ export class TypeOrmTelegramContextStore implements TelegramContextStore {
           !input.text.startsWith("/") &&
           monitorConfig()?.workspaceId === chat.workspaceId;
         const profile =
-          passive && input.text
+          ((passive && chat.historyAccessEnabled) || (input.direct && !input.senderIsBot)) &&
+          input.text
             ? await telegramAssistantProfile(entityManager, {
                 workspaceId: chat.workspaceId,
                 telegramChatId: input.telegramChatId,
                 telegramId: input.senderTelegramId,
               })
             : null;
-        const addressedByName = addressesAssistant(input.text, profile?.name ?? null);
-        // Addressing the assistant works like @mention even if saving history is disabled.
+        const guest = profile && !profile.member ? { name: profile.name } : null;
         if (!chat.historyAccessEnabled)
-          return {
-            status: "history_access_disabled",
-            ...(addressedByName ? { addressedByName: true } : {}),
-          };
+          return { status: "history_access_disabled", ...(guest ? { guest } : {}) };
 
         const attachment = input.observation?.attachment ?? null;
-        const rules =
-          passive && !addressedByName
-            ? await matchingRuleIds(
-                entityManager,
-                chat.id,
-                input.telegramThreadId ?? null,
-                input.telegramMessageId,
-                input.text,
-                attachment,
-              )
-            : [];
+        const rules = passive
+          ? await matchingRuleIds(
+              entityManager,
+              chat.id,
+              input.telegramThreadId ?? null,
+              input.telegramMessageId,
+              input.text,
+              attachment,
+            )
+          : [];
         if (!rules.length && !input.text) return { status: "monitoring_disabled" };
         const messageRepository = entityManager.getRepository(TelegramChatMessageEntity);
         const message = await messageRepository.save(
@@ -214,8 +210,8 @@ export class TypeOrmTelegramContextStore implements TelegramContextStore {
             [rules, message.id, attachment],
           );
         }
-        if (addressedByName) return { status: "stored", addressedByName: true };
-        if (profile?.owner) return { status: "stored", routeToHermes: true };
+        if (guest) return { status: "stored", guest };
+        if (profile?.member && passive) return { status: "stored", routeToHermes: true };
         return { status: "stored" };
       });
     } catch (error: unknown) {

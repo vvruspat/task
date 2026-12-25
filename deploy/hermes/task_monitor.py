@@ -86,11 +86,19 @@ def prepare_profile():
         sys.path.insert(0, os.environ["TASK_HERMES_SOURCE"])
 
 
+def profile_model():
+    from hermes_cli.config import read_raw_config_readonly
+    model = read_raw_config_readonly().get("model")
+    if isinstance(model, dict):
+        model = model.get("default")
+    return model.strip() if isinstance(model, str) and model.strip() else os.environ["TASK_MONITOR_MODEL"]
+
+
 def run_hermes(message, prompt, expected_tools=None, *, platform="cron"):
     prepare_profile()
     from run_agent import AIAgent
     agent = AIAgent(
-        provider="custom", model=os.environ["TASK_MONITOR_MODEL"],
+        provider="custom", model=profile_model(),
         base_url=endpoint("TASK_MONITOR_MODEL_URL"), api_key=os.environ["TASK_MONITOR_MODEL_KEY"],
         quiet_mode=True, enabled_toolsets=["mcp-task"] if expected_tools else [], skip_memory=True, skip_context_files=True,
         skip_background_review=True, platform=platform, max_iterations=10 if expected_tools else 1, run_budget_seconds=100 if expected_tools else 45,

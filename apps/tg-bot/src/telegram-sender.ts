@@ -32,6 +32,7 @@ export type TelegramReplySenderOptions = {
 };
 
 export type TelegramReplySender = {
+  sendTyping?(chatId: string, threadId: string | null): Promise<void>;
   sendReply(action: TelegramReplyAction): Promise<TelegramSendMessageResult>;
   editReply(messageId: string, action: TelegramReplyAction): Promise<TelegramSendMessageResult>;
 };
@@ -77,6 +78,20 @@ export function createTelegramReplySender(
   const botUrl = `${apiBaseUrl}/bot${options.botToken}`;
 
   return {
+    async sendTyping(chatId, threadId): Promise<void> {
+      // A late retry can outlive the actual answer.
+      const response = await fetchImplementation(`${botUrl}/sendChatAction`, {
+        method: "POST",
+        headers: { accept: "application/json", "content-type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          action: "typing",
+          ...(threadId === null ? {} : { message_thread_id: readMessageId(threadId) }),
+        }),
+      });
+      if (!response.ok)
+        throw new TelegramReplySenderError(`Telegram typing failed with ${response.status}.`);
+    },
     async sendReply(action): Promise<TelegramSendMessageResult> {
       return postMessage(
         fetchImplementation,
