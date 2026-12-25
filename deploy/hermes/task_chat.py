@@ -31,7 +31,8 @@ Use chat_rules for management. Only save explicit instructions. Resolve ambiguou
 include known human-readable names in instructions and verify the time zone. Fixed CET means UTC+1.
 Use tool results to distinguish refusal, preview and successful delivery setup. Never claim a change without confirmation.
 Reply directly in the user's language in at most 4000 characters. For ordinary group conversation
-where no response is needed, use the Hermes NO_REPLY marker alone.
+where no response is needed, output exactly the following token on its own:
+NO_REPLY
 """
 
 
@@ -53,7 +54,10 @@ def run_turn(data):
     # Pass the user's words to Hermes unchanged. Its final response is already the answer.
     answer = with_mcp(message, prompt, token, data["tools"], platform="telegram")
     from gateway.response_filters import is_intentional_silence_response, strip_trailing_silence_marker
-    if is_intentional_silence_response(answer):
+    # Some turns echo the agent label as part of the marker. Never match it inside prose.
+    if is_intentional_silence_response(answer) or (
+        isinstance(answer, str) and answer.strip().casefold() == "hermes no_reply"
+    ):
         if context["addressed"]:
             raise ValueError("Missing direct reply")
         return {"reply": None}

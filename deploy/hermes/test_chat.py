@@ -35,7 +35,7 @@ def respond(body):
             reply = "Я Лира"
         elif any(m["role"] == "user" and "SILENT" in str(m["content"]) for m in messages):
             assert '"addressed": false' in str(messages)
-            reply = "NO_REPLY"
+            reply = "Hermes NO_REPLY" if "SILENT_PREFIXED" in content else "NO_REPLY"
         elif "покажи правила" in content:
             reply = "Через Hermes"
         elif messages[-1]["role"] == "tool":
@@ -81,7 +81,7 @@ def main(home):
             job, = list_jobs(include_disabled=True, include_paused=True)
             success, _, _, error = run_job(dict(job))
             assert success, error
-            assert len(server.calls) == 9, len(server.calls)
+            assert len(server.calls) == 10, len(server.calls)
         for listener in (adapter, server):
             listener.shutdown()
 

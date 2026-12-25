@@ -2370,7 +2370,7 @@
       "source_location": "L143",
       "_origin": "ast",
       "id": "agent_agent_runtime_stubagentruntime",
-      "community": 142,
+      "community": 322,
       "norm_label": "stubagentruntime"
     },
     {
@@ -2380,7 +2380,7 @@
       "source_location": "L144",
       "_origin": "ast",
       "id": "agent_agent_runtime_stubagentruntime_handletelegramrequest",
-      "community": 142,
+      "community": 322,
       "norm_label": ".handletelegramrequest()"
     },
     {
@@ -2390,7 +2390,7 @@
       "source_location": "L157",
       "_origin": "ast",
       "id": "agent_agent_runtime_stubagentruntime_generatechattitle",
-      "community": 142,
+      "community": 322,
       "norm_label": ".generatechattitle()"
     },
     {
@@ -16440,7 +16440,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "integrations_integrations_contracts_workspaceintegrationconnectionhealth",
-      "community": 333,
+      "community": 136,
       "norm_label": "workspaceintegrationconnectionhealth"
     },
     {
@@ -16450,7 +16450,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "integrations_integrations_contracts_telegramconnectionsettings",
-      "community": 136,
+      "community": 331,
       "norm_label": "telegramconnectionsettings"
     },
     {
@@ -16500,7 +16500,7 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "integrations_integrations_contracts_workspaceintegrationwebhookhealth",
-      "community": 339,
+      "community": 336,
       "norm_label": "workspaceintegrationwebhookhealth"
     },
     {
@@ -16660,7 +16660,7 @@
       "source_location": "L67",
       "_origin": "ast",
       "id": "integrations_integrations_dto_workspaceintegrationconnectionhealthdto",
-      "community": 333,
+      "community": 136,
       "norm_label": "workspaceintegrationconnectionhealthdto"
     },
     {
@@ -16670,7 +16670,7 @@
       "source_location": "L74",
       "_origin": "ast",
       "id": "integrations_integrations_dto_workspaceintegrationconnectionhealthdto_constructor",
-      "community": 333,
+      "community": 136,
       "norm_label": ".constructor()"
     },
     {
@@ -16680,7 +16680,7 @@
       "source_location": "L80",
       "_origin": "ast",
       "id": "integrations_integrations_dto_telegramconnectionsettingsdto",
-      "community": 136,
+      "community": 331,
       "norm_label": "telegramconnectionsettingsdto"
     },
     {
@@ -16690,7 +16690,7 @@
       "source_location": "L87",
       "_origin": "ast",
       "id": "integrations_integrations_dto_telegramconnectionsettingsdto_constructor",
-      "community": 136,
+      "community": 331,
       "norm_label": ".constructor()"
     },
     {
@@ -16790,7 +16790,7 @@
       "source_location": "L207",
       "_origin": "ast",
       "id": "integrations_integrations_dto_workspaceintegrationwebhookhealthdto",
-      "community": 339,
+      "community": 336,
       "norm_label": "workspaceintegrationwebhookhealthdto"
     },
     {
@@ -16800,7 +16800,7 @@
       "source_location": "L214",
       "_origin": "ast",
       "id": "integrations_integrations_dto_workspaceintegrationwebhookhealthdto_constructor",
-      "community": 339,
+      "community": 336,
       "norm_label": ".constructor()"
     },
     {
@@ -24040,7 +24040,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "migrations_1783296060000_create_projects_table",
-      "community": 243,
+      "community": 204,
       "norm_label": "1783296060000-create-projects-table.ts"
     },
     {
@@ -24050,7 +24050,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "migrations_1783296060000_create_projects_table_createprojectstablesql",
-      "community": 243,
+      "community": 204,
       "norm_label": "createprojectstablesql"
     },
     {
@@ -24060,7 +24060,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "migrations_1783296060000_create_projects_table_dropprojectstablesql",
-      "community": 243,
+      "community": 204,
       "norm_label": "dropprojectstablesql"
     },
     {
@@ -24070,7 +24070,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "migrations_1783296060000_create_projects_table_createprojectstable1783296060000",
-      "community": 208,
+      "community": 204,
       "norm_label": "createprojectstable1783296060000"
     },
     {
@@ -24080,7 +24080,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "migrations_1783296060000_create_projects_table_createprojectstable1783296060000_up",
-      "community": 208,
+      "community": 204,
       "norm_label": ".up()"
     },
     {
@@ -24090,7 +24090,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "migrations_1783296060000_create_projects_table_createprojectstable1783296060000_down",
-      "community": 208,
+      "community": 204,
       "norm_label": ".down()"
     },
     {
@@ -24100,7 +24100,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "migrations_1783296120000_create_tasks_table",
-      "community": 204,
+      "community": 208,
       "norm_label": "1783296120000-create-tasks-table.ts"
     },
     {
@@ -24110,7 +24110,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "migrations_1783296120000_create_tasks_table_createtaskstablesql",
-      "community": 204,
+      "community": 208,
       "norm_label": "createtaskstablesql"
     },
     {
@@ -24120,7 +24120,7 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "migrations_1783296120000_create_tasks_table_droptaskstablesql",
-      "community": 204,
+      "community": 208,
       "norm_label": "droptaskstablesql"
     },
     {
@@ -24130,7 +24130,7 @@
       "source_location": "L51",
       "_origin": "ast",
       "id": "migrations_1783296120000_create_tasks_table_createtaskstable1783296120000",
-      "community": 204,
+      "community": 208,
       "norm_label": "createtaskstable1783296120000"
     },
     {
@@ -24140,7 +24140,7 @@
       "source_location": "L54",
       "_origin": "ast",
       "id": "migrations_1783296120000_create_tasks_table_createtaskstable1783296120000_up",
-      "community": 204,
+      "community": 208,
       "norm_label": ".up()"
     },
     {
@@ -24150,7 +24150,7 @@
       "source_location": "L58",
       "_origin": "ast",
       "id": "migrations_1783296120000_create_tasks_table_createtaskstable1783296120000_down",
-      "community": 204,
+      "community": 208,
       "norm_label": ".down()"
     },
     {
@@ -24430,7 +24430,7 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "migrations_1783296420000_create_agent_run_tables_createagentruntables1783296420000",
-      "community": 66,
+      "community": 208,
       "norm_label": "createagentruntables1783296420000"
     },
     {
@@ -24440,7 +24440,7 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "migrations_1783296420000_create_agent_run_tables_createagentruntables1783296420000_up",
-      "community": 66,
+      "community": 208,
       "norm_label": ".up()"
     },
     {
@@ -24450,7 +24450,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "migrations_1783296420000_create_agent_run_tables_createagentruntables1783296420000_down",
-      "community": 66,
+      "community": 208,
       "norm_label": ".down()"
     },
     {
@@ -24670,7 +24670,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "migrations_1783296660000_add_agent_run_source_thread_id_addagentrunsourcethreadid1783296660000",
-      "community": 208,
+      "community": 66,
       "norm_label": "addagentrunsourcethreadid1783296660000"
     },
     {
@@ -24680,7 +24680,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "migrations_1783296660000_add_agent_run_source_thread_id_addagentrunsourcethreadid1783296660000_up",
-      "community": 208,
+      "community": 66,
       "norm_label": ".up()"
     },
     {
@@ -24690,7 +24690,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "migrations_1783296660000_add_agent_run_source_thread_id_addagentrunsourcethreadid1783296660000_down",
-      "community": 208,
+      "community": 66,
       "norm_label": ".down()"
     },
     {
@@ -24820,7 +24820,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "migrations_1783296840000_add_workspace_scoped_slugs",
-      "community": 208,
+      "community": 243,
       "norm_label": "1783296840000-add-workspace-scoped-slugs.ts"
     },
     {
@@ -24830,7 +24830,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "migrations_1783296840000_add_workspace_scoped_slugs_addworkspacescopedslugssql",
-      "community": 208,
+      "community": 243,
       "norm_label": "addworkspacescopedslugssql"
     },
     {
@@ -24840,7 +24840,7 @@
       "source_location": "L82",
       "_origin": "ast",
       "id": "migrations_1783296840000_add_workspace_scoped_slugs_dropworkspacescopedslugssql",
-      "community": 208,
+      "community": 243,
       "norm_label": "dropworkspacescopedslugssql"
     },
     {
@@ -25060,7 +25060,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "migrations_1783297080000_add_comment_replies_and_mentions",
-      "community": 208,
+      "community": 243,
       "norm_label": "1783297080000-add-comment-replies-and-mentions.ts"
     },
     {
@@ -25070,7 +25070,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "migrations_1783297080000_add_comment_replies_and_mentions_addcommentrepliesandmentionssql",
-      "community": 208,
+      "community": 243,
       "norm_label": "addcommentrepliesandmentionssql"
     },
     {
@@ -25080,7 +25080,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "migrations_1783297080000_add_comment_replies_and_mentions_dropcommentrepliesandmentionssql",
-      "community": 208,
+      "community": 243,
       "norm_label": "dropcommentrepliesandmentionssql"
     },
     {
@@ -25580,7 +25580,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "migrations_1783297620000_lighten_backlog_status_color",
-      "community": 267,
+      "community": 208,
       "norm_label": "1783297620000-lighten-backlog-status-color.ts"
     },
     {
@@ -25590,7 +25590,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "migrations_1783297620000_lighten_backlog_status_color_lightenbacklogstatuscolorsql",
-      "community": 267,
+      "community": 208,
       "norm_label": "lightenbacklogstatuscolorsql"
     },
     {
@@ -25600,7 +25600,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "migrations_1783297620000_lighten_backlog_status_color_restorebacklogstatuscolorsql",
-      "community": 267,
+      "community": 208,
       "norm_label": "restorebacklogstatuscolorsql"
     },
     {
@@ -25610,7 +25610,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "migrations_1783297620000_lighten_backlog_status_color_lightenbacklogstatuscolor1783297620000",
-      "community": 267,
+      "community": 208,
       "norm_label": "lightenbacklogstatuscolor1783297620000"
     },
     {
@@ -25620,7 +25620,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "migrations_1783297620000_lighten_backlog_status_color_lightenbacklogstatuscolor1783297620000_up",
-      "community": 267,
+      "community": 208,
       "norm_label": ".up()"
     },
     {
@@ -25630,7 +25630,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "migrations_1783297620000_lighten_backlog_status_color_lightenbacklogstatuscolor1783297620000_down",
-      "community": 267,
+      "community": 208,
       "norm_label": ".down()"
     },
     {
@@ -26060,7 +26060,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "migrations_1783298100000_create_integration_resources",
-      "community": 243,
+      "community": 267,
       "norm_label": "1783298100000-create-integration-resources.ts"
     },
     {
@@ -26070,7 +26070,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "migrations_1783298100000_create_integration_resources_createintegrationresourcessql",
-      "community": 243,
+      "community": 267,
       "norm_label": "createintegrationresourcessql"
     },
     {
@@ -26080,7 +26080,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "migrations_1783298100000_create_integration_resources_dropintegrationresourcessql",
-      "community": 243,
+      "community": 267,
       "norm_label": "dropintegrationresourcessql"
     },
     {
@@ -26090,7 +26090,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "migrations_1783298100000_create_integration_resources_createintegrationresources1783298100000",
-      "community": 208,
+      "community": 267,
       "norm_label": "createintegrationresources1783298100000"
     },
     {
@@ -26100,7 +26100,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "migrations_1783298100000_create_integration_resources_createintegrationresources1783298100000_up",
-      "community": 208,
+      "community": 267,
       "norm_label": ".up()"
     },
     {
@@ -26110,7 +26110,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "migrations_1783298100000_create_integration_resources_createintegrationresources1783298100000_down",
-      "community": 208,
+      "community": 267,
       "norm_label": ".down()"
     },
     {
@@ -26920,7 +26920,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "migrations_add_comment_replies_and_mentions_test",
-      "community": 208,
+      "community": 243,
       "norm_label": "add-comment-replies-and-mentions.test.ts"
     },
     {
@@ -27050,7 +27050,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "migrations_add_workspace_scoped_slugs_test",
-      "community": 208,
+      "community": 243,
       "norm_label": "add-workspace-scoped-slugs.test.ts"
     },
     {
@@ -27190,7 +27190,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "migrations_create_integration_resources_test",
-      "community": 243,
+      "community": 267,
       "norm_label": "create-integration-resources.test.ts"
     },
     {
@@ -27220,7 +27220,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "migrations_create_projects_table_test",
-      "community": 243,
+      "community": 204,
       "norm_label": "create-projects-table.test.ts"
     },
     {
@@ -27250,7 +27250,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "migrations_create_tasks_table_test",
-      "community": 204,
+      "community": 208,
       "norm_label": "create-tasks-table.test.ts"
     },
     {
@@ -27310,7 +27310,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "migrations_lighten_backlog_status_color_test",
-      "community": 267,
+      "community": 208,
       "norm_label": "lighten-backlog-status-color.test.ts"
     },
     {
@@ -59787,7 +59787,7 @@
       "label": "run_turn()",
       "file_type": "code",
       "source_file": "deploy/hermes/task_chat.py",
-      "source_location": "L38",
+      "source_location": "L39",
       "_origin": "ast",
       "id": "hermes_task_chat_run_turn",
       "community": 229,
@@ -59797,7 +59797,7 @@
       "label": "TurnHandler",
       "file_type": "code",
       "source_file": "deploy/hermes/task_chat.py",
-      "source_location": "L66",
+      "source_location": "L70",
       "_origin": "ast",
       "id": "hermes_task_chat_turnhandler",
       "community": 229,
@@ -59817,7 +59817,7 @@
       "label": ".log_message()",
       "file_type": "code",
       "source_file": "deploy/hermes/task_chat.py",
-      "source_location": "L71",
+      "source_location": "L75",
       "_origin": "ast",
       "id": "hermes_task_chat_turnhandler_log_message",
       "community": 229,
@@ -59827,7 +59827,7 @@
       "label": ".do_POST()",
       "file_type": "code",
       "source_file": "deploy/hermes/task_chat.py",
-      "source_location": "L74",
+      "source_location": "L78",
       "_origin": "ast",
       "id": "hermes_task_chat_turnhandler_do_post",
       "community": 229,
@@ -69490,7 +69490,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "taskstatusindicator_taskstatusindicator_stories",
-      "community": 322,
+      "community": 65,
       "norm_label": "taskstatusindicator.stories.tsx"
     },
     {
@@ -69500,7 +69500,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "taskstatusindicator_taskstatusindicator_stories_story",
-      "community": 322,
+      "community": 65,
       "norm_label": "story"
     },
     {
@@ -69510,7 +69510,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "taskstatusindicator_taskstatusindicator_stories_default",
-      "community": 322,
+      "community": 65,
       "norm_label": "default"
     },
     {
@@ -69520,7 +69520,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "taskstatusindicator_taskstatusindicator_stories_small",
-      "community": 322,
+      "community": 65,
       "norm_label": "small"
     },
     {
@@ -69530,7 +69530,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "taskstatusindicator_taskstatusindicator_stories_large",
-      "community": 322,
+      "community": 65,
       "norm_label": "large"
     },
     {
@@ -69540,7 +69540,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "taskstatusindicator_taskstatusindicator_stories_completed",
-      "community": 322,
+      "community": 65,
       "norm_label": "completed"
     },
     {
@@ -69550,7 +69550,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "taskstatusindicator_taskstatusindicator",
-      "community": 97,
+      "community": 65,
       "norm_label": "taskstatusindicator.tsx"
     },
     {
@@ -69560,7 +69560,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "taskstatusindicator_taskstatusindicator_taskstatusindicatorsize",
-      "community": 97,
+      "community": 65,
       "norm_label": "taskstatusindicatorsize"
     },
     {
@@ -69570,7 +69570,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "taskstatusindicator_taskstatusindicator_taskstatusindicator",
-      "community": 97,
+      "community": 65,
       "norm_label": "taskstatusindicator()"
     },
     {
@@ -77730,7 +77730,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "turbo_tasks_dev",
-      "community": 115,
+      "community": 333,
       "norm_label": "dev"
     },
     {
@@ -77740,7 +77740,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "turbo_dev_cache",
-      "community": 115,
+      "community": 333,
       "norm_label": "cache"
     },
     {
@@ -77750,7 +77750,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "turbo_dev_persistent",
-      "community": 115,
+      "community": 333,
       "norm_label": "persistent"
     },
     {
@@ -77910,7 +77910,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "turbo_tasks_generate_openapi",
-      "community": 331,
+      "community": 115,
       "norm_label": "generate:openapi"
     },
     {
@@ -77920,7 +77920,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "turbo_generate_openapi_dependson",
-      "community": 331,
+      "community": 115,
       "norm_label": "dependson"
     },
     {
@@ -77930,7 +77930,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "turbo_generate_openapi_outputs",
-      "community": 331,
+      "community": 115,
       "norm_label": "outputs"
     },
     {
@@ -248257,9 +248257,9 @@
       "source_file": "deploy/hermes/task_monitor.py",
       "source_location": "L89",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "hermes_task_monitor",
-      "target": "hermes_task_monitor_run_hermes",
-      "confidence_score": 1.0
+      "target": "hermes_task_monitor_run_hermes"
     },
     {
       "relation": "contains",
@@ -248362,9 +248362,9 @@
       "source_file": "deploy/hermes/task_monitor.py",
       "source_location": "L94",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "hermes_task_monitor_run_hermes",
-      "target": "hermes_task_monitor_endpoint",
-      "confidence_score": 1.0
+      "target": "hermes_task_monitor_endpoint"
     },
     {
       "relation": "calls",
@@ -248428,9 +248428,9 @@
       "source_file": "deploy/hermes/task_monitor.py",
       "source_location": "L90",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "hermes_task_monitor_run_hermes",
-      "target": "hermes_task_monitor_prepare_profile",
-      "confidence_score": 1.0
+      "target": "hermes_task_monitor_prepare_profile"
     },
     {
       "relation": "calls",
@@ -248450,9 +248450,9 @@
       "source_file": "deploy/hermes/task_monitor.py",
       "source_location": "L112",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "hermes_task_monitor_evaluate",
-      "target": "hermes_task_monitor_run_hermes",
-      "confidence_score": 1.0
+      "target": "hermes_task_monitor_run_hermes"
     },
     {
       "relation": "calls",
@@ -248461,9 +248461,9 @@
       "source_file": "deploy/hermes/task_monitor.py",
       "source_location": "L191",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "hermes_task_monitor_with_mcp",
-      "target": "hermes_task_monitor_run_hermes",
-      "confidence_score": 1.0
+      "target": "hermes_task_monitor_run_hermes"
     },
     {
       "relation": "calls",
@@ -280953,5 +280953,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "eaa9f346843fa66cdf6bb8ca7f60a36b8c0cc460"
+  "built_at_commit": "be0f59972981e74e46e4d0a8120cbd4f2af5a775"
 }
