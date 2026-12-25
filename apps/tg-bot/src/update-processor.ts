@@ -126,7 +126,11 @@ async function processTelegramConversationEventUnsafe(
   const recording = connecting
     ? null
     : await recordTelegramMessageSafely(event.message, options, !event.invokesAgent);
-  if (!event.invokesAgent && !connecting) {
+  // A forwarded message can contain a mention or /task written by somebody else.
+  if (event.message.forwarded || event.message.sender.isBot)
+    return { kind: "message_observed", recording };
+  const ambient = !event.invokesAgent && !connecting;
+  if (ambient && (recording?.routeToHermes !== true || recording.status !== "stored")) {
     return { kind: "message_observed", recording };
   }
 
@@ -135,6 +139,7 @@ async function processTelegramConversationEventUnsafe(
   });
 
   if (action.kind === "reply") {
+    if (ambient) return { kind: "message_observed", recording };
     return sendReply(action, options.replySender);
   }
 
@@ -179,10 +184,13 @@ async function processTelegramConversationEventUnsafe(
           telegramThreadId: action.message.threadId,
           sourceMessageId: action.message.messageId,
           inputText,
+          ...(ambient ? { ambient: true } : {}),
           attachments: action.message.attachments,
         },
       },
-      (label) => progress.report(label),
+      (label) => {
+        if (!ambient) progress.report(label);
+      },
     );
     if (agentRun.status === "running") {
       await progress.stop();
@@ -191,10 +199,12 @@ async function processTelegramConversationEventUnsafe(
         agentRun,
       };
     }
+    if (ambient && !agentRun.responseText.trim()) return { kind: "message_observed", recording };
     const inlineKeyboard = createAgentRunInlineKeyboard(agentRun);
     reply = { ...target, text: agentRun.responseText, ...(inlineKeyboard && { inlineKeyboard }) };
   } catch (error) {
     logTelegramProcessingError(error, options);
+    if (ambient) return { kind: "message_observed", recording };
     reply = {
       ...target,
       text:

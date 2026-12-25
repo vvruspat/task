@@ -42,6 +42,7 @@ export type TelegramAttachmentContext =
   | TelegramPhotoAttachmentContext;
 
 export type TelegramMessageContext = {
+  forwarded?: boolean;
   updateId: string;
   messageId: string;
   threadId: string | null;
@@ -85,6 +86,9 @@ export function parseTelegramMessageContext(update: unknown): TelegramMessageCon
   const chat = readTelegramChat(readRequiredProperty(message, "chat"));
 
   return {
+    ...("forward_origin" in message || "forward_date" in message || "via_bot" in message
+      ? { forwarded: true }
+      : {}),
     attachments: readAttachments(message),
     chat,
     entities: readMessageEntities(message),

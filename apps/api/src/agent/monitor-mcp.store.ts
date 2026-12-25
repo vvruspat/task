@@ -11,6 +11,7 @@ export type MonitorLease = TelegramAgentRuntimeContext & {
   ruleId: number;
   batchId: string;
   position: number;
+  scheduled: boolean;
   projects: string[];
   tools: string[] | null;
   writes: string[] | null;
@@ -35,9 +36,9 @@ export async function lockedLease(
  SELECT r.id AS "ruleId",r.workspace_id AS "workspaceId",r.author_id AS "userId",
     r.project_scope AS projects,r.allowed_tools AS tools,r.allowed_writes AS writes,r.allow_reply AS "allowReply",r.instruction AS "inputText",
     c.telegram_chat_id::text AS "telegramChatId",r.thread_id::text AS "telegramThreadId",
-    h.telegram_message_id::text AS "telegramMessageId",e.batch_id AS "batchId",e.batch_position AS position
+    e.scheduled_for IS NOT NULL AS scheduled,h.telegram_message_id::text AS "telegramMessageId",e.batch_id AS "batchId",e.batch_position AS position
  ${activeRuleJoins} JOIN telegram_monitor_events e ON e.rule_id=r.id
-    JOIN telegram_chat_messages h ON h.id=e.message_id WHERE r.workspace_id=$1 AND r.automation AND e.finished_at IS NULL AND e.claimed_at>now()-interval '5 minutes'
+    LEFT JOIN telegram_chat_messages h ON h.id=e.message_id WHERE r.workspace_id=$1 AND r.automation AND e.finished_at IS NULL AND e.claimed_at>now()-interval '5 minutes'
  AND ${currentMonitorScope}
  AND ${token ? "e.token_hash=$2" : "e.batch_id=$2 AND e.batch_position=$3"}
  FOR UPDATE OF r,e FOR SHARE OF u,i,w,c`,
@@ -80,7 +81,10 @@ export async function reserveCall(
   mutation: boolean,
 ): Promise<void> {
   const lease = await lockedLease(manager, token);
-  if (!lease.tools?.includes(call.toolName) || (mutation && !lease.writes?.includes(call.toolName)))
+  if (
+    !lease.tools?.includes(call.toolName) ||
+    (mutation && (lease.scheduled || !lease.writes?.includes(call.toolName)))
+  )
     throw new ForbiddenException();
   // jsonb canonicalizes key order. The transaction commits before any external side effect.
   const [receipt] = await manager.query<{ id: string }[]>(

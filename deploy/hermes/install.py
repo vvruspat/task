@@ -23,7 +23,7 @@ def install() -> None:
         raise SystemExit("Monitor already installed")
     scripts = home / "scripts"
     scripts.mkdir(mode=0o700, parents=True, exist_ok=True)
-    for filename in ("task_monitor.py", "prompt.txt"):
+    for filename in ("task_monitor.py", "task_chat.py", "prompt.txt"):
         path = scripts / filename
         content = (source / filename).read_bytes()
         if path.exists():
@@ -33,7 +33,7 @@ def install() -> None:
             with path.open("xb") as target:
                 target.write(content)
     job = create_job(
-        name=name, schedule="every 1m", deliver="local", enabled_toolsets=[],
+        name=name, schedule="* * * * *", deliver="local", enabled_toolsets=[],
         # The script itself starts restricted Hermes agents only for a valid batch.
         script="task_monitor.py", prompt=None, no_agent=True,
         catch_up=False, paused=True, paused_reason="Verify tAsk workspace and model setup",

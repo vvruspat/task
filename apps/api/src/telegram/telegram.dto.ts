@@ -144,8 +144,12 @@ export class RecordTelegramChatMessageResultDto implements RecordTelegramChatMes
   })
   readonly status: RecordTelegramChatMessageResult["status"];
 
+  @ApiPropertyOptional()
+  readonly routeToHermes?: boolean;
+
   constructor(result: RecordTelegramChatMessageResult) {
     this.status = result.status;
+    if (result.routeToHermes) this.routeToHermes = true;
   }
 }
 

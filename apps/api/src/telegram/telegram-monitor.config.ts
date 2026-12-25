@@ -7,6 +7,12 @@ export function monitorConfig(): { workspaceId: string; secret: string } | null 
   return { workspaceId: workspace.data, secret };
 }
 
+export function hermesTelegramEnabled(workspaceId: string): boolean {
+  return (
+    Boolean(process.env["HERMES_TELEGRAM_URL"]) && monitorConfig()?.workspaceId === workspaceId
+  );
+}
+
 export function monitorMcpEnabled(): boolean {
   return process.env["HERMES_MONITOR_MCP_ENABLED"] === "true";
 }

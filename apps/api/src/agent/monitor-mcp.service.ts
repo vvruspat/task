@@ -27,6 +27,7 @@ const sessionSchema = z.strictObject({
 function catalog(session: AgentMcpSession, lease: MonitorLease): MonitorTool[] {
   return session.tools.flatMap(({ function: { name, description } }) => {
     const mutation = session.mutationToolNames.has(name);
+    if (lease.scheduled && mutation) return [];
     if (lease.tools && (!lease.tools.includes(name) || (mutation && !lease.writes?.includes(name))))
       return [];
     if (lease.projects.length && name === "project_create") return [];
@@ -35,11 +36,39 @@ function catalog(session: AgentMcpSession, lease: MonitorLease): MonitorTool[] {
 }
 
 function scopedResult(
-  projects: string[],
+  lease: MonitorLease,
   name: string,
   result: Record<string, unknown> | null,
 ): Record<string, unknown> | null {
-  if (!projects.length || !result) return result;
+  const { projects } = lease;
+  if (!result) return null;
+  if (lease.scheduled && name === "member_list") {
+    const members = z.array(z.looseObject({ userId: z.string() })).parse(result["members"]);
+    return {
+      ...result,
+      members: members.map(({ userId, displayName }) => ({
+        userId,
+        displayName,
+        isRuleAuthor: userId === lease.userId,
+      })),
+    };
+  }
+  if (lease.scheduled && name === "task_list") {
+    const tasks = z.array(z.looseObject({ title: z.string() })).parse(result["tasks"]);
+    return {
+      ...result,
+      tasks: tasks.map(({ id, title, number, statusId, assigneeUserId, parentTaskId, dueAt }) => ({
+        id,
+        title,
+        number,
+        statusId,
+        assigneeUserId,
+        parentTaskId,
+        dueAt,
+      })),
+    };
+  }
+  if (!projects.length) return result;
   if (name === "project_list") {
     const items = z
       .array(z.looseObject({ id: z.string() }))
@@ -131,7 +160,7 @@ export class MonitorMcpService {
     if (!outcome) return denied;
     await complete(outcome.status);
     if (outcome.status === "error") return denied;
-    const result = scopedResult(lease.projects, name, outcome.result);
+    const result = scopedResult(lease, name, outcome.result);
     return {
       content: [{ type: "text", text: JSON.stringify({ status: outcome.status, result }) }],
     };
@@ -147,49 +176,59 @@ export class MonitorMcpService {
     const lease = await this.store.monitorTransaction((manager) => lockedLease(manager, token));
     if (!lease.tools) throw new UnauthorizedException();
     const session = await openAgentMcpSession(this.dispatcher, lease);
-    const server = new Server(
-      { name: "task-monitor", version: "1" },
-      { capabilities: { tools: {} } },
-    );
     try {
-      const tools = catalog(session, lease);
-      server.setRequestHandler(ListToolsRequestSchema, async () => ({
-        tools: session.tools.flatMap(({ function: fn }) =>
-          tools.some((t) => t.name === fn.name)
-            ? [
-                {
-                  name: fn.name,
-                  description: fn.description,
-                  inputSchema: fn.parameters,
-                  annotations: { readOnlyHint: !session.mutationToolNames.has(fn.name) },
-                },
-              ]
-            : [],
-        ),
-      }));
-      server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
-        try {
-          return await this.call(session, token, lease, params.name, params.arguments ?? {});
-        } catch {
-          return denied;
-        }
-      });
-      const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
-      await server.connect(transport);
-      const request = new Request("http://localhost/internal/telegram/monitor/mcp", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          accept: "application/json, text/event-stream",
-        },
-      });
-      return await transport.handleRequest(request, { parsedBody: body });
+      return await serveAgentMcp(session, catalog(session, lease), body, (name, args) =>
+        this.call(session, token, lease, name, args),
+      );
     } finally {
-      try {
-        await server.close();
-      } finally {
-        await session.close();
-      }
+      await session.close();
     }
+  }
+}
+
+export async function serveAgentMcp(
+  session: AgentMcpSession,
+  tools: readonly { name: string }[],
+  body: unknown,
+  call: (name: string, args: Record<string, unknown>) => Promise<CallToolResult>,
+): Promise<Response> {
+  const server = new Server(
+    { name: "task-monitor", version: "1" },
+    { capabilities: { tools: {} } },
+  );
+  try {
+    server.setRequestHandler(ListToolsRequestSchema, async () => ({
+      tools: session.tools.flatMap(({ function: fn }) =>
+        tools.some((t) => t.name === fn.name)
+          ? [
+              {
+                name: fn.name,
+                description: fn.description,
+                inputSchema: fn.parameters,
+                annotations: { readOnlyHint: !session.mutationToolNames.has(fn.name) },
+              },
+            ]
+          : [],
+      ),
+    }));
+    server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
+      try {
+        return await call(params.name, params.arguments ?? {});
+      } catch {
+        return denied;
+      }
+    });
+    const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
+    await server.connect(transport);
+    const request = new Request("http://localhost/internal/telegram/monitor/mcp", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+      },
+    });
+    return await transport.handleRequest(request, { parsedBody: body });
+  } finally {
+    await server.close();
   }
 }

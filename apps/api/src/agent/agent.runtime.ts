@@ -48,7 +48,7 @@ const agentSystemPrompt = [
   "Reply briefly and accurately.",
 ].join(" ");
 
-function formatAgentSystemPrompt(projectId: string | null | undefined): string {
+export function formatAgentSystemPrompt(projectId: string | null | undefined): string {
   return projectId === null || projectId === undefined
     ? `${agentSystemPrompt} No project is selected in the current conversation.`
     : `${agentSystemPrompt} The selected project id is ${projectId}.`;
@@ -486,7 +486,7 @@ export class OpenRouterAgentRuntime implements AgentRuntime {
   }
 }
 
-function describeToolCall(call: AgentToolOperationCall): string {
+export function describeToolCall(call: AgentToolOperationCall): string {
   const title = readToolArgumentLabel(call.arguments, "title");
   const name = readToolArgumentLabel(call.arguments, "name");
   if (call.toolName === "project_list") return "Получаю список проектов";

@@ -2861,6 +2861,8 @@ export interface components {
       sizeBytes: string | null;
     };
     CreateTelegramAgentRunDto: {
+      /** @description Owner message without an explicit bot invocation */
+      ambient?: boolean;
       /** @example 123456789 */
       telegramId: string;
       /** @example -100987654321 */
@@ -3166,6 +3168,7 @@ export interface components {
         | "duplicate"
         | "history_access_disabled"
         | "telegram_chat_unlinked";
+      routeToHermes?: boolean;
     };
     TelegramConfirmationCallbackDto: {
       /** @example 123456789 */
@@ -3225,6 +3228,7 @@ export interface components {
       projects: string[];
     };
     MonitorPollDto: {
+      scheduled?: boolean;
       automation?: boolean;
       wakeAgent: boolean;
       batchId: string | null;

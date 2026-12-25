@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { createInterface } from "node:readline";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -14,12 +16,14 @@ import { NestFactory } from "@nestjs/core";
 import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
 import { z } from "zod";
 import { AgentModule } from "../agent/agent.module.js";
+import { AgentService } from "../agent/agent.service.js";
 import { createApiDataSource } from "../data-source.js";
 import { ApiDataSourceProvider } from "../database/database.module.js";
 import { TypeOrmWorkspaceIntegrationsStore } from "../integrations/typeorm-workspace-integrations.store.js";
 import {
   IntegrationConnectionEntity,
   TelegramChatEntity,
+  TelegramIdentityEntity,
   UserEntity,
   WorkspaceEntity,
   WorkspaceIntegrationEntity,
@@ -52,6 +56,7 @@ test("Hermes monitors only active chat rules and routes a validated reply at mos
   const previous = new Map(
     [
       "HERMES_MONITOR_WORKSPACE_ID",
+      "HERMES_TELEGRAM_URL",
       "HERMES_MONITOR_SECRET",
       "HERMES_MONITOR_SEND_REPLIES",
       "HERMES_MONITOR_MCP_ENABLED",
@@ -70,6 +75,7 @@ test("Hermes monitors only active chat rules and routes a validated reply at mos
       await db.destroy();
     }
   });
+  delete process.env["HERMES_TELEGRAM_URL"];
   process.env["HERMES_MONITOR_MCP_ENABLED"] = "false";
   process.env["HERMES_MONITOR_WORKSPACE_ID"] = workspaceId;
   process.env["HERMES_MONITOR_SECRET"] = secret;
@@ -361,7 +367,7 @@ test("Hermes monitors only active chat rules and routes a validated reply at mos
     });
   const sessionSchema = z.object({
     token: z.uuid().nullable(),
-    tools: z.array(z.object({ name: z.string() })),
+    tools: z.array(z.object({ name: z.string(), mutation: z.boolean() })),
   });
   const session = async (payload: unknown): Promise<z.infer<typeof sessionSchema>> => {
     const response = await requestSession(payload);
@@ -561,4 +567,157 @@ test("Hermes monitors only active chat rules and routes a validated reply at mos
     connectedAt: new Date(Date.now() + 10000),
   });
   assert.equal((await poll()).wakeAgent, false);
+
+  await command("удали все правила", "49");
+  const telegramId = String(Date.now());
+  await db.manager.insert(TelegramIdentityEntity, { userId: owner.id, telegramId });
+  const agent = app.get(AgentService);
+  const input = {
+    telegramId,
+    telegramChatId: firstChat,
+    telegramThreadId: "3",
+    attachments: [],
+    sourceMessageId: "51",
+    inputText: "покажи правила",
+  };
+  await assert.rejects(agent.createTelegramRun({ ...input, ambient: true }));
+  // Invalid configuration must fail closed even for commands understood by the old parser.
+  process.env["HERMES_TELEGRAM_URL"] = "http://invalid.example";
+  assert.equal(
+    (await agent.createTelegramRun({ ...input, sourceMessageId: "50" })).status,
+    "failed",
+  );
+  assert.equal((await post("52", "не владелец")).routeToHermes, undefined);
+  const ownerMessage = {
+    ...message,
+    senderTelegramId: telegramId,
+    text: "SILENT",
+    telegramMessageId: "53",
+  };
+  assert.equal((await telegram.recordChatMessage(ownerMessage)).routeToHermes, true);
+  assert.deepEqual(await telegram.recordChatMessage(ownerMessage), { status: "duplicate" });
+  await t.test(
+    "schedules are scoped to a topic and can be paused, resumed and revoked",
+    async () => {
+      const schedule = { weekdays: [1, 5], time: "09:00", zone: "Europe/Berlin" };
+      const saved = await monitor.manageResult({
+        workspaceId,
+        userId: owner.id,
+        telegramChatId: firstChat,
+        telegramThreadId: "3",
+        sourceMessageId: "60",
+        command: {
+          kind: "save",
+          id: null,
+          instruction: "Daily",
+          literal: null,
+          automation: true,
+          schedule,
+        },
+      });
+      assert.ok(saved.ok);
+      const id = saved.message.match(/№(\d+)/u)?.[1];
+      assert.ok(id);
+      const makeDue = async (): Promise<void> => {
+        await db.query(
+          "UPDATE telegram_monitor_schedules SET next_at=now()-interval '2 minutes' WHERE rule_id=$1",
+          [id],
+        );
+      };
+      assert.doesNotMatch(await command("покажи правила", "61", firstChat, "4"), /Daily/);
+      await command("отключи действия для правила " + id, "62");
+      await makeDue();
+      assert.equal((await poll()).wakeAgent, false);
+      await command("включи действия для правила " + id, "63");
+      assert.equal((await poll()).wakeAgent, false);
+      await makeDue();
+      const [one, two] = await Promise.all([poll(), poll()]);
+      const batch = one.wakeAgent ? one : two;
+      assert.equal(one.wakeAgent !== two.wakeAgent, true);
+      assert.equal(batch.scheduled, true);
+      const grant = await session({ batchId: batch.batchId, messageIndex: 0 });
+      assert.ok(grant.token);
+      assert.equal(
+        grant.tools.some((tool) => tool.mutation),
+        false,
+      );
+      await command("отмени правило " + id, "64");
+      assert.equal((await complete(batch.batchId)).status, "stale");
+      assert.equal((await poll()).wakeAgent, false);
+    },
+  );
+  if (source)
+    await t.test(
+      "real Hermes handles owner text, bypasses the legacy parser and schedules an isolated post",
+      async () => {
+        const worker = spawn(
+          source + "/.venv/bin/python",
+          [fileURLToPath(new URL("../../../../deploy/hermes/test_chat.py", import.meta.url))],
+          {
+            env: {
+              PATH: process.env["PATH"],
+              PYTHONPATH: source,
+              TASK_HERMES_SOURCE: source,
+              TASK_API_URL: urlApi,
+              HERMES_MONITOR_SECRET: secret,
+              PYTHONDONTWRITEBYTECODE: "1",
+            },
+            timeout: 120000,
+            stdio: ["pipe", "pipe", "inherit"],
+          },
+        );
+        const exit = once(worker, "exit");
+        const output = createInterface({ input: worker.stdout });
+        try {
+          for await (const line of output) {
+            if (!/^http:\/\/127\.0\.0\.1:\d+$/u.test(line)) continue;
+            process.env["HERMES_TELEGRAM_URL"] = line;
+            break;
+          }
+          assert.equal(
+            (
+              await fetch(process.env["HERMES_TELEGRAM_URL"] + "/turn", {
+                method: "POST",
+                body: "{}",
+              })
+            ).status,
+            403,
+          );
+          assert.equal((await agent.createTelegramRun(input)).responseText, "Через Hermes");
+          const silent = await agent.createTelegramRun({
+            ...input,
+            ambient: true,
+            sourceMessageId: "53",
+            inputText: "SILENT",
+          });
+          assert.equal(silent.status, "completed");
+          assert.equal(silent.responseText, "");
+          const request = {
+            ...input,
+            sourceMessageId: "54",
+            inputText: "FUTURE. Можешь по пятницам к девяти CET писать сюда список проектов?",
+          };
+          const response = await agent.createTelegramRun(request);
+          assert.equal(response.responseText, "Готово");
+          assert.equal((await agent.createTelegramRun(request)).agentRunId, response.agentRunId);
+          assert.match(await command("покажи правила", "55"), /5 \/ 09:00 Etc\/GMT-1/);
+          await post("56", "обычное сообщение");
+          assert.equal((await poll()).wakeAgent, false);
+          await db.query(
+            "UPDATE telegram_monitor_schedules s SET next_at=now()-interval '10 seconds' FROM telegram_monitor_rules r WHERE r.id=s.rule_id AND r.workspace_id=$1",
+            [workspaceId],
+          );
+          worker.stdin.end("tick\n");
+          assert.deepEqual(await exit, [0, null]);
+          assert.deepEqual(send.mock.calls.at(-1)?.arguments, [
+            { chatId: firstChat, threadId: "3", messageId: null },
+            "North",
+          ]);
+          assert.equal((await poll()).wakeAgent, false);
+        } finally {
+          worker.stdin.end();
+          if (worker.exitCode === null) worker.kill();
+        }
+      },
+    );
 });

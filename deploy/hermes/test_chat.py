@@ -1,0 +1,78 @@
+"""Fixture for the Nest integration test. Serve the real adapter with a deterministic model."""
+import json
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+from threading import Thread
+
+
+def tool(name, args):
+    return {"role": "assistant", "content": None, "tool_calls": [
+        {"index": 0, "id": "test-call", "type": "function",
+         "function": {"name": "mcp__task__" + name, "arguments": json.dumps(args)}}]}
+
+
+def respond(body):
+    messages = body["messages"]
+    content = json.dumps(messages, ensure_ascii=False)
+    assert os.environ["HERMES_MONITOR_SECRET"] not in content and "turn-" not in content
+    names = {item["function"]["name"] for item in body["tools"]}
+    if "mcp__task__chat_schedule_post" in names:
+        assert "mcp__task__task_create" in names and "mcp__task__chat_rule_save" in names
+        if "SILENT" in content:
+            assert '"addressed": false' in str(messages)
+            reply = None
+        elif "покажи правила" in content:
+            reply = "Через Hermes"
+        elif messages[-1]["role"] == "tool":
+            assert "Следующий запуск" in content
+            reply = "Готово"
+        else:
+            assert "FUTURE" in content
+            return tool("chat_schedule_post", {"weekdays": [5], "time": "09:00", "zone": "Etc/GMT-1",
+                                               "instruction": "FUTURE. Покажи названия проектов."})
+    else:
+        assert "FUTURE" in content
+        assert names == {"mcp__task__" + name for name in
+                         ["project_list", "task_list", "status_list", "member_list", "task_lookup"]}
+        if messages[-1]["role"] != "tool":
+            return tool("project_list", {})
+        assert "North" in content and "South" not in content
+        reply = "North"
+    return {"role": "assistant", "content": json.dumps({"reply": reply})}
+
+
+def main(home):
+    os.environ["HERMES_HOME"] = str(home)
+    shutil.copyfile(Path(__file__).with_name("config.example.yaml"), home / "config.yaml")
+    (home / "models_dev_cache.json").write_text('{"local":{"id":"local","env":[],"models":{}}}')
+    from install import install
+    from test_monitor import Handler, ThreadingHTTPServer, list_jobs, run_job
+
+    install()
+    sys.path.insert(0, str(home / "scripts"))
+    from task_chat import TurnHandler
+
+    with (ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server,
+          ThreadingHTTPServer(("127.0.0.1", 0), TurnHandler) as adapter):
+        server.calls = []
+        server.decision = respond
+        os.environ.update(TASK_MONITOR_MODEL="local-test", TASK_MONITOR_MODEL_KEY="loopback-only",
+                          TASK_MONITOR_MODEL_URL=f"http://127.0.0.1:{server.server_port}/v1")
+        for listener in (adapter, server):
+            Thread(target=listener.serve_forever, daemon=True).start()
+        print(f"http://127.0.0.1:{adapter.server_port}", flush=True)
+        if sys.stdin.readline().strip() == "tick":
+            job, = list_jobs(include_disabled=True, include_paused=True)
+            success, _, _, error = run_job(dict(job))
+            assert success, error
+            assert len(server.calls) == 6, len(server.calls)
+        for listener in (adapter, server):
+            listener.shutdown()
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as directory:
+        main(Path(directory))

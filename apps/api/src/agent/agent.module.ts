@@ -37,6 +37,7 @@ import type { AgentRunStore } from "./agent.store.js";
 import { AgentChatsController } from "./agent-chats.controller.js";
 import { AgentRunsController } from "./agent-runs.controller.js";
 import { BackendAgentToolOperationDispatcher } from "./backend-agent-tool-dispatcher.js";
+import { HermesTelegramRuntime } from "./hermes-telegram.runtime.js";
 import { MonitorMcpController } from "./monitor-mcp.controller.js";
 import { MonitorMcpService } from "./monitor-mcp.service.js";
 import { TypeOrmAgentRunStore } from "./typeorm-agent-run.store.js";
@@ -107,8 +108,16 @@ const agentServiceProvider: Provider<AgentService> = {
     agentRuntime: AgentRuntime,
     confirmationsService: ConfirmationsService,
     monitor: TelegramMonitorService,
-  ): AgentService => new AgentService(agentRunStore, agentRuntime, confirmationsService, monitor),
-  inject: [TypeOrmAgentRunStore, agentRuntimeToken, ConfirmationsService, TelegramMonitorService],
+    hermes: HermesTelegramRuntime,
+  ): AgentService =>
+    new AgentService(agentRunStore, agentRuntime, confirmationsService, monitor, hermes),
+  inject: [
+    TypeOrmAgentRunStore,
+    agentRuntimeToken,
+    ConfirmationsService,
+    TelegramMonitorService,
+    HermesTelegramRuntime,
+  ],
 };
 
 @Module({
@@ -135,6 +144,7 @@ const agentServiceProvider: Provider<AgentService> = {
   ],
   providers: [
     MonitorMcpService,
+    HermesTelegramRuntime,
     BotSharedSecretGuard,
     backendAgentToolOperationDispatcherProvider,
     agentRuntimeProvider,

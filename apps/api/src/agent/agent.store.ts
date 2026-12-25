@@ -15,6 +15,7 @@ export type TelegramAgentRunContextResult =
       userId: string;
       defaultProjectId?: string | null;
       conversationHistoryAccess: boolean;
+      owner?: boolean;
     }
   | {
       status: "telegram_user_unlinked";

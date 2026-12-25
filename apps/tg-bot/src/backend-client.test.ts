@@ -80,7 +80,7 @@ test("TelegramBackendClient posts Telegram context with bot shared secret", asyn
 });
 
 test("TelegramBackendClient records Telegram chat messages with bot shared secret", async () => {
-  const fetch = new RecordingTelegramBackendFetch({ status: "stored" });
+  const fetch = new RecordingTelegramBackendFetch({ status: "stored", routeToHermes: true });
   const client = createTelegramBackendClient({
     baseUrl: "https://api.example.test/",
     botSharedSecret: "bot-secret",
@@ -89,6 +89,7 @@ test("TelegramBackendClient records Telegram chat messages with bot shared secre
 
   assert.deepEqual(await client.recordTelegramChatMessage({ body: recordMessageRequestBody }), {
     status: "stored",
+    routeToHermes: true,
   });
   assert.equal(fetch.lastInput, "https://api.example.test/internal/telegram/history/messages");
   assert.equal(fetch.lastInit?.body, JSON.stringify(recordMessageRequestBody));

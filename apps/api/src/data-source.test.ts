@@ -92,6 +92,7 @@ import { AddSavedViewDefaults1783298760000 } from "./persistence/migrations/1783
 import { CreateTelegramMonitors1783298820000 } from "./persistence/migrations/1783298820000-create-telegram-monitors.js";
 import { CreateTelegramMonitorRules1783298880000 } from "./persistence/migrations/1783298880000-create-telegram-monitor-rules.js";
 import { EnableMonitorMcp1783298940000 } from "./persistence/migrations/1783298940000-enable-monitor-mcp.js";
+import { ScheduleMonitorPosts1783299000000 } from "./persistence/migrations/1783299000000-schedule-monitor-posts.js";
 
 const databaseUrl = "postgresql://task_user:task_password@localhost:5432/task_db";
 
@@ -201,6 +202,7 @@ test("createTypeOrmDataSourceOptions builds a PostgreSQL shell without schema sy
     CreateTelegramMonitors1783298820000,
     CreateTelegramMonitorRules1783298880000,
     EnableMonitorMcp1783298940000,
+    ScheduleMonitorPosts1783299000000,
   ]);
 });
 

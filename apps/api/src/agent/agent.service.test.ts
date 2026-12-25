@@ -49,6 +49,69 @@ const input: CreateTelegramAgentRunInput = {
   ],
 };
 
+test("Hermes receives full Telegram instructions and only eligible unaddressed messages", async (t) => {
+  const context = {
+    status: "resolved",
+    owner: true,
+    conversationHistoryAccess: true,
+    workspaceId: "22222222-2222-4222-8222-222222222222",
+    userId: "33333333-3333-4333-8333-333333333333",
+  } as const;
+  const settings = {
+    HERMES_TELEGRAM_URL: "http://task-hermes:8791",
+    HERMES_MONITOR_WORKSPACE_ID: context.workspaceId,
+    HERMES_MONITOR_SECRET: "x".repeat(32),
+  };
+  for (const [key, value] of Object.entries(settings)) {
+    const before = process.env[key];
+    t.after(() => {
+      if (before === undefined) delete process.env[key];
+      else process.env[key] = before;
+    });
+    process.env[key] = value;
+  }
+  const inputText = "если увидишь «стоп», уточни причину";
+  for (const ambient of [false, true]) {
+    const legacy = new RecordingAgentRuntime();
+    const hermes = new RecordingAgentRuntime();
+    const store = new RecordingAgentRunStore(context);
+    const service = new AgentService(
+      store,
+      legacy,
+      createConfirmationsService(),
+      {
+        async manage() {
+          throw new Error("Unexpected parser");
+        },
+      },
+      hermes,
+    );
+    await service.createTelegramRun({ ...input, inputText, ambient });
+    assert.equal(legacy.lastRequest, null);
+    assert.equal(hermes.lastRequest?.input.inputText, inputText);
+    assert.equal(store.lastPersistInput?.inputText === inputText, !ambient);
+  }
+  for (const change of [
+    { owner: false },
+    { conversationHistoryAccess: false },
+    { workspaceId: "33333333-3333-4333-8333-333333333333" },
+  ]) {
+    const runtime = new RecordingAgentRuntime();
+    const service = new AgentService(
+      new RecordingAgentRunStore({ ...context, ...change }),
+      runtime,
+      createConfirmationsService(),
+      undefined,
+      runtime,
+    );
+    await assert.rejects(
+      service.createTelegramRun({ ...input, ambient: true }),
+      ForbiddenException,
+    );
+    assert.equal(runtime.lastRequest, null);
+  }
+});
+
 test("an addressed rule is scoped using the linked Telegram identity without an inference call", async () => {
   const context = {
     status: "resolved",
