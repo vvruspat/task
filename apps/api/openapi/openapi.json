@@ -11264,6 +11264,10 @@
           },
           "routeToHermes": {
             "type": "boolean"
+          },
+          "addressedByName": {
+            "type": "boolean",
+            "description": "A linked member addressed the assistant by its workspace name."
           }
         },
         "required": ["status"]

@@ -21,7 +21,17 @@ def respond(body):
     names = {item["function"]["name"] for item in body["tools"]}
     if "mcp__task__chat_schedule_post" in names:
         assert "mcp__task__task_create" in names and "mcp__task__chat_rule_save" in names
-        if "SILENT" in content:
+        if "Теперь тебя зовут Лира" in content:
+            assert "mcp__task__assistant_set_name" in names and '"addressed": false' in str(messages)
+            if messages[-1]["role"] != "tool":
+                return tool("assistant_set_name", {"name": "Лира"})
+            assert "Теперь я Лира" in str(messages[-1])
+            reply = "Теперь я Лира"
+        elif "ЛИРА, как тебя зовут?" in content:
+            assert "mcp__task__assistant_set_name" not in names
+            assert '"assistantName": "Лира"' in str(messages) and '"addressed": true' in str(messages)
+            reply = "Я Лира"
+        elif "SILENT" in content:
             assert '"addressed": false' in str(messages)
             reply = None
         elif "покажи правила" in content:
@@ -68,7 +78,7 @@ def main(home):
             job, = list_jobs(include_disabled=True, include_paused=True)
             success, _, _, error = run_job(dict(job))
             assert success, error
-            assert len(server.calls) == 6, len(server.calls)
+            assert len(server.calls) == 9, len(server.calls)
         for listener in (adapter, server):
             listener.shutdown()
 

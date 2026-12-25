@@ -396,8 +396,14 @@ function readRecordTelegramChatMessageResponse(value: unknown): RecordTelegramCh
   if (record["routeToHermes"] !== undefined && typeof record["routeToHermes"] !== "boolean") {
     throw new TelegramBackendClientError("Invalid Telegram agent routing flag.");
   }
+  if (record["addressedByName"] !== undefined && typeof record["addressedByName"] !== "boolean")
+    throw new TelegramBackendClientError("Invalid Telegram name routing flag.");
   return {
     status,
+    ...((status === "stored" || status === "history_access_disabled") &&
+    record["addressedByName"] === true
+      ? { addressedByName: true }
+      : {}),
     ...(status === "stored" && record["routeToHermes"] === true ? { routeToHermes: true } : {}),
   };
 }

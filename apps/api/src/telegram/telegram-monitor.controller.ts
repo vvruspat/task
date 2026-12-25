@@ -22,6 +22,12 @@ import {
 } from "@nestjs/swagger";
 import { z } from "zod";
 import { loadApiConfig } from "../config.js";
+import type {
+  SetTelegramAssistantName,
+  TelegramAssistantActor,
+  TelegramAssistantProfile,
+} from "./telegram.contracts.js";
+import { setTelegramAssistantName, telegramAssistantProfile } from "./telegram-assistant-name.js";
 import { monitorConfig, monitorRepliesEnabled } from "./telegram-monitor.config.js";
 import type {
   MonitorBatch,
@@ -140,6 +146,14 @@ export class TelegramMonitorService {
     private readonly store: TypeOrmTelegramContextStore,
     private readonly delivery: TelegramMonitorDelivery,
   ) {}
+  async assistantProfile(actor: TelegramAssistantActor): Promise<TelegramAssistantProfile | null> {
+    return this.store.monitorTransaction((manager) => telegramAssistantProfile(manager, actor));
+  }
+
+  async setAssistantName(input: SetTelegramAssistantName): Promise<MonitorRuleResult> {
+    return this.store.monitorTransaction((manager) => setTelegramAssistantName(manager, input));
+  }
+
   async manage(request: MonitorRuleRequest): Promise<string> {
     return (await this.manageResult(request)).message;
   }

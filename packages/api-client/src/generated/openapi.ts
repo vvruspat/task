@@ -3169,6 +3169,8 @@ export interface components {
         | "history_access_disabled"
         | "telegram_chat_unlinked";
       routeToHermes?: boolean;
+      /** @description A linked member addressed the assistant by its workspace name. */
+      addressedByName?: boolean;
     };
     TelegramConfirmationCallbackDto: {
       /** @example 123456789 */

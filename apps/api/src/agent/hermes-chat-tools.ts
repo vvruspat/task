@@ -1,5 +1,6 @@
 import { ToolSchema } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
+import { assistantNameSchema } from "../telegram/telegram-assistant-name.js";
 import type { MonitorRuleCommand } from "../telegram/telegram-monitor.contracts.js";
 import type { TelegramMonitorService } from "../telegram/telegram-monitor.controller.js";
 import type { TelegramAgentRuntimeRequest } from "./agent.runtime.js";
@@ -104,7 +105,14 @@ function define(
   };
 }
 
-const tools = [
+const setName = z.strictObject({ name: assistantNameSchema });
+const nameTool = define(
+  "assistant_set_name",
+  "Set or replace your own name for all connected Telegram chats in this workspace. Only on the owner's explicit request to name the assistant. Copy the new name verbatim from the current text. Never rename a user or a project with this tool.",
+  setName,
+);
+
+const chatTools = [
   define(
     "chat_rule_save",
     "Save an ongoing instruction triggered by future messages in this chat/topic. Use only on explicit request. For time triggers use chat_schedule_post.",
@@ -125,11 +133,13 @@ const tools = [
 export function withChatTools(
   session: AgentMcpSession,
   request: TelegramAgentRuntimeRequest,
-  monitor: Pick<TelegramMonitorService, "manageResult">,
+  monitor: Pick<TelegramMonitorService, "manageResult" | "setAssistantName">,
+  owner = false,
 ): AgentMcpSession {
   const { input, context } = request;
   const sourceMessageId = input.sourceMessageId;
   if (!sourceMessageId) return session;
+  const tools = owner ? [...chatTools, nameTool] : chatTools;
   const names = new Set(tools.map((t) => t.function.name));
   if (session.tools.some((t) => names.has(t.function.name)))
     throw new Error("Duplicate chat tool.");
@@ -139,15 +149,25 @@ export function withChatTools(
     mutationToolNames: new Set([...session.mutationToolNames, ...names]),
     async call(call) {
       if (!names.has(call.toolName)) return session.call(call);
-      const command = commandFor(call.toolName, call.arguments);
-      const { ok, message } = await monitor.manageResult({
+      const actor = {
         workspaceId: context.workspaceId,
         userId: context.userId,
         telegramChatId: input.telegramChatId,
-        telegramThreadId: input.telegramThreadId ?? null,
-        sourceMessageId,
-        command,
-      });
+      };
+      const { ok, message } =
+        call.toolName === nameTool.function.name
+          ? await monitor.setAssistantName({
+              ...actor,
+              telegramId: input.telegramId,
+              inputText: input.inputText,
+              name: setName.parse(call.arguments).name,
+            })
+          : await monitor.manageResult({
+              ...actor,
+              telegramThreadId: input.telegramThreadId ?? null,
+              sourceMessageId,
+              command: commandFor(call.toolName, call.arguments),
+            });
       return {
         toolName: call.toolName,
         arguments: call.arguments,

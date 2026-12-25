@@ -308,6 +308,39 @@ test("owner text can go to Hermes without a mention, progress chatter or a manda
   }
 });
 
+test("a plain name address is a direct turn even when history is disabled", async () => {
+  for (const status of ["stored", "history_access_disabled"] as const) {
+    const backendClient = new RecordingTelegramBackendClient(
+      {
+        status: "resolved",
+        userId: agentRunResponse.userId,
+        workspaceId: agentRunResponse.workspaceId,
+        defaultProjectId: null,
+      },
+      { ...agentRunResponse, responseText: "Да?" },
+      null,
+      { status, addressedByName: true },
+    );
+    const replySender = new RecordingTelegramReplySender({ messageId: "45" });
+    const message = {
+      ...telegramUpdate.message,
+      document: undefined,
+      entities: [],
+      text: "Лира, ты здесь?",
+      message_thread_id: 17,
+    };
+    const result = await processTelegramUpdate(
+      { ...telegramUpdate, message },
+      { backendClient, replySender },
+    );
+    assert.equal(result.kind, "agent_run_reply_sent");
+    assert.equal(backendClient.lastAgentRunRequest?.body.ambient, undefined);
+    assert.equal(backendClient.lastAgentRunRequest?.body.inputText, message.text);
+    assert.equal(backendClient.lastAgentRunRequest?.body.telegramThreadId, "17");
+    assert.equal(replySender.lastAction?.text, "Да?");
+  }
+});
+
 test("processTelegramUpdate stores ordinary group messages without replying", async () => {
   const backendClient = new RecordingTelegramBackendClient(
     {

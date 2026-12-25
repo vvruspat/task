@@ -23,7 +23,8 @@ import type {
   TelegramIdentityLinkStatus,
 } from "./telegram.contracts.js";
 import type { TelegramContextStore } from "./telegram.store.js";
-import { hermesTelegramEnabled, monitorConfig } from "./telegram-monitor.config.js";
+import { addressesAssistant, telegramAssistantProfile } from "./telegram-assistant-name.js";
+import { monitorConfig } from "./telegram-monitor.config.js";
 import type {
   MonitorBatch,
   MonitorDecision,
@@ -36,7 +37,6 @@ import {
   manageMonitorRules,
   matchingRuleIds,
   takeMonitorContext,
-  telegramConnectionJoin,
 } from "./telegram-monitor.store.js";
 
 @Injectable()
@@ -157,14 +157,30 @@ export class TypeOrmTelegramContextStore implements TelegramContextStore {
           where: { telegramChatId: input.telegramChatId },
         });
         if (chat === null) return { status: "telegram_chat_unlinked" };
-        if (!chat.historyAccessEnabled) return { status: "history_access_disabled" };
-
-        const attachment = input.observation?.attachment ?? null;
-        const rules =
+        const passive =
           input.observation &&
           !input.senderIsBot &&
           !input.text.startsWith("/") &&
-          monitorConfig()?.workspaceId === chat.workspaceId
+          monitorConfig()?.workspaceId === chat.workspaceId;
+        const profile =
+          passive && input.text
+            ? await telegramAssistantProfile(entityManager, {
+                workspaceId: chat.workspaceId,
+                telegramChatId: input.telegramChatId,
+                telegramId: input.senderTelegramId,
+              })
+            : null;
+        const addressedByName = addressesAssistant(input.text, profile?.name ?? null);
+        // Addressing the assistant works like @mention even if saving history is disabled.
+        if (!chat.historyAccessEnabled)
+          return {
+            status: "history_access_disabled",
+            ...(addressedByName ? { addressedByName: true } : {}),
+          };
+
+        const attachment = input.observation?.attachment ?? null;
+        const rules =
+          passive && !addressedByName
             ? await matchingRuleIds(
                 entityManager,
                 chat.id,
@@ -198,22 +214,8 @@ export class TypeOrmTelegramContextStore implements TelegramContextStore {
             [rules, message.id, attachment],
           );
         }
-        if (
-          input.observation &&
-          !input.senderIsBot &&
-          input.text &&
-          !input.text.startsWith("/") &&
-          hermesTelegramEnabled(chat.workspaceId)
-        ) {
-          const [owner] = await entityManager.query<{ found: boolean }[]>(
-            `SELECT true AS found FROM telegram_chats c ${telegramConnectionJoin}
-             JOIN workspace_members u ON u.workspace_id=c.workspace_id AND u.role='owner'
-             JOIN telegram_identities t ON t.user_id=u.user_id
-             WHERE c.id=$1 AND t.telegram_id=$2 LIMIT 1`,
-            [chat.id, input.senderTelegramId],
-          );
-          if (owner?.found) return { status: "stored", routeToHermes: true };
-        }
+        if (addressedByName) return { status: "stored", addressedByName: true };
+        if (profile?.owner) return { status: "stored", routeToHermes: true };
         return { status: "stored" };
       });
     } catch (error: unknown) {
