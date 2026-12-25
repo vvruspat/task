@@ -2095,9 +2095,14 @@ test("MCP advertises and forwards editable task properties without dropping comp
 async function withChatProject(
   backend: TaskBackendClient,
   run: (client: Client) => Promise<void>,
+  allowWrites = false,
 ): Promise<void> {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
-  const server = createChatProjectServer(backend, { workspaceId, userId, projectId });
+  const server = createChatProjectServer(
+    backend,
+    { workspaceId, userId, projectId },
+    { allowWrites },
+  );
   const client = new Client({ name: "test-chat", version: "1.0.0" });
   try {
     await server.connect(serverTransport);
@@ -2215,6 +2220,242 @@ test("chat project stops sharing when access changes and never returns raw backe
       assert.doesNotMatch(JSON.stringify(result), /sensitive details|Album Release/);
     });
   }
+});
+
+const delegatedChatBackend = (): TaskBackendClient => ({
+  ...createBackendClientStub(),
+  listWorkspaceMembers: async () => [{ ...workspaceMemberResponse, role: "owner" }],
+});
+
+test("chat project delegates task creation and narrow edits to the bound owner", async () => {
+  const creates: CreateTaskRequest[] = [];
+  const edits: Array<
+    | UpdateTaskRequest
+    | UpdateTaskStatusRequest
+    | UpdateTaskAssigneeRequest
+    | UpdateTaskDueDateRequest
+  > = [];
+  const save = async (
+    request:
+      | UpdateTaskRequest
+      | UpdateTaskStatusRequest
+      | UpdateTaskAssigneeRequest
+      | UpdateTaskDueDateRequest,
+  ): Promise<TaskDetailResponse> => {
+    edits.push(request);
+    return { ...taskResponse, description: "private", metadata: { secret: "private" } };
+  };
+  await withChatProject(
+    {
+      ...delegatedChatBackend(),
+      createTask: async (request) => {
+        creates.push(request);
+        return { ...taskResponse, number: 2, title: request.body.title, description: "private" };
+      },
+      updateTask: save,
+      updateTaskStatus: save,
+      updateTaskAssignee: save,
+      updateTaskDueDate: save,
+      listWorkspaceStatuses: async () => [
+        statusResponse,
+        { ...statusResponse, projectId: rootTaskId, name: "other project status" },
+      ],
+    },
+    async (client) => {
+      const names = (await client.listTools()).tools.map((tool) => tool.name);
+      assert.deepEqual(names, ["project_tasks", "project_create_task", "project_edit_task"]);
+      const report = readTextResult(
+        CallToolResultSchema.parse(await client.callTool({ name: "project_tasks", arguments: {} })),
+      );
+      assert.match(report, /availableStatuses/);
+      assert.doesNotMatch(report, /other project status/);
+      const created = CallToolResultSchema.parse(
+        await client.callTool({
+          name: "project_create_task",
+          arguments: {
+            title: "Child",
+            parent: 1,
+            status: "In progress",
+            assignee: "Alex",
+            due: dueAt,
+            description: "private",
+            component: "Banner",
+          },
+        }),
+      );
+      assert.deepEqual(JSON.parse(readTextResult(created)), {
+        saved: true,
+        number: 2,
+        title: "Child",
+      });
+      assert.deepEqual(creates, [
+        {
+          workspaceId,
+          projectId,
+          userId,
+          body: {
+            title: "Child",
+            parentTaskId: rootTaskId,
+            statusId,
+            assigneeUserId: userId,
+            dueAt,
+            description: "private",
+            component: "Banner",
+          },
+        },
+      ]);
+      for (const input of [
+        { title: "Edited", description: null, component: "New" },
+        { status: "in progress" },
+        { assignee: "Alex" },
+        { due: dueAt },
+        { due: null },
+        { assignee: null },
+        { status: null },
+      ]) {
+        const res = CallToolResultSchema.parse(
+          await client.callTool({ name: "project_edit_task", arguments: { number: 1, ...input } }),
+        );
+        assert.ok(!res.isError);
+        assert.deepEqual(JSON.parse(readTextResult(res)), {
+          saved: true,
+          number: 1,
+          title: taskResponse.title,
+        });
+      }
+      const bodies = [
+        { title: "Edited", description: null, component: "New" },
+        { statusId },
+        { assigneeUserId: userId },
+        { dueAt },
+        { dueAt: null },
+        { assigneeUserId: null },
+        { statusId: null },
+      ];
+      assert.deepEqual(
+        edits,
+        bodies.map((body) => ({ workspaceId, userId, projectId, taskId: rootTaskId, body })),
+      );
+    },
+    true,
+  );
+});
+
+test("chat project never accepts scope overrides, foreign targets, ambiguity or partial edits", async () => {
+  let writes = 0;
+  const save = async (): Promise<TaskDetailResponse> => {
+    writes++;
+    return taskResponse;
+  };
+  await withChatProject(
+    {
+      ...delegatedChatBackend(),
+      createTask: save,
+      updateTask: save,
+      updateTaskAssignee: save,
+      updateTaskStatus: save,
+      updateTaskDueDate: save,
+      listWorkspaceMembers: async () => [
+        { ...workspaceMemberResponse, role: "owner" },
+        { ...workspaceMemberResponse, userId: assigneeUserId },
+      ],
+      listWorkspaceStatuses: async () => [{ ...statusResponse, projectId: rootTaskId }],
+    },
+    async (client) => {
+      for (const args of [
+        { projectId },
+        { workspaceId },
+        { userId },
+        { taskId: rootTaskId },
+        { metadata: {} },
+        { statusId },
+        { assigneeUserId },
+        { parentTaskId: rootTaskId },
+        { archivedAt: timestamp },
+        { title: "  " },
+        { due: "tomorrow" },
+        { assignee: "Alex" },
+        { status: statusResponse.name },
+      ]) {
+        for (const name of ["project_create_task", "project_edit_task"]) {
+          const res = await client.callTool({
+            name,
+            arguments: {
+              ...(name === "project_edit_task" ? { number: 1 } : {}),
+              title: "Test",
+              ...args,
+            },
+          });
+          assert.equal(res.isError, true);
+        }
+      }
+      for (const args of [
+        { number: 1 },
+        { number: 99, title: "Other" },
+        { number: 1, assignee: "Alex" },
+        { number: 1, status: statusResponse.name },
+        { number: 1, title: "Title", due: null },
+        { number: 1, parent: 1 },
+      ]) {
+        assert.equal(
+          (await client.callTool({ name: "project_edit_task", arguments: args })).isError,
+          true,
+        );
+      }
+      assert.equal(
+        (
+          await client.callTool({
+            name: "project_create_task",
+            arguments: { title: "Other", parent: 99 },
+          })
+        ).isError,
+        true,
+      );
+      assert.equal(writes, 0);
+    },
+    true,
+  );
+});
+
+test("chat writes recheck the owner and project on every request and never echo API errors", async () => {
+  let calls = 0;
+  let hasAccess = true;
+  let archived = false;
+  await withChatProject(
+    {
+      ...delegatedChatBackend(),
+      getProject: async () => ({
+        ...projectDetailResponse,
+        archivedAt: archived ? timestamp : null,
+      }),
+      listWorkspaceMembers: async () => [
+        { ...workspaceMemberResponse, role: hasAccess ? "owner" : "member" },
+      ],
+      createTask: async () => {
+        calls++;
+        throw new Error("private backend details");
+      },
+      updateTask: async () => {
+        calls++;
+        return taskResponse;
+      },
+    },
+    async (client) => {
+      const create = { name: "project_create_task", arguments: { title: "New" } };
+      const edit = { name: "project_edit_task", arguments: { number: 1, title: "New" } };
+      assert.equal((await client.callTool(edit)).isError, undefined);
+      const failed = CallToolResultSchema.parse(await client.callTool(create));
+      assert.equal(failed.isError, true);
+      assert.doesNotMatch(readTextResult(failed), /private backend details/);
+      hasAccess = false;
+      for (const req of [create, edit]) assert.equal((await client.callTool(req)).isError, true);
+      hasAccess = true;
+      archived = true;
+      for (const req of [create, edit]) assert.equal((await client.callTool(req)).isError, true);
+      assert.equal(calls, 2);
+    },
+    true,
+  );
 });
 
 type RegisteredToolCall = {

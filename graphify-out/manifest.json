@@ -245,7 +245,7 @@
     "semantic_hash": ""
   },
   "apps/api/openapi/openapi.json": {
-    "mtime": 1798199128.399394,
+    "mtime": 1798199726.3592112,
     "ast_hash": "88e97b0f18027495dca475298ab759b0",
     "semantic_hash": ""
   },
@@ -675,7 +675,7 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/generated/openapi.ts": {
-    "mtime": 1798199128.4247265,
+    "mtime": 1798199726.4255946,
     "ast_hash": "6fafb60ef44f0393a280992da619c4f9",
     "semantic_hash": ""
   },
@@ -880,8 +880,8 @@
     "semantic_hash": ""
   },
   "apps/mcp-server/src/mcp-server.test.ts": {
-    "mtime": 1798199221.838641,
-    "ast_hash": "cbc509446cd47cac2f18639575528605",
+    "mtime": 1798200393.3475442,
+    "ast_hash": "49dee3b7e822ce43beb162fc055dbf3a",
     "semantic_hash": ""
   },
   "apps/mcp-server/src/mcp-server.ts": {
@@ -5170,18 +5170,18 @@
     "semantic_hash": ""
   },
   "apps/mcp-server/src/chat-project-main.ts": {
-    "mtime": 1798199179.7213044,
-    "ast_hash": "3c8d8eb21cf5b2055be6d5b97edef329",
+    "mtime": 1798200487.7564595,
+    "ast_hash": "6c2d2989be4b8be3dd1ef0aa77f7cf8c",
     "semantic_hash": ""
   },
   "apps/mcp-server/src/chat-project.ts": {
-    "mtime": 1798199179.7225847,
-    "ast_hash": "f1ce3fde2f3e5ca54661928a40dc79f9",
+    "mtime": 1798200487.6284363,
+    "ast_hash": "a1b8af9f0823f6a1544c0007f1a28edb",
     "semantic_hash": ""
   },
   "docs/hermes-shared-project.md": {
-    "mtime": 1798199659.5932393,
-    "ast_hash": "10da8f1d13882f56adaeca6bf61b0818",
+    "mtime": 1798200487.4832113,
+    "ast_hash": "de32653dca31246723807fae37aca96f",
     "semantic_hash": ""
   }
 }
