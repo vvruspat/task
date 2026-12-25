@@ -34,8 +34,10 @@ const telegramServiceProvider: Provider<TelegramService> = {
   useFactory: (
     telegramContextStore: TelegramContextStore,
     miniAppInitDataVerifier: TelegramMiniAppInitDataVerifier,
-  ): TelegramService => new TelegramService(telegramContextStore, miniAppInitDataVerifier),
-  inject: [TypeOrmTelegramContextStore, TelegramMiniAppInitDataVerifier],
+    delivery: TelegramMonitorDelivery,
+  ): TelegramService =>
+    new TelegramService(telegramContextStore, miniAppInitDataVerifier, delivery),
+  inject: [TypeOrmTelegramContextStore, TelegramMiniAppInitDataVerifier, TelegramMonitorDelivery],
 };
 
 @Module({

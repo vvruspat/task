@@ -3141,6 +3141,8 @@ export interface components {
       attachment: string | null;
     };
     RecordTelegramChatMessageDto: {
+      /** @description Explicit Telegram invocation, never a forwarded message. */
+      direct?: boolean;
       observation?: components["schemas"]["ObservationDto"];
       /** @example -100987654321 */
       telegramChatId: string;
@@ -3169,8 +3171,8 @@ export interface components {
         | "history_access_disabled"
         | "telegram_chat_unlinked";
       routeToHermes?: boolean;
-      /** @description A linked member addressed the assistant by its workspace name. */
-      addressedByName?: boolean;
+      /** @description Hermes reply for a participant without a workspace session. Empty for silence. */
+      guestReply?: string;
     };
     TelegramConfirmationCallbackDto: {
       /** @example 123456789 */

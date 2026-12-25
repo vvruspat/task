@@ -85,8 +85,8 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1796340060.815853,
-    "ast_hash": "5c5f8a7b79f6cf23940e814671882d1a",
+    "mtime": 1798193958.2318702,
+    "ast_hash": "b2a362e24e08b9d816c0b7839e676a18",
     "semantic_hash": ""
   },
   "turbo.json": {
@@ -245,8 +245,8 @@
     "semantic_hash": ""
   },
   "apps/api/openapi/openapi.json": {
-    "mtime": 1798160222.844709,
-    "ast_hash": "88e97b0f18027495dca475298ab759b0",
+    "mtime": 1798193907.6530068,
+    "ast_hash": "2d29a3ca5b72596e5c20765a5b02078f",
     "semantic_hash": ""
   },
   "apps/api/src/app.contracts.ts": {
@@ -675,8 +675,8 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/generated/openapi.ts": {
-    "mtime": 1798160223.3390265,
-    "ast_hash": "6fafb60ef44f0393a280992da619c4f9",
+    "mtime": 1798193908.2071712,
+    "ast_hash": "c425b8de21988c6c396c27cb18974c77",
     "semantic_hash": ""
   },
   "apps/api/src/comments/comments.contracts.ts": {
@@ -985,8 +985,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram.contracts.ts": {
-    "mtime": 1798160021.1782603,
-    "ast_hash": "ddb517c969ba36c3c40e39136a4e39a3",
+    "mtime": 1798192600.4252326,
+    "ast_hash": "e8b3a0d0cf07e47ab62756453454dd8e",
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram.controller.test.ts": {
@@ -1005,13 +1005,13 @@
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram.dto.ts": {
-    "mtime": 1798160056.6410623,
-    "ast_hash": "bd3ccaf43957ffcb236114ddeb5735a5",
+    "mtime": 1798193453.3654783,
+    "ast_hash": "a2ec0d466c1af6ebe0a48a824ff6fa62",
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram.module.ts": {
-    "mtime": 1798140356.0591557,
-    "ast_hash": "6bc990381dae1e1ddc6ef016cea67173",
+    "mtime": 1798193453.3638492,
+    "ast_hash": "43d93906167e0d99e66501d89ecb0720",
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram.service.test.ts": {
@@ -1020,8 +1020,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram.service.ts": {
-    "mtime": 1786264672.1939237,
-    "ast_hash": "2b78358c3abf2bea6128505ea27f25e5",
+    "mtime": 1798193453.364342,
+    "ast_hash": "85bca9abaeb4995f58e1096f11f0c78a",
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram.store.ts": {
@@ -1030,18 +1030,18 @@
     "semantic_hash": ""
   },
   "apps/api/src/telegram/typeorm-telegram-context.store.ts": {
-    "mtime": 1798160056.6411364,
-    "ast_hash": "42491b6bae0554718640b6b20fa297a2",
+    "mtime": 1798193453.3654532,
+    "ast_hash": "4c64cf3f1ce6f6f7859730a995faa33d",
     "semantic_hash": ""
   },
   "apps/tg-bot/src/backend-client.test.ts": {
-    "mtime": 1798160128.6000855,
-    "ast_hash": "9cdd9f109132458326e526906eea9464",
+    "mtime": 1798192895.7170734,
+    "ast_hash": "173687c6eb18355f9a9e0eb90348d4aa",
     "semantic_hash": ""
   },
   "apps/tg-bot/src/backend-client.ts": {
-    "mtime": 1798160056.6411371,
-    "ast_hash": "4ee668467af40138786448fcff8d7515",
+    "mtime": 1798193453.3692322,
+    "ast_hash": "026bb6ad8dfde68cf202c009dc78164e",
     "semantic_hash": ""
   },
   "apps/tg-bot/src/message-handler.test.ts": {
@@ -1060,23 +1060,23 @@
     "semantic_hash": ""
   },
   "apps/tg-bot/src/telegram-sender.ts": {
-    "mtime": 1796386986.7783191,
-    "ast_hash": "a28341338cef4c4d963e43863ee04002",
+    "mtime": 1798193453.3701015,
+    "ast_hash": "b202db83e13ce581d58fda75e3a69f33",
     "semantic_hash": ""
   },
   "apps/tg-bot/src/update-processor.test.ts": {
-    "mtime": 1798160128.6052492,
-    "ast_hash": "35a97e7710482e4e46bce6224dd37633",
+    "mtime": 1798193453.3728654,
+    "ast_hash": "9ed3b5303be90595427b5593c8b9cc16",
     "semantic_hash": ""
   },
   "apps/tg-bot/src/update-processor.ts": {
-    "mtime": 1798160055.9862666,
-    "ast_hash": "39aa54210d65bb3158e5cf26c9662982",
+    "mtime": 1798193453.365093,
+    "ast_hash": "5efaa4686353dfe7204cd21d1f8df611",
     "semantic_hash": ""
   },
   "apps/tg-bot/src/runtime.test.ts": {
-    "mtime": 1796386955.2203197,
-    "ast_hash": "2a984b34b5372a79b0f350bf3e4609bf",
+    "mtime": 1798193453.3673906,
+    "ast_hash": "fbf0d2a4c449396330bde5ecd59ead23",
     "semantic_hash": ""
   },
   "apps/tg-bot/src/runtime.ts": {
@@ -1150,13 +1150,13 @@
     "semantic_hash": ""
   },
   "apps/api/src/agent/agent.service.test.ts": {
-    "mtime": 1798153955.556829,
-    "ast_hash": "b951d2f907a026d04850c9fd4ddfd1a9",
+    "mtime": 1798192600.8357754,
+    "ast_hash": "65ad0b809c2727bd89973fa1748fdc1a",
     "semantic_hash": ""
   },
   "apps/api/src/agent/agent.service.ts": {
-    "mtime": 1798153954.9872959,
-    "ast_hash": "32cf9d141d2e0b816cc6ec5c3bcd3305",
+    "mtime": 1798193453.3666437,
+    "ast_hash": "e8ebf3a72d1efcafb6b1874e661c834f",
     "semantic_hash": ""
   },
   "apps/api/src/agent/agent.store.ts": {
@@ -1300,7 +1300,7 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1798123241.3292918,
+    "mtime": 1798193958.1063638,
     "ast_hash": "607917775dbdc8bc7a3cd6a497fda72b",
     "semantic_hash": ""
   },
@@ -3585,7 +3585,7 @@
     "semantic_hash": ""
   },
   "packages/integration-telegram/src/telegram-update.ts": {
-    "mtime": 1798153624.8742938,
+    "mtime": 1798192599.9290342,
     "ast_hash": "e30f1f66b84813d4684abca355b89dd2",
     "semantic_hash": ""
   },
@@ -3615,7 +3615,7 @@
     "semantic_hash": ""
   },
   "packages/integration-telegram/src/telegram-update.test.ts": {
-    "mtime": 1786206874.6312702,
+    "mtime": 1798192600.0734208,
     "ast_hash": "019c0bae69f65da3f956fefbfaa7e03a",
     "semantic_hash": ""
   },
@@ -5035,13 +5035,13 @@
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram-monitor.controller.ts": {
-    "mtime": 1798160056.6410728,
-    "ast_hash": "3203ee21e891b92f94c80af992d30485",
+    "mtime": 1798193453.365506,
+    "ast_hash": "3ed736c4604101302ca1045add40dc09",
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram-monitor.integration.test.ts": {
-    "mtime": 1798190248.8608506,
-    "ast_hash": "e361fe9da76f1b275df42dede8d90d0a",
+    "mtime": 1798193453.376016,
+    "ast_hash": "466348f584733c85e2423c1ee5a9fc31",
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram-monitor.store.ts": {
@@ -5055,8 +5055,8 @@
     "semantic_hash": ""
   },
   "deploy/hermes/task_monitor.py": {
-    "mtime": 1798164510.3848631,
-    "ast_hash": "4500bbb2d8f6e9d74095d6b0450b6117",
+    "mtime": 1798192982.7383175,
+    "ast_hash": "089ad7504efc65dddf249fcc236af8e1",
     "semantic_hash": ""
   },
   "deploy/hermes/test_monitor.py": {
@@ -5065,8 +5065,8 @@
     "semantic_hash": ""
   },
   "deploy/hermes/config.example.yaml": {
-    "mtime": 1798140356.0607686,
-    "ast_hash": "6e52bb51442a08a93e20a3f573ee986e",
+    "mtime": 1798192983.0424263,
+    "ast_hash": "09509de4fe2e7717bc12e864b819a899",
     "semantic_hash": ""
   },
   "deploy/hermes/prompt.txt": {
@@ -5075,8 +5075,8 @@
     "semantic_hash": ""
   },
   "docs/hermes-monitoring.md": {
-    "mtime": 1798164510.7837443,
-    "ast_hash": "b047aa3d21caf7cee944921ea2f8f7b4",
+    "mtime": 1798193827.0281363,
+    "ast_hash": "00a92cc1bccebce0b3afebbd7b223ff3",
     "semantic_hash": ""
   },
   "apps/api/src/persistence/migrations/1783298880000-create-telegram-monitor-rules.ts": {
@@ -5125,13 +5125,13 @@
     "semantic_hash": ""
   },
   "apps/api/src/agent/hermes-chat-tools.ts": {
-    "mtime": 1798160056.6409497,
-    "ast_hash": "36081afc3288567c120d07193fc70568",
+    "mtime": 1798192600.5608628,
+    "ast_hash": "5b61726867514f1835c42e1a3164f95a",
     "semantic_hash": ""
   },
   "apps/api/src/agent/hermes-telegram.runtime.ts": {
-    "mtime": 1798160056.6409833,
-    "ast_hash": "ec8c2ef0091caaf419500a4d4231ff70",
+    "mtime": 1798193453.3643951,
+    "ast_hash": "4453732a62475a23de0cc98617b932ae",
     "semantic_hash": ""
   },
   "apps/api/src/persistence/migrations/1783299000000-schedule-monitor-posts.ts": {
@@ -5145,13 +5145,13 @@
     "semantic_hash": ""
   },
   "deploy/hermes/task_chat.py": {
-    "mtime": 1798190243.4350688,
-    "ast_hash": "4ecc113d0ecea83113d1551c3a102b8a",
+    "mtime": 1798193443.3859875,
+    "ast_hash": "784a1fd174470f7327108e7662c23b1a",
     "semantic_hash": ""
   },
   "deploy/hermes/test_chat.py": {
-    "mtime": 1798190243.5745227,
-    "ast_hash": "3d1c340d8049a5c60fa41e72764ea27c",
+    "mtime": 1798192944.0111382,
+    "ast_hash": "e339dc46f18468bba287f44fd8ff80f5",
     "semantic_hash": ""
   },
   "apps/api/src/persistence/migrations/1783299060000-telegram-assistant-names.ts": {
@@ -5160,13 +5160,28 @@
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram-assistant-name.test.ts": {
-    "mtime": 1798160220.7898428,
-    "ast_hash": "a2421277689c1a115ff4e519aff8cb48",
+    "mtime": 1798192600.288857,
+    "ast_hash": "aaff316fde3bb95ff1810d8defd264a0",
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram-assistant-name.ts": {
-    "mtime": 1798160221.1528463,
-    "ast_hash": "22ef03202bca3c8f6dc6458daa2f952a",
+    "mtime": 1798193453.3641088,
+    "ast_hash": "bcf3e549ce8f5494e02cf7514c8fc08e",
+    "semantic_hash": ""
+  },
+  "apps/api/src/telegram/hermes-turn.ts": {
+    "mtime": 1798193453.364274,
+    "ast_hash": "3f64d16a828d86c823464c68206a4c58",
+    "semantic_hash": ""
+  },
+  "deploy/hermes/deploy_profile.py": {
+    "mtime": 1798193326.7148476,
+    "ast_hash": "0b147b9884c63e93385d8c273111c097",
+    "semantic_hash": ""
+  },
+  "deploy/hermes/test_deploy_profile.py": {
+    "mtime": 1798193958.3576982,
+    "ast_hash": "b6d78692b0acf480a3f2a5101680cab2",
     "semantic_hash": ""
   }
 }

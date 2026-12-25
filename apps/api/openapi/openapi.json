@@ -11196,6 +11196,10 @@
       "RecordTelegramChatMessageDto": {
         "type": "object",
         "properties": {
+          "direct": {
+            "type": "boolean",
+            "description": "Explicit Telegram invocation, never a forwarded message."
+          },
           "observation": {
             "$ref": "#/components/schemas/ObservationDto"
           },
@@ -11265,9 +11269,10 @@
           "routeToHermes": {
             "type": "boolean"
           },
-          "addressedByName": {
-            "type": "boolean",
-            "description": "A linked member addressed the assistant by its workspace name."
+          "guestReply": {
+            "type": "string",
+            "description": "Hermes reply for a participant without a workspace session. Empty for silence.",
+            "maxLength": 4000
           }
         },
         "required": ["status"]

@@ -69,7 +69,7 @@ export class AgentService {
       throw new ServiceUnavailableException("Hermes is not connected.");
     if (
       input.ambient &&
-      (!useHermes || !context.owner || !context.conversationHistoryAccess || !input.sourceMessageId)
+      (!useHermes || !context.conversationHistoryAccess || !input.sourceMessageId)
     ) {
       throw new ForbiddenException("Unaddressed Telegram message is not eligible.");
     }
@@ -94,7 +94,12 @@ export class AgentService {
       }
     }
 
-    onProgress?.({ id: "request", label: "Готовлю запрос", state: "running" });
+    if (!input.ambient)
+      onProgress?.({
+        id: "request",
+        label: useHermes ? "Думаю" : "Готовлю запрос",
+        state: "running",
+      });
     const command = useHermes ? null : parseMonitorCommand(input.inputText);
     const runtime = useHermes && this.hermes ? this.hermes : this.agentRuntime;
     const runtimeResult = sanitizeAgentRuntimeResult(

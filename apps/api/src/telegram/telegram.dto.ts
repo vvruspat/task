@@ -95,6 +95,8 @@ export class ObservationDto implements TelegramObservation {
     | null = null;
 }
 export class RecordTelegramChatMessageDto implements RecordTelegramChatMessageInput {
+  @ApiPropertyOptional({ description: "Explicit Telegram invocation, never a forwarded message." })
+  readonly direct?: boolean;
   @ApiPropertyOptional({ type: ObservationDto }) readonly observation?: ObservationDto;
   @ApiProperty({ example: "-100987654321" })
   readonly telegramChatId: string = "";
@@ -148,12 +150,13 @@ export class RecordTelegramChatMessageResultDto implements RecordTelegramChatMes
   readonly routeToHermes?: boolean;
 
   @ApiPropertyOptional({
-    description: "A linked member addressed the assistant by its workspace name.",
+    description: "Hermes reply for a participant without a workspace session. Empty for silence.",
+    maxLength: 4000,
   })
-  readonly addressedByName?: boolean;
+  readonly guestReply?: string;
 
   constructor(result: RecordTelegramChatMessageResult) {
-    if (result.addressedByName) this.addressedByName = true;
+    if (result.guestReply !== undefined) this.guestReply = result.guestReply;
     this.status = result.status;
     if (result.routeToHermes) this.routeToHermes = true;
   }
@@ -338,6 +341,13 @@ function parseRecordTelegramChatMessageInput(value: unknown): RecordTelegramChat
     "senderDisplayName",
     maxTelegramSenderDisplayNameLength,
   );
+  const direct = value["direct"];
+  if (
+    direct !== undefined &&
+    (typeof direct !== "boolean" ||
+      (direct && (value["observation"] !== undefined || value["senderIsBot"] !== false)))
+  )
+    throw new BadRequestException("Invalid Telegram invocation.");
   const observation = z
     .strictObject({ attachment: z.string().trim().min(1).max(512).nullable() })
     .optional()
@@ -362,6 +372,7 @@ function parseRecordTelegramChatMessageInput(value: unknown): RecordTelegramChat
     senderTelegramId: readTelegramId(value, "senderTelegramId", telegramUserIdPattern),
     senderDisplayName,
     senderIsBot,
+    ...(direct === true ? { direct } : {}),
     ...(observation.data === undefined ? {} : { observation: observation.data }),
     text,
     sentAt: readOptionalIsoDate(value, "sentAt"),

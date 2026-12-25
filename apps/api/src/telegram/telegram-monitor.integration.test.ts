@@ -30,7 +30,7 @@ import {
   WorkspaceMemberEntity,
 } from "../persistence/entities/index.js";
 import { TypeOrmProjectReadStore } from "../projects/typeorm-project-read.store.js";
-
+import { TelegramService } from "./telegram.service.js";
 import { TelegramMonitorDelivery, TelegramMonitorService } from "./telegram-monitor.controller.js";
 import { parseMonitorCommand } from "./telegram-monitor-rules.js";
 import { TypeOrmTelegramContextStore } from "./typeorm-telegram-context.store.js";
@@ -125,6 +125,7 @@ test("Hermes monitors only active chat rules and routes a validated reply at mos
   assert.equal(b.status, "created");
   process.env["HERMES_MONITOR_SEND_REPLIES"] = "true";
   process.env["TELEGRAM_BOT_TOKEN"] = "123456:test-only";
+  const typing = t.mock.method(app.get(TelegramMonitorDelivery), "typing", async () => {});
   const send = t.mock.method(app.get(TelegramMonitorDelivery), "send", async () => {});
   async function connect(chatId: string): Promise<string> {
     const record = await db.manager.save(IntegrationConnectionEntity, {
@@ -611,9 +612,9 @@ test("Hermes monitors only active chat rules and routes a validated reply at mos
     "one owner-controlled name covers all connected chats, without reading or enabling history",
     async () => {
       const actor = { workspaceId, userId: owner.id, telegramId, telegramChatId: firstChat };
-      const setName = { ...actor, inputText: "Теперь твоё имя Лира", name: "Лира" };
+      const setName = { ...actor, name: "Лира" };
       assert.equal((await monitor.assistantProfile(actor))?.name, null);
-      assert.equal((await monitor.setAssistantName({ ...setName, name: "Фея" })).ok, false);
+      assert.equal((await monitor.setAssistantName({ ...setName, name: "" })).ok, false);
       assert.equal(
         (
           await monitor.setAssistantName({
@@ -636,14 +637,25 @@ test("Hermes monitors only active chat rules and routes a validated reply at mos
       const address = { ...teammate, telegramMessageId: "71", text: "лиРА, ответь" };
       assert.deepEqual(await telegram.recordChatMessage(address), {
         status: "stored",
-        addressedByName: true,
+        routeToHermes: true,
       });
       assert.deepEqual(await telegram.recordChatMessage(address), { status: "duplicate" });
       assert.deepEqual(
         await telegram.recordChatMessage({ ...address, telegramMessageId: "72", text: "Лирами" }),
-        { status: "stored" },
+        { status: "stored", routeToHermes: true },
       );
-      assert.deepEqual(await post("73", "Лира, ответь", secondChat), { status: "stored" });
+      const guest = await post("73", "🙄 Лира, ответь", secondChat);
+      assert.deepEqual(guest, { status: "stored", guest: { name: "Лира" } });
+      await assert.rejects(
+        agent.createTelegramRun({
+          ...input,
+          telegramChatId: secondChat,
+          telegramId: message.senderTelegramId,
+          sourceMessageId: "73",
+          inputText: "Лира, ответь",
+        }),
+        /not linked|not a member/iu,
+      );
       await command("если увидишь «ответь», спроси когда", "74");
       assert.deepEqual(
         await telegram.recordChatMessage({
@@ -653,16 +665,16 @@ test("Hermes monitors only active chat rules and routes a validated reply at mos
           telegramMessageId: "75",
           senderTelegramId: telegramId,
         }),
-        { status: "stored", addressedByName: true },
+        { status: "stored", routeToHermes: true },
       );
-      assert.equal((await poll()).wakeAgent, false);
+      // Saved rules are independent from Hermes' decision to join a conversation.
+      assert.equal((await poll()).wakeAgent, true);
       await command("удали все правила", "76");
       assert.equal(
         (
           await monitor.setAssistantName({
             ...setName,
             name: "Ирис",
-            inputText: "Лира, теперь ты Ирис",
           })
         ).ok,
         true,
@@ -677,7 +689,7 @@ test("Hermes monitors only active chat rules and routes a validated reply at mos
       });
       assert.deepEqual(
         await telegram.recordChatMessage({ ...address, telegramMessageId: "78", text: "Ирис?" }),
-        { status: "history_access_disabled", addressedByName: true },
+        { status: "history_access_disabled" },
       );
       assert.deepEqual(
         await db.query(
@@ -694,7 +706,7 @@ test("Hermes monitors only active chat rules and routes a validated reply at mos
       await db.manager.update(IntegrationConnectionEntity, second, { status: "disconnected" });
       assert.equal(
         (await telegram.recordChatMessage({ ...address, telegramMessageId: "79", text: "Ирис?" }))
-          .addressedByName,
+          .routeToHermes,
         undefined,
       );
       await db.manager.update(IntegrationConnectionEntity, second, { status: "connected" });
@@ -789,6 +801,7 @@ test("Hermes monitors only active chat rules and routes a validated reply at mos
           );
           assert.equal((await agent.createTelegramRun(input)).responseText, "Через Hermes");
           for (const sample of [
+            { sourceMessageId: "8052", inputText: "SMALL_TALK" },
             { sourceMessageId: "53", inputText: "SILENT" },
             { sourceMessageId: "8053", inputText: "SILENT_PREFIXED" },
           ]) {
@@ -799,24 +812,61 @@ test("Hermes monitors only active chat rules and routes a validated reply at mos
           const rename = {
             ...input,
             sourceMessageId: "81",
-            inputText: "Теперь тебя зовут Лира",
+            inputText: "Буду звать тебя Лирой",
             ambient: true,
           };
           const renamed = await agent.createTelegramRun(rename);
           assert.equal(renamed.responseText, "Теперь я Лира");
           assert.equal((await agent.createTelegramRun(rename)).agentRunId, renamed.agentRunId);
           const question = { ...teammate, text: "ЛИРА, как тебя зовут?", telegramMessageId: "82" };
-          assert.equal((await telegram.recordChatMessage(question)).addressedByName, true);
-          const answer = await agent.createTelegramRun({
-            ...input,
-            telegramId: memberTelegramId,
-            telegramChatId: secondChat,
-            telegramThreadId: teammate.telegramThreadId,
-            sourceMessageId: question.telegramMessageId,
-            inputText: question.text,
-          });
+          assert.equal((await telegram.recordChatMessage(question)).routeToHermes, true);
+          const activity: string[] = [];
+          const answer = await agent.createTelegramRun(
+            {
+              ...input,
+              telegramId: memberTelegramId,
+              telegramChatId: secondChat,
+              telegramThreadId: teammate.telegramThreadId,
+              sourceMessageId: question.telegramMessageId,
+              inputText: question.text,
+              ambient: true,
+            },
+            (event) => activity.push(event.label),
+          );
+          assert.deepEqual(activity, ["Думаю"]);
           assert.equal(answer.responseText, "Я Лира");
           assert.equal(answer.userId, otherAdmin.id);
+          const guest = { ...message, telegramMessageId: "816", text: "🙄 Лира!" };
+          const chatService = app.get(TelegramService);
+          const guestTurn = await chatService.recordChatMessage(guest);
+          assert.equal(guestTurn.guestReply, "Слушаю!");
+          assert.deepEqual((await chatService.recordChatMessage(guest)).status, "duplicate");
+          assert.equal(
+            (
+              await chatService.recordChatMessage({
+                ...guest,
+                telegramMessageId: "817",
+                text: "SMALL_TALK",
+              })
+            ).guestReply,
+            "",
+          );
+          const { observation: _observation, ...direct } = guest;
+          assert.equal(
+            (
+              await chatService.recordChatMessage({
+                ...direct,
+                direct: true,
+                telegramMessageId: "818",
+                text: "@t_ask_me_bot привет",
+              })
+            ).guestReply,
+            "Слушаю!",
+          );
+          assert.deepEqual(
+            typing.mock.calls.map((c) => c.arguments),
+            [[firstChat, "3"]],
+          );
           const request = {
             ...input,
             sourceMessageId: "54",

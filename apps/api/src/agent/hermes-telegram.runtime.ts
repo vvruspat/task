@@ -1,6 +1,6 @@
-import { createHmac, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { Injectable, UnauthorizedException } from "@nestjs/common";
-import { z } from "zod";
+import { requestHermesTurn } from "../telegram/hermes-turn.js";
 import { hermesTelegramEnabled, monitorConfig } from "../telegram/telegram-monitor.config.js";
 // biome-ignore lint/style/useImportType: Nest constructor injection requires the provider value.
 import { TelegramMonitorService } from "../telegram/telegram-monitor.controller.js";
@@ -18,10 +18,6 @@ import { BackendAgentToolOperationDispatcher } from "./backend-agent-tool-dispat
 import { withChatTools } from "./hermes-chat-tools.js";
 import { serveAgentMcp } from "./monitor-mcp.service.js";
 
-const answer = z.strictObject({
-  model: z.string().min(1).max(200),
-  reply: z.string().trim().min(1).max(4000).nullable(),
-});
 const timeoutMs = 120000;
 type Turn = {
   session: AgentMcpSession;
@@ -30,23 +26,6 @@ type Turn = {
   remaining: number;
   expires: number;
 };
-
-function workerUrl(): URL {
-  const url = new URL(process.env["HERMES_TELEGRAM_URL"] ?? "");
-  const internal =
-    url.protocol === "http:" &&
-    ["localhost", "127.0.0.1", "[::1]", "task-hermes"].includes(url.hostname);
-  if (
-    (!internal && url.protocol !== "https:") ||
-    url.username ||
-    url.password ||
-    url.search ||
-    url.hash ||
-    url.pathname !== "/"
-  )
-    throw new Error("Invalid Hermes endpoint");
-  return new URL("/turn", url);
-}
 
 @Injectable()
 export class HermesTelegramRuntime implements AgentRuntime {
@@ -73,7 +52,6 @@ export class HermesTelegramRuntime implements AgentRuntime {
       const config = monitorConfig();
       if (!config || !hermesTelegramEnabled(context.workspaceId))
         throw new Error("Hermes is not configured");
-      const url = workerUrl();
       raw = await openAgentMcpSession(this.dispatcher, { ...context, inputText: input.inputText });
       const profile = await this.monitor.assistantProfile({
         workspaceId: context.workspaceId,
@@ -100,18 +78,10 @@ export class HermesTelegramRuntime implements AgentRuntime {
           ),
         },
       });
-      const response = await fetch(url, {
-        method: "POST",
-        body,
-        redirect: "error",
-        signal: AbortSignal.timeout(timeoutMs),
-        headers: {
-          "Content-Type": "application/json",
-          "x-task-signature": createHmac("sha256", config.secret).update(body).digest("hex"),
-        },
+      const { model, reply } = await requestHermesTurn(body, timeoutMs, () => {
+        if (input.ambient)
+          request.onProgress?.({ id: "request", label: "Думаю", state: "running" });
       });
-      if (!response.ok) throw new Error("Hermes unavailable");
-      const { model, reply } = answer.parse(await response.json());
       if (!input.ambient && !reply) throw new Error("Missing reply");
       return {
         ...base,

@@ -1,4 +1,6 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
+import { ConflictException, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { requestHermesTurn } from "./hermes-turn.js";
 import type {
   LinkTelegramMiniAppIdentityInput,
   ReadTelegramChatHistoryInput,
@@ -17,12 +19,14 @@ import {
 } from "./telegram.dto.js";
 import type { TelegramContextStore } from "./telegram.store.js";
 import type { TelegramMiniAppInitDataVerifier } from "./telegram-mini-app-init-data.verifier.js";
+import type { TelegramMonitorDelivery } from "./telegram-monitor.controller.js";
 
 @Injectable()
 export class TelegramService {
   constructor(
     private readonly telegramContextStore: TelegramContextStore,
     private readonly miniAppInitDataVerifier: TelegramMiniAppInitDataVerifier,
+    private readonly delivery?: TelegramMonitorDelivery,
   ) {}
 
   async resolveContext(input: ResolveTelegramContextInput): Promise<TelegramContextResolutionDto> {
@@ -34,9 +38,43 @@ export class TelegramService {
   async recordChatMessage(
     input: RecordTelegramChatMessageInput,
   ): Promise<RecordTelegramChatMessageResultDto> {
-    return new RecordTelegramChatMessageResultDto(
-      await this.telegramContextStore.recordChatMessage(input),
-    );
+    const result = await this.telegramContextStore.recordChatMessage(input);
+    if (!result.guest) return new RecordTelegramChatMessageResultDto(result);
+    // No tAsk identity, project context, history, attachments or MCP credentials.
+    // The database transaction has already committed before asking Hermes.
+    const timeoutMs = 115_000;
+    try {
+      const { reply } = await requestHermesTurn(
+        JSON.stringify({
+          guest: true,
+          nonce: randomUUID(),
+          expires: Date.now() + timeoutMs,
+          context: {
+            text: input.text,
+            addressed: input.direct === true,
+            assistantName: result.guest.name,
+          },
+        }),
+        timeoutMs,
+        () => {
+          if (!input.direct)
+            void this.delivery?.typing(input.telegramChatId, input.telegramThreadId ?? null);
+        },
+      );
+      return new RecordTelegramChatMessageResultDto({
+        status: result.status,
+        guestReply: reply ?? "",
+      });
+    } catch (error) {
+      Logger.warn(
+        `Hermes guest turn failed (${error instanceof Error ? error.name : "unknown"})`,
+        TelegramService.name,
+      );
+      return new RecordTelegramChatMessageResultDto({
+        status: result.status,
+        guestReply: input.direct ? "Не удалось ответить. Попробуй ещё раз чуть позже." : "",
+      });
+    }
   }
 
   async readChatHistory(

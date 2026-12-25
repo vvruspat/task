@@ -95,18 +95,18 @@ test("TelegramBackendClient records Telegram chat messages with bot shared secre
   assert.equal(fetch.lastInit?.body, JSON.stringify(recordMessageRequestBody));
 });
 
-test("TelegramBackendClient accepts validated name addresses and ignores duplicates", async () => {
+test("TelegramBackendClient accepts Hermes guest replies and ignores duplicates", async () => {
   for (const status of ["stored", "history_access_disabled", "duplicate"]) {
-    const fetch = new RecordingTelegramBackendFetch({ status, addressedByName: true });
+    const fetch = new RecordingTelegramBackendFetch({ status, guestReply: "Привет" });
     const client = createTelegramBackendClient({
       baseUrl: "https://api.example.test/",
       botSharedSecret: "bot-secret",
       fetch: fetch.call,
     });
     const result = await client.recordTelegramChatMessage({ body: recordMessageRequestBody });
-    assert.equal(result.addressedByName, status === "duplicate" ? undefined : true);
+    assert.equal(result.guestReply, status === "duplicate" ? undefined : "Привет");
   }
-  const invalid = new RecordingTelegramBackendFetch({ status: "stored", addressedByName: "true" });
+  const invalid = new RecordingTelegramBackendFetch({ status: "stored", guestReply: true });
   const client = createTelegramBackendClient({
     baseUrl: "https://api.example.test/",
     botSharedSecret: "bot-secret",

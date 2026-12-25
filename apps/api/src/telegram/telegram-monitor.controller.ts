@@ -8,6 +8,7 @@ import {
   Headers,
   HttpCode,
   Injectable,
+  Logger,
   Post,
   UnauthorizedException,
 } from "@nestjs/common";
@@ -106,6 +107,27 @@ export function monitorWorkspace(secret: unknown): string {
 
 @Injectable()
 export class TelegramMonitorDelivery {
+  async typing(chatId: string, threadId: string | null): Promise<void> {
+    const token = loadApiConfig().telegramMiniApp?.botToken;
+    if (!token) return;
+    try {
+      const result = await fetch(`https://api.telegram.org/bot${token}/sendChatAction`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        redirect: "error",
+        signal: AbortSignal.timeout(3000),
+        body: JSON.stringify({
+          chat_id: chatId,
+          action: "typing",
+          ...(threadId === null ? {} : { message_thread_id: Number(threadId) }),
+        }),
+      });
+      if (!result.ok) Logger.warn("Telegram rejected typing status.", TelegramMonitorDelivery.name);
+    } catch {
+      Logger.warn("Telegram typing unavailable.", TelegramMonitorDelivery.name);
+    }
+  }
+
   async send(target: MonitorDestination, text: string): Promise<void> {
     const token = loadApiConfig().telegramMiniApp?.botToken;
     if (!token) throw new BadGatewayException("No Telegram transport configured.");

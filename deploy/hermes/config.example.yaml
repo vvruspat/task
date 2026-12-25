@@ -1,4 +1,7 @@
 # Isolated monitor profile. Configure a model separately in this profile.
+# Model ID on the configured provider. An empty value bypasses the fast check.
+telegram:
+  attention_model: google/gemini-3.1-flash-lite
 terminal:
   env_passthrough:
     - TASK_API_URL

@@ -308,36 +308,31 @@ test("owner text can go to Hermes without a mention, progress chatter or a manda
   }
 });
 
-test("a plain name address is a direct turn even when history is disabled", async () => {
-  for (const status of ["stored", "history_access_disabled"] as const) {
+test("a guest can talk to Hermes in a group without login or a privileged run", async () => {
+  for (const guestReply of ["Слушаю!", ""]) {
     const backendClient = new RecordingTelegramBackendClient(
-      {
-        status: "resolved",
-        userId: agentRunResponse.userId,
-        workspaceId: agentRunResponse.workspaceId,
-        defaultProjectId: null,
-      },
-      { ...agentRunResponse, responseText: "Да?" },
+      { status: "telegram_user_unlinked" },
       null,
-      { status, addressedByName: true },
+      null,
+      { status: "stored", guestReply },
     );
     const replySender = new RecordingTelegramReplySender({ messageId: "45" });
     const message = {
       ...telegramUpdate.message,
       document: undefined,
       entities: [],
-      text: "Лира, ты здесь?",
+      text: "🙄 Лира!",
       message_thread_id: 17,
     };
     const result = await processTelegramUpdate(
       { ...telegramUpdate, message },
       { backendClient, replySender },
     );
-    assert.equal(result.kind, "agent_run_reply_sent");
-    assert.equal(backendClient.lastAgentRunRequest?.body.ambient, undefined);
-    assert.equal(backendClient.lastAgentRunRequest?.body.inputText, message.text);
-    assert.equal(backendClient.lastAgentRunRequest?.body.telegramThreadId, "17");
-    assert.equal(replySender.lastAction?.text, "Да?");
+    assert.equal(result.kind, guestReply ? "reply_sent" : "message_observed");
+    assert.equal(backendClient.lastRequest, null);
+    assert.equal(backendClient.lastAgentRunRequest, null);
+    assert.equal(replySender.lastAction?.text, guestReply || undefined);
+    assert.equal(replySender.lastAction?.telegramThreadId, guestReply ? "17" : undefined);
   }
 });
 

@@ -123,13 +123,35 @@ async function processTelegramConversationEventUnsafe(
 
   // Connection commands may contain a one-time credential. Keep them out of history and monitoring.
   const connecting = readTelegramConnectCommand(event.message.text) !== null;
+  const indicate = (): void => {
+    // Best effort, transient and independent of history, MCP and model latency.
+    void options.replySender
+      .sendTyping?.(event.message.chat.telegramChatId, event.message.threadId)
+      .catch(() => (options.logger ?? console).error(new Error("Telegram typing unavailable.")));
+  };
+  if (event.invokesAgent && !connecting && !event.message.forwarded && !event.message.sender.isBot)
+    indicate();
   const recording = connecting
     ? null
     : await recordTelegramMessageSafely(event.message, options, !event.invokesAgent);
   // A forwarded message can contain a mention or /task written by somebody else.
   if (event.message.forwarded || event.message.sender.isBot)
     return { kind: "message_observed", recording };
-  const ambient = !event.invokesAgent && !connecting && !recording?.addressedByName;
+  if (recording?.guestReply !== undefined) {
+    if (!recording.guestReply.trim()) return { kind: "message_observed", recording };
+    return sendReply(
+      {
+        ...createReply(
+          event.message.chat.telegramChatId,
+          event.message.messageId,
+          recording.guestReply,
+        ),
+        ...(event.message.threadId === null ? {} : { telegramThreadId: event.message.threadId }),
+      },
+      options.replySender,
+    );
+  }
+  const ambient = !event.invokesAgent && !connecting;
   if (ambient && (recording?.routeToHermes !== true || recording.status !== "stored")) {
     return { kind: "message_observed", recording };
   }
@@ -190,6 +212,7 @@ async function processTelegramConversationEventUnsafe(
       },
       (label) => {
         if (!ambient) progress.report(label);
+        else if (label === "Думаю") indicate();
       },
     );
     if (agentRun.status === "running") {
@@ -251,7 +274,8 @@ async function recordTelegramMessage(
             .join(" ")
             .slice(0, 512)
         : null;
-  const observe = passive && !text.startsWith("/") && !message.sender.isBot;
+  const participant = !message.sender.isBot && !message.forwarded;
+  const observe = passive && !text.startsWith("/") && participant;
   if (!text && !(observe && description)) return null;
   return backendClient.recordTelegramChatMessage({
     body: {
@@ -264,6 +288,7 @@ async function recordTelegramMessage(
       senderIsBot: message.sender.isBot,
       text,
       ...(observe ? { observation: { attachment: description } } : {}),
+      ...(!passive && participant ? { direct: true } : {}),
       sentAt: null,
     },
   });

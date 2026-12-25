@@ -18,12 +18,26 @@ def respond(body):
     messages = body["messages"]
     content = json.dumps(messages, ensure_ascii=False)
     assert os.environ["HERMES_MONITOR_SECRET"] not in content and "turn-" not in content
+    if body["model"] == "local-attention":
+        assert not body.get("tools") and "mcp__task" not in content
+        user = next(m["content"] for m in messages if m["role"] == "user")
+        assert set(json.loads(user)) == {"text", "assistantName"}
+        text = json.loads(user)["text"]
+        assert text in {"SILENT", "SILENT_PREFIXED", "SMALL_TALK", "Буду звать тебя Лирой", "🙄 Лира!", "ЛИРА, как тебя зовут?"}
+        # Ambiguous and malformed decisions must still reach the main agent.
+        decision = {"SMALL_TALK": "SKIP", "SILENT_PREFIXED": "uncertain"}.get(text, "HANDLE")
+        return {"role": "assistant", "content": decision}
+    assert body["model"] == "local-test"
+    if not body.get("tools"):
+        assert "🙄 Лира!" in content or "@t_ask_me_bot привет" in content
+        assert '"assistantName": "Лира"' in str(messages) and "mcp__task" not in content
+        return {"role": "assistant", "content": "Слушаю!"}
     names = {item["function"]["name"] for item in body["tools"]}
     if "mcp__task__chat_schedule_post" in names:
         assert "mcp__task__task_create" in names and "mcp__task__chat_rule_save" in names
         assert "response_format" not in body
         assert any(m["role"] == "user" and '"addressed":' not in str(m["content"]) for m in messages)
-        if "Теперь тебя зовут Лира" in content:
+        if "Буду звать тебя Лирой" in content:
             assert "mcp__task__assistant_set_name" in names and '"addressed": false' in str(messages)
             if messages[-1]["role"] != "tool":
                 return tool("assistant_set_name", {"name": "Лира"})
@@ -31,7 +45,7 @@ def respond(body):
             reply = "Теперь я Лира"
         elif "ЛИРА, как тебя зовут?" in content:
             assert "mcp__task__assistant_set_name" not in names
-            assert '"assistantName": "Лира"' in str(messages) and '"addressed": true' in str(messages)
+            assert '"assistantName": "Лира"' in str(messages) and '"addressed": false' in str(messages)
             reply = "Я Лира"
         elif any(m["role"] == "user" and "SILENT" in str(m["content"]) for m in messages):
             assert '"addressed": false' in str(messages)
@@ -72,7 +86,7 @@ def main(home):
           ThreadingHTTPServer(("127.0.0.1", 0), TurnHandler) as adapter):
         server.calls = []
         server.decision = respond
-        os.environ.update(TASK_MONITOR_MODEL="local-test", TASK_MONITOR_MODEL_KEY="loopback-only",
+        os.environ.update(TASK_ATTENTION_MODEL="local-attention", TASK_MONITOR_MODEL="local-test", TASK_MONITOR_MODEL_KEY="loopback-only",
                           TASK_MONITOR_MODEL_URL=f"http://127.0.0.1:{server.server_port}/v1")
         for listener in (adapter, server):
             Thread(target=listener.serve_forever, daemon=True).start()
@@ -81,7 +95,8 @@ def main(home):
             job, = list_jobs(include_disabled=True, include_paused=True)
             success, _, _, error = run_job(dict(job))
             assert success, error
-            assert len(server.calls) == 10, len(server.calls)
+            assert sum(c["model"] == "local-attention" for c in server.calls) == 7
+            assert len(server.calls) == 19, len(server.calls)
         for listener in (adapter, server):
             listener.shutdown()
 

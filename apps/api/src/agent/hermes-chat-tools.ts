@@ -108,14 +108,14 @@ function define(
 const setName = z.strictObject({ name: assistantNameSchema });
 const nameTool = define(
   "assistant_set_name",
-  "Set or replace your own name for all connected Telegram chats in this workspace. Only on the owner's explicit request to name the assistant. Copy the new name verbatim from the current text. Never rename a user or a project with this tool.",
+  "Set or replace your own name for all connected Telegram chats in this workspace. Only on the owner's explicit request to name the assistant. Use the name from the current text in the nominative case. Never save a rule for name recognition. Never rename a user or a project with this tool.",
   setName,
 );
 
 const chatTools = [
   define(
     "chat_rule_save",
-    "Save an ongoing instruction triggered by future messages in this chat/topic. Use only on explicit request. For time triggers use chat_schedule_post.",
+    "Save an ongoing instruction triggered by future messages in this chat/topic. Use only on explicit request. Never configure a name or how to address the assistant via a rule. For time triggers use chat_schedule_post.",
     save,
   ),
   define(
@@ -159,7 +159,6 @@ export function withChatTools(
           ? await monitor.setAssistantName({
               ...actor,
               telegramId: input.telegramId,
-              inputText: input.inputText,
               name: setName.parse(call.arguments).name,
             })
           : await monitor.manageResult({

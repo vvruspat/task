@@ -209,9 +209,13 @@ test("createTelegramBotRuntimeFromEnvironment records resolved updates through a
   });
   assert.deepEqual(
     telegramFetch.calls.map((call) => call.input.split("/").at(-1)),
-    ["sendMessage", "editMessageText"],
+    ["sendChatAction", "sendMessage", "editMessageText"],
   );
   assert.deepEqual(JSON.parse(telegramFetch.calls[0]?.init.body ?? "null"), {
+    chat_id: "-100987654321",
+    action: "typing",
+  });
+  assert.deepEqual(JSON.parse(telegramFetch.calls[1]?.init.body ?? "null"), {
     chat_id: "-100987654321",
     parse_mode: "HTML",
     text: '<tg-emoji emoji-id="5325583469344989152">⏳</tg-emoji> Готовлю запрос…',
