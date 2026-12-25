@@ -75,7 +75,12 @@ export class HermesTelegramRuntime implements AgentRuntime {
         throw new Error("Hermes is not configured");
       const url = workerUrl();
       raw = await openAgentMcpSession(this.dispatcher, { ...context, inputText: input.inputText });
-      const session = withChatTools(raw, request, this.monitor);
+      const profile = await this.monitor.assistantProfile({
+        workspaceId: context.workspaceId,
+        telegramChatId: input.telegramChatId,
+        telegramId: input.telegramId,
+      });
+      const session = withChatTools(raw, request, this.monitor, profile?.owner === true);
       const expires = Date.now() + timeoutMs;
       this.turns.set(token, { request, session, calls, expires, remaining: 32 });
       const body = JSON.stringify({
@@ -86,6 +91,7 @@ export class HermesTelegramRuntime implements AgentRuntime {
         context: {
           text: input.inputText,
           addressed: !input.ambient,
+          assistantName: profile?.name ?? null,
           now: new Date().toISOString(),
           attachments: input.attachments.map((item) =>
             item.kind === "photo"

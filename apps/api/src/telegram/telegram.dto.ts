@@ -147,7 +147,13 @@ export class RecordTelegramChatMessageResultDto implements RecordTelegramChatMes
   @ApiPropertyOptional()
   readonly routeToHermes?: boolean;
 
+  @ApiPropertyOptional({
+    description: "A linked member addressed the assistant by its workspace name.",
+  })
+  readonly addressedByName?: boolean;
+
   constructor(result: RecordTelegramChatMessageResult) {
+    if (result.addressedByName) this.addressedByName = true;
     this.status = result.status;
     if (result.routeToHermes) this.routeToHermes = true;
   }

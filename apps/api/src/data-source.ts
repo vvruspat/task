@@ -91,6 +91,7 @@ import { CreateTelegramMonitors1783298820000 } from "./persistence/migrations/17
 import { CreateTelegramMonitorRules1783298880000 } from "./persistence/migrations/1783298880000-create-telegram-monitor-rules.js";
 import { EnableMonitorMcp1783298940000 } from "./persistence/migrations/1783298940000-enable-monitor-mcp.js";
 import { ScheduleMonitorPosts1783299000000 } from "./persistence/migrations/1783299000000-schedule-monitor-posts.js";
+import { TelegramAssistantNames1783299060000 } from "./persistence/migrations/1783299060000-telegram-assistant-names.js";
 
 const apiEntities = [
   WorkspaceEntity,
@@ -184,6 +185,7 @@ const apiMigrations = [
   CreateTelegramMonitorRules1783298880000,
   EnableMonitorMcp1783298940000,
   ScheduleMonitorPosts1783299000000,
+  TelegramAssistantNames1783299060000,
 ] as const;
 
 export function createTypeOrmDataSourceOptions(database: ApiDatabaseConfig): DataSourceOptions {

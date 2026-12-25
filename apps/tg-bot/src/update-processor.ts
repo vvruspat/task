@@ -129,7 +129,7 @@ async function processTelegramConversationEventUnsafe(
   // A forwarded message can contain a mention or /task written by somebody else.
   if (event.message.forwarded || event.message.sender.isBot)
     return { kind: "message_observed", recording };
-  const ambient = !event.invokesAgent && !connecting;
+  const ambient = !event.invokesAgent && !connecting && !recording?.addressedByName;
   if (ambient && (recording?.routeToHermes !== true || recording.status !== "stored")) {
     return { kind: "message_observed", recording };
   }

@@ -84,7 +84,25 @@ export type RecordTelegramChatMessageInput = {
   sentAt?: string | null;
 };
 
+export type TelegramAssistantProfile = {
+  name: string | null;
+  owner: boolean;
+};
+
+export type TelegramAssistantActor = {
+  workspaceId: string;
+  telegramChatId: string;
+  telegramId: string;
+};
+
+export type SetTelegramAssistantName = TelegramAssistantActor & {
+  userId: string;
+  name: string;
+  inputText: string;
+};
+
 export type RecordTelegramChatMessageResult = {
+  addressedByName?: boolean;
   routeToHermes?: boolean;
   status:
     | "stored"

@@ -596,6 +596,110 @@ test("Hermes monitors only active chat rules and routes a validated reply at mos
   };
   assert.equal((await telegram.recordChatMessage(ownerMessage)).routeToHermes, true);
   assert.deepEqual(await telegram.recordChatMessage(ownerMessage), { status: "duplicate" });
+  const memberTelegramId = telegramId + "1";
+  await db.manager.insert(TelegramIdentityEntity, {
+    userId: otherAdmin.id,
+    telegramId: memberTelegramId,
+  });
+  const teammate = {
+    ...message,
+    telegramChatId: secondChat,
+    telegramThreadId: "7",
+    senderTelegramId: memberTelegramId,
+  };
+  await t.test(
+    "one owner-controlled name covers all connected chats, without reading or enabling history",
+    async () => {
+      const actor = { workspaceId, userId: owner.id, telegramId, telegramChatId: firstChat };
+      const setName = { ...actor, inputText: "Теперь твоё имя Лира", name: "Лира" };
+      assert.equal((await monitor.assistantProfile(actor))?.name, null);
+      assert.equal((await monitor.setAssistantName({ ...setName, name: "Фея" })).ok, false);
+      assert.equal(
+        (
+          await monitor.setAssistantName({
+            ...setName,
+            userId: otherAdmin.id,
+            telegramId: memberTelegramId,
+          })
+        ).ok,
+        false,
+      );
+      assert.equal(
+        (await monitor.setAssistantName({ ...setName, telegramId: memberTelegramId })).ok,
+        false,
+      );
+      assert.equal(
+        (await monitor.setAssistantName({ ...setName, workspaceId: randomUUID() })).ok,
+        false,
+      );
+      assert.equal((await monitor.setAssistantName(setName)).ok, true);
+      const address = { ...teammate, telegramMessageId: "71", text: "лиРА, ответь" };
+      assert.deepEqual(await telegram.recordChatMessage(address), {
+        status: "stored",
+        addressedByName: true,
+      });
+      assert.deepEqual(await telegram.recordChatMessage(address), { status: "duplicate" });
+      assert.deepEqual(
+        await telegram.recordChatMessage({ ...address, telegramMessageId: "72", text: "Лирами" }),
+        { status: "stored" },
+      );
+      assert.deepEqual(await post("73", "Лира, ответь", secondChat), { status: "stored" });
+      await command("если увидишь «ответь», спроси когда", "74");
+      assert.deepEqual(
+        await telegram.recordChatMessage({
+          ...address,
+          telegramChatId: firstChat,
+          telegramThreadId: "3",
+          telegramMessageId: "75",
+          senderTelegramId: telegramId,
+        }),
+        { status: "stored", addressedByName: true },
+      );
+      assert.equal((await poll()).wakeAgent, false);
+      await command("удали все правила", "76");
+      assert.equal(
+        (
+          await monitor.setAssistantName({
+            ...setName,
+            name: "Ирис",
+            inputText: "Лира, теперь ты Ирис",
+          })
+        ).ok,
+        true,
+      );
+      await db.manager.update(
+        TelegramChatEntity,
+        { telegramChatId: secondChat },
+        { historyAccessEnabled: false },
+      );
+      assert.deepEqual(await telegram.recordChatMessage({ ...address, telegramMessageId: "77" }), {
+        status: "history_access_disabled",
+      });
+      assert.deepEqual(
+        await telegram.recordChatMessage({ ...address, telegramMessageId: "78", text: "Ирис?" }),
+        { status: "history_access_disabled", addressedByName: true },
+      );
+      assert.deepEqual(
+        await db.query(
+          "SELECT id FROM telegram_chat_messages WHERE telegram_chat_id=$1 AND telegram_message_id IN (77,78)",
+          [secondChat],
+        ),
+        [],
+      );
+      await db.manager.update(
+        TelegramChatEntity,
+        { telegramChatId: secondChat },
+        { historyAccessEnabled: true },
+      );
+      await db.manager.update(IntegrationConnectionEntity, second, { status: "disconnected" });
+      assert.equal(
+        (await telegram.recordChatMessage({ ...address, telegramMessageId: "79", text: "Ирис?" }))
+          .addressedByName,
+        undefined,
+      );
+      await db.manager.update(IntegrationConnectionEntity, second, { status: "connected" });
+    },
+  );
   await t.test(
     "schedules are scoped to a topic and can be paused, resumed and revoked",
     async () => {
@@ -648,7 +752,7 @@ test("Hermes monitors only active chat rules and routes a validated reply at mos
   );
   if (source)
     await t.test(
-      "real Hermes handles owner text, bypasses the legacy parser and schedules an isolated post",
+      "real Hermes renames across chats, answers members and schedules an isolated post",
       async () => {
         const worker = spawn(
           source + "/.venv/bin/python",
@@ -692,6 +796,27 @@ test("Hermes monitors only active chat rules and routes a validated reply at mos
           });
           assert.equal(silent.status, "completed");
           assert.equal(silent.responseText, "");
+          const rename = {
+            ...input,
+            sourceMessageId: "81",
+            inputText: "Теперь тебя зовут Лира",
+            ambient: true,
+          };
+          const renamed = await agent.createTelegramRun(rename);
+          assert.equal(renamed.responseText, "Теперь я Лира");
+          assert.equal((await agent.createTelegramRun(rename)).agentRunId, renamed.agentRunId);
+          const question = { ...teammate, text: "ЛИРА, как тебя зовут?", telegramMessageId: "82" };
+          assert.equal((await telegram.recordChatMessage(question)).addressedByName, true);
+          const answer = await agent.createTelegramRun({
+            ...input,
+            telegramId: memberTelegramId,
+            telegramChatId: secondChat,
+            telegramThreadId: teammate.telegramThreadId,
+            sourceMessageId: question.telegramMessageId,
+            inputText: question.text,
+          });
+          assert.equal(answer.responseText, "Я Лира");
+          assert.equal(answer.userId, otherAdmin.id);
           const request = {
             ...input,
             sourceMessageId: "54",

@@ -26,6 +26,9 @@ test("Hermes chat tools accept structured instructions, always bound to the curr
       context: { workspaceId: "space", userId: "actor" },
     },
     {
+      async setAssistantName() {
+        throw new Error("Non-owner rename");
+      },
       async manageResult(request) {
         seen.push(request);
         return { ok: request.command.kind === "save", message: "result" };
@@ -34,6 +37,7 @@ test("Hermes chat tools accept structured instructions, always bound to the curr
   );
   const call = (toolName: string, args: Record<string, unknown>) =>
     chat.call({ toolName, arguments: args, callId: "test" });
+  assert.ok(!chat.tools.some((tool) => tool.function.name === "assistant_set_name"));
   const instruction = "Informe semanal";
   const valid = { instruction, weekdays: [1, 5], zone: "Europe/Madrid", time: "09:00" };
   for (const invalid of [
