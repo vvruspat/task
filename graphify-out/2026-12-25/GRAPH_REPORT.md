@@ -1,16 +1,16 @@
 # Graph Report - task  (2026-12-25)
 
 ## Corpus Check
-- 1029 files · ~443,538 words
+- 1029 files · ~443,592 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 8044 nodes · 18868 edges · 340 communities (316 shown, 24 thin omitted)
+- 8044 nodes · 18868 edges · 339 communities (316 shown, 23 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 57 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `eaa9f346`
+- Built from commit: `be0f5997`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -344,7 +344,6 @@
 - [[_COMMUNITY_Community 336|Community 336]]
 - [[_COMMUNITY_Community 337|Community 337]]
 - [[_COMMUNITY_Community 338|Community 338]]
-- [[_COMMUNITY_Community 339|Community 339]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `useI18n()` - 166 edges
@@ -373,7 +372,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (340 total, 24 thin omitted)
+## Communities (339 total, 23 thin omitted)
 
 ### Community 0 - "Database Schema Reference"
 Cohesion: 0.10
@@ -616,12 +615,12 @@ Cohesion: 0.07
 Nodes (36): AgentRunInvoker, CommentAgentMentionService, formatTaskAgentPrompt(), mentionsTaskAgent(), ProjectContextReader, TaskAgentMentionRequest, TaskAgentPromptInput, TaskCommentAgentMentionHandler (+28 more)
 
 ### Community 65 - "Workspace Page Shell"
-Cohesion: 0.33
-Nodes (4): KanbanColumn(), Default, Empty, Story
+Cohesion: 0.13
+Nodes (11): KanbanColumn(), Default, Empty, Story, Completed, Default, Large, Small (+3 more)
 
 ### Community 66 - "MCP Summary Input Parsing"
 Cohesion: 0.27
-Nodes (5): CreateAgentRunTables1783296420000, createAgentRunTablesSql, dropAgentRunTablesSql, addAgentRunSourceThreadIdSql, dropAgentRunSourceThreadIdSql
+Nodes (5): createAgentRunTablesSql, dropAgentRunTablesSql, AddAgentRunSourceThreadId1783296660000, addAgentRunSourceThreadIdSql, dropAgentRunSourceThreadIdSql
 
 ### Community 67 - "Agent Dispatcher Test Doubles"
 Cohesion: 0.08
@@ -745,7 +744,7 @@ Nodes (9): registerTaskFileUploadBodyParser(), AppModule, configureCors(), isLoc
 
 ### Community 97 - "Web Root Layout"
 Cohesion: 0.09
-Nodes (28): ViewIdentityEditor(), ViewsEmpty(), BoardView(), formatDate(), groupingDefinitions(), groupTasks(), ListView(), MatrixTaskCell() (+20 more)
+Nodes (26): ViewIdentityEditor(), ViewsEmpty(), BoardView(), formatDate(), groupingDefinitions(), groupTasks(), ListView(), MatrixTaskCell() (+18 more)
 
 ### Community 99 - "Authentication API"
 Cohesion: 0.07
@@ -813,7 +812,7 @@ Nodes (27): files, includes, formatter, enabled, indentStyle, indentWidth, lineW
 
 ### Community 115 - "Turbo Build Tasks"
 Cohesion: 0.15
-Nodes (13): dependsOn, outputs, cache, persistent, cache, dependsOn, cache, tasks (+5 more)
+Nodes (13): dependsOn, outputs, cache, dependsOn, outputs, dependsOn, cache, tasks (+5 more)
 
 ### Community 116 - "Confirmation Flow Testing"
 Cohesion: 0.18
@@ -889,7 +888,7 @@ Nodes (29): IntegrationMcpToolDefinitionResponse, TaskBackendIntegrationClient, 
 
 ### Community 136 - "TypeORM Data Source Provider"
 Cohesion: 0.11
-Nodes (18): IntegrationCatalogItem, TelegramConnectionSettings, UpdateTelegramConnectionSettingsInput, WorkspaceIntegrationConnection, WorkspaceIntegrationHealth, WorkspaceIntegrationHealthStatus, workspaceIntegrationHealthStatuses, WorkspaceIntegrationStatus (+10 more)
+Nodes (18): IntegrationCatalogItem, UpdateTelegramConnectionSettingsInput, WorkspaceIntegrationConnection, WorkspaceIntegrationConnectionHealth, WorkspaceIntegrationHealth, WorkspaceIntegrationHealthStatus, workspaceIntegrationHealthStatuses, WorkspaceIntegrationStatus (+10 more)
 
 ### Community 137 - "Workspace Creation Dialog"
 Cohesion: 0.07
@@ -908,8 +907,8 @@ Cohesion: 0.12
 Nodes (35): TelegramBackendClientError, BrowserConnectReplyReason, createBrowserConnectReply(), createReply(), handleTelegramMessage(), readResolvedContext(), readTelegramConnectCommand(), readTelegramConnectToken() (+27 more)
 
 ### Community 142 - "Task Skill Creation Route"
-Cohesion: 0.09
-Nodes (43): agentRuntimeToken, agentSystemPrompt, describeToolCall(), escapeMarkdown(), formatNamedSelectionChoices(), formatProjectArtifact(), formatSelectionResponse(), formatSuccessfulToolResponse() (+35 more)
+Cohesion: 0.10
+Nodes (42): agentRuntimeToken, agentSystemPrompt, describeToolCall(), escapeMarkdown(), formatNamedSelectionChoices(), formatProjectArtifact(), formatSelectionResponse(), formatSuccessfulToolResponse() (+34 more)
 
 ### Community 143 - "Telegram Confirmation Callback Controller"
 Cohesion: 0.17
@@ -1145,7 +1144,7 @@ Nodes (3): TaskAttachmentCreateResult, toTaskAttachment(), TypeOrmTaskAttachment
 
 ### Community 204 - "Community 204"
 Cohesion: 0.38
-Nodes (3): CreateTasksTable1783296120000, createTasksTableSql, dropTasksTableSql
+Nodes (3): CreateProjectsTable1783296060000, createProjectsTableSql, dropProjectsTableSql
 
 ### Community 205 - "Community 205"
 Cohesion: 0.13
@@ -1157,7 +1156,7 @@ Nodes (7): ViewDialog(), isValueGrouping(), changeSavedViewLayout(), changeViewG
 
 ### Community 208 - "Community 208"
 Cohesion: 0.10
-Nodes (12): CreateCorePersistenceTables1783296000000, executeMigrationQueries(), CreateProjectsTable1783296060000, AddAgentRunSourceThreadId1783296660000, AddWorkspaceScopedSlugs1783296840000, addWorkspaceScopedSlugsSql, dropWorkspaceScopedSlugsSql, MakeStatusesProjectScoped1783296900000 (+4 more)
+Nodes (12): CreateCorePersistenceTables1783296000000, executeMigrationQueries(), CreateTasksTable1783296120000, createTasksTableSql, dropTasksTableSql, CreateAgentRunTables1783296420000, AddWorkspaceScopedSlugs1783296840000, MakeStatusesProjectScoped1783296900000 (+4 more)
 
 ### Community 209 - "Community 209"
 Cohesion: 0.38
@@ -1281,7 +1280,7 @@ Nodes (3): AddProjectIssueIdentifiers1783296780000, addProjectIssueIdentifiersSq
 
 ### Community 243 - "Community 243"
 Cohesion: 0.15
-Nodes (10): createCorePersistenceTablesSql, dropCorePersistenceTablesSql, MigrationQueryExecutor, createProjectsTableSql, dropProjectsTableSql, makeStatusesProjectScopedSql, restoreWorkspaceScopedStatusesSql, createIntegrationResourcesSql (+2 more)
+Nodes (10): createCorePersistenceTablesSql, dropCorePersistenceTablesSql, MigrationQueryExecutor, addWorkspaceScopedSlugsSql, dropWorkspaceScopedSlugsSql, makeStatusesProjectScopedSql, restoreWorkspaceScopedStatusesSql, addCommentRepliesAndMentionsSql (+2 more)
 
 ### Community 245 - "Community 245"
 Cohesion: 0.18
@@ -1373,7 +1372,7 @@ Nodes (7): compilerOptions, exactOptionalPropertyTypes, jsx, noEmit, exclude, ex
 
 ### Community 267 - "Community 267"
 Cohesion: 0.38
-Nodes (3): LightenBacklogStatusColor1783297620000, lightenBacklogStatusColorSql, restoreBacklogStatusColorSql
+Nodes (3): CreateIntegrationResources1783298100000, createIntegrationResourcesSql, dropIntegrationResourcesSql
 
 ### Community 268 - "Community 268"
 Cohesion: 0.38
@@ -1555,10 +1554,6 @@ Nodes (5): Default, Failed, Loading, Saved, Story
 Cohesion: 0.40
 Nodes (3): ListTaskTableInput, ListTaskTableQueryDto, TaskTablePageDto
 
-### Community 322 - "Community 322"
-Cohesion: 0.33
-Nodes (5): Completed, Default, Large, Small, Story
-
 ### Community 323 - "Community 323"
 Cohesion: 0.70
 Nodes (4): hasNonEmptyString(), isRecord(), isRootFolderInput(), PUT()
@@ -1583,9 +1578,9 @@ Nodes (4): hasNonEmptyString(), isConnectInput(), isRecord(), POST()
 Cohesion: 0.70
 Nodes (3): cyrillicToLatin, deriveProjectKeyBase(), selectAvailableProjectKey()
 
-### Community 331 - "Community 331"
+### Community 333 - "Community 333"
 Cohesion: 0.67
-Nodes (3): dependsOn, outputs, generate:openapi
+Nodes (3): cache, persistent, dev
 
 ### Community 334 - "Turbo Test Pipeline"
 Cohesion: 0.67
@@ -1595,6 +1590,10 @@ Nodes (3): test, dependsOn, outputs
 Cohesion: 0.67
 Nodes (3): typecheck, dependsOn, outputs
 
+### Community 336 - "Community 336"
+Cohesion: 0.40
+Nodes (4): WorkspaceIntegrationDeliveryHealth, WorkspaceIntegrationWebhookHealth, WorkspaceIntegrationDeliveryHealthDto, WorkspaceIntegrationWebhookHealthDto
+
 ### Community 337 - "Community 337"
 Cohesion: 0.20
 Nodes (10): Hermes в Telegram, Включение диалога, Диалог с Hermes, Имя помощника, Как Hermes получает доступ к MCP, Как пользоваться, Как устроен мониторинг, Примеры правил для сообщений (+2 more)
@@ -1602,7 +1601,7 @@ Nodes (10): Hermes в Telegram, Включение диалога, Диалог 
 ## Knowledge Gaps
 - **1931 isolated node(s):** `name`, `version`, `private`, `description`, `type` (+1926 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_

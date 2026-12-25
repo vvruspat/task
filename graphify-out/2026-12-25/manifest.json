@@ -5040,8 +5040,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram-monitor.integration.test.ts": {
-    "mtime": 1798160220.915179,
-    "ast_hash": "27696a39b818f9d514622b8c399b92c1",
+    "mtime": 1798190248.8608506,
+    "ast_hash": "e361fe9da76f1b275df42dede8d90d0a",
     "semantic_hash": ""
   },
   "apps/api/src/telegram/telegram-monitor.store.ts": {
@@ -5145,13 +5145,13 @@
     "semantic_hash": ""
   },
   "deploy/hermes/task_chat.py": {
-    "mtime": 1798164510.5205805,
-    "ast_hash": "8d8b45f705e3923a0194a270b9c19f9b",
+    "mtime": 1798190243.4350688,
+    "ast_hash": "4ecc113d0ecea83113d1551c3a102b8a",
     "semantic_hash": ""
   },
   "deploy/hermes/test_chat.py": {
-    "mtime": 1798164510.6514459,
-    "ast_hash": "7ae0dc359787d01539730148de4971f6",
+    "mtime": 1798190243.5745227,
+    "ast_hash": "3d1c340d8049a5c60fa41e72764ea27c",
     "semantic_hash": ""
   },
   "apps/api/src/persistence/migrations/1783299060000-telegram-assistant-names.ts": {
